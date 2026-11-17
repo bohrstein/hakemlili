@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "description": "Shared evaluation reports."
+  },
+  "home": {
+    "lead": "This address opens with share links.",
+    "body": "To see a report, use the link that was sent to you."
+  },
+  "notFound": {
+    "title": "This link is not valid",
+    "body": "It may have been copied incompletely, expired or been removed. Ask the sender for a new one."
+  },
+  "error": {
+    "title": "The page could not load",
+    "body": "Something is wrong with the connection or on our side. Try again.",
+    "retry": "Try again"
+  },
+  "preview": {
+    "title": "Shared document",
+    "body": "Open this link in a browser to see it."
+  },
+  "snapshot": {
+    "frozen": "Frozen on {date}. Answers that came later do not change this page.",
+    "by": "Broken down by {name}",
+    "filters": "Filtered to {list}",
+    "question": "Question {number}",
+    "noAnswers": "No answers to this question.",
+    "directional": "directional",
+    "directionalNote": "{n, plural, one {# response} other {# responses}}: too few to conclude, only a direction.",
+    "measure": {
+      "win_rate": "{variant} preferred",
+      "share": "{option}",
+      "frequency": "{label}",
+      "mean": "mean, out of {max}",
+      "list": "answers",
+      "rank": "{variant} · mean place",
+      "best_worst": "{variant} · best–worst score",
+      "scores": "{variant} · mean score"
+    },
+    "detail": {
+      "win_rate": "±{half} points · {n, plural, one {# comparison} other {# comparisons}} · 95% confidence",
+      "share": "±{half} points · {n, plural, one {# response} other {# responses}} · 95% confidence",
+      "frequency": "of {n, plural, one {# response} other {# responses}} · ±{half} points",
+      "mean": "±{half} · {n, plural, one {# response} other {# responses}} · 95% confidence",
+      "rank": "±{half} · {n, plural, one {# ranking} other {# rankings}} · 95% confidence",
+      "best_worst": "±{half} · {n, plural, one {# answer} other {# answers}} · 95% confidence · from −1 to +1",
+      "scores": "±{half} · {n, plural, one {# answer} other {# answers}} · 95% confidence · out of 100"
+    },
+    "draw": "Draw",
+    "ranking": "Ranking (Bradley-Terry)",
+    "strength": "Strength",
+    "winRate": "Win rate",
+    "range": "{low}–{high}",
+    "labels": "Labels",
+    "distribution": "Distribution",
+    "n": "Responses",
+    "difference": "Difference",
+    "mean": "Mean",
+    "empty": "empty",
+    "dimensions": {
+      "variant": "Variant",
+      "import": "Import"
+    },
+    "footer": "Each number shows how many responses it rests on and its 95% interval; fewer than 30 only point a direction.",
+    "variant": "Variant",
+    "meanPlace": "Mean place",
+    "firstPlace": "Put first",
+    "duels": "Duels won",
+    "score": "Score",
+    "span": "{low} … {high}",
+    "meanScore": "Mean score",
+    "medianScore": "Median",
+    "againstReference": "Against the reference",
+    "hiddenReference": "hidden reference",
+    "referenceHigh": "The hidden reference was given 90 or more in {high} of {n, plural, one {# answer} other {# answers}} ({share}).",
+    "notEnough": "not enough data",
+    "notEnoughNote": "{n, plural, one {# answer} other {# answers}}: a number needs 5 answers at least.",
+    "notSignificant": "not a significant difference",
+    "notSignificantNote": "The leader's interval still holds a half: this lead could be chance.",
+    "together": "Picked together",
+    "agreement": {
+      "title": "Reviewer agreement:",
+      "level": "α {alpha} · {level} · {units} tasks answered twice or more",
+      "few": "α {alpha} · {units} tasks answered twice or more; a reading needs {min} at least",
+      "same": "every answer the same in {units} tasks; agreement cannot be measured",
+      "levels": {
+        "high": "high",
+        "tentative": "tentative",
+        "low": "low"
+      },
+      "note": "Krippendorff's alpha: 1 is full agreement, 0 what chance would give. 0.8 or more can be relied on; 0.667 to 0.8 supports tentative conclusions."
+    }
+  }
+}

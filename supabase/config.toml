@@ -1,0 +1,71 @@
+# A local Supabase for developing and trying sign-in (docs/engineering/setup.md, "A local stack").
+# It is not the hosted project and holds no real data. Ports are our own so it can run beside another project's stack.
+# The schema does not live here: apply packages/db/migrations to it with `pnpm --filter @hakemli/db local:migrate`.
+
+project_id = "hakemli"
+
+[api]
+enabled = true
+port = 55421
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 55422
+shadow_port = 55420
+major_version = 15
+
+[db.pooler]
+enabled = false
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+# Catches every e-mail the stack sends; nothing leaves the machine. Read the codes at http://127.0.0.1:55424.
+[inbucket]
+enabled = true
+port = 55424
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:3030"
+additional_redirect_urls = ["http://localhost:3030"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+# Generous on a laptop, where one person signs in again and again.
+[auth.rate_limit]
+email_sent = 200
+sign_in_sign_ups = 200
+token_verifications = 200
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+max_frequency = "2s"
+otp_length = 6
+otp_expiry = 600
+
+[auth.email.template.confirmation]
+subject = "Hakemli giriş kodunuz"
+content_path = "./infra/email/sign-in-code.html"
+
+[auth.email.template.magic_link]
+subject = "Hakemli giriş kodunuz"
+content_path = "./infra/email/sign-in-code.html"

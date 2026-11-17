@@ -1,0 +1,32 @@
+{
+  "name": "@hakemli/share",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3031",
+    "build": "next build",
+    "start": "next start --port 3031",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "test": "vitest run",
+    "test:local": "HAKEMLI_LOCAL_TESTS=1 vitest run"
+  },
+  "dependencies": {
+    "@hakemli/connectors": "workspace:*",
+    "@hakemli/core": "workspace:*",
+    "@hakemli/db": "workspace:*",
+    "@hakemli/ui": "workspace:*",
+    "next": "15.5.18",
+    "next-intl": "^4.15.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.2.3",
+    "@types/react-dom": "^19.2.3",
+    "postcss": "^8.5.33",
+    "tailwindcss": "^4.3.5",
+    "vite-tsconfig-paths": "^5.1.4"
+  }
+}

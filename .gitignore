@@ -1,0 +1,20 @@
+node_modules/
+.next/
+.vercel/
+dist/
+coverage/
+.scratch/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+*.jsonl
+# Made-up sample data is part of the repository (samples/README.md).
+!samples/*.jsonl
+*.local.json
+.DS_Store
+
+# Local Supabase state (docs/engineering/setup.md)
+supabase/.temp/
+supabase/.branches/

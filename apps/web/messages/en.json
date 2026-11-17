@@ -1,0 +1,1460 @@
+{
+  "meta": {
+    "description": "Human evaluation for generative model outputs."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Viewer"
+  },
+  "errors": {
+    "forbidden": "You are not allowed to do this.",
+    "invalid": "That does not look valid. Check the address.",
+    "conflict": "This person is already a member.",
+    "not_found": "That record is gone. Reload the page.",
+    "last_owner": "An organization keeps at least one owner.",
+    "signed_out": "Your session has ended. Sign in again.",
+    "unexpected": "That could not be done. Try again.",
+    "unavailable": "That could not be done. Try again.",
+    "in_use": "This is in use. Finish what depends on it first.",
+    "over_budget": "This key has used up today's calls."
+  },
+  "login": {
+    "title": "Sign in",
+    "lead": "We send a one-time code to your email address.",
+    "email": "Email",
+    "send": "Send code",
+    "invitedOnly": "Accounts are opened by invitation only.",
+    "codeTitle": "Enter the code",
+    "codeLead": "If {email} is invited, a six-digit code arrives within a few minutes.",
+    "code": "Code",
+    "verify": "Sign in",
+    "resend": "Send a new code",
+    "resendIn": "New code in {seconds} s",
+    "changeEmail": "Change address",
+    "captchaWaiting": "Security check in progress.",
+    "problems": {
+      "invalidEmail": "Enter a valid email address.",
+      "badCode": "The code is wrong or has expired. Ask for a new one.",
+      "rate": "Too many attempts. Try again in a minute.",
+      "captcha": "The security check could not finish. Reload the page and try again.",
+      "unavailable": "The sign-in service did not answer. Try again in a minute.",
+      "notConfigured": "The sign-in service is not set up in this environment."
+    }
+  },
+  "noAccess": {
+    "title": "This account belongs to no organization",
+    "body": "You signed in as {email}. Ask the person who invited you to address the invitation to this email.",
+    "signOut": "Sign out"
+  },
+  "console": {
+    "skip": "Skip to content",
+    "nav": {
+      "label": "Sections",
+      "settings": "Settings",
+      "data": "Data",
+      "studies": "Studies",
+      "reports": "Reports"
+    },
+    "org": {
+      "label": "Organization"
+    },
+    "user": {
+      "menu": "Account",
+      "signOut": "Sign out"
+    },
+    "toast": {
+      "region": "Notifications",
+      "dismiss": "Dismiss notification"
+    }
+  },
+  "members": {
+    "title": "Members",
+    "lead": "Who can enter the {org} console and what they can do.",
+    "invite": "Invite a member",
+    "table": {
+      "label": "Members",
+      "email": "Email",
+      "role": "Role",
+      "joined": "Joined",
+      "actions": "Actions",
+      "you": "you",
+      "roleOf": "Role of {email}"
+    },
+    "remove": "Remove",
+    "leave": "Leave",
+    "invites": {
+      "title": "Open invitations",
+      "lead": "An invited person joins when they sign in with this address. No email is sent; pass the sign-in address on yourself.",
+      "label": "Open invitations",
+      "empty": "No open invitations.",
+      "expires": "Last day",
+      "expired": "Expired",
+      "renew": "Renew",
+      "revoke": "Withdraw",
+      "signInAddress": "Sign-in address",
+      "copy": "Copy"
+    },
+    "inviteDialog": {
+      "title": "Invite a member",
+      "description": "The invitation is addressed to this email. The person joins when they sign in with it.",
+      "email": "Email",
+      "role": "Role",
+      "submit": "Invite"
+    },
+    "removeDialog": {
+      "title": "Remove {email}?",
+      "body": "This person loses access to the organization's data. They need a new invitation to come back.",
+      "confirm": "Remove"
+    },
+    "leaveDialog": {
+      "title": "Leave this organization?",
+      "body": "You lose access to the organization's data. You need a new invitation to come back.",
+      "confirm": "Leave"
+    },
+    "done": {
+      "invited": "Invitation written",
+      "invitedBody": "{email} joins when they sign in.",
+      "renewed": "Invitation renewed",
+      "revoked": "Invitation withdrawn",
+      "role": "Role changed",
+      "removed": "{email} was removed",
+      "copied": "Sign-in address copied"
+    }
+  },
+  "settingsNav": {
+    "label": "Settings",
+    "members": "Members",
+    "keys": "API keys"
+  },
+  "keys": {
+    "title": "API keys",
+    "lead": "The command line and coding agents work for {org} with these keys. Each key acts with the role you give it, within a daily number of calls.",
+    "create": "Create key",
+    "revoke": "Revoke",
+    "copy": "Copy",
+    "empty": {
+      "title": "No keys yet",
+      "body": "Create a key to load data and set up studies from the command line or an agent."
+    },
+    "table": {
+      "label": "API keys",
+      "name": "Name",
+      "role": "Role",
+      "today": "Today",
+      "lastUsed": "Last used",
+      "createdBy": "Created by",
+      "actions": "Actions",
+      "used": "{used} / {limit}",
+      "never": "Never used",
+      "unknown": "Unknown",
+      "revokedOn": "Revoked · {date}"
+    },
+    "use": {
+      "title": "How to use a key",
+      "body": "Put the key in the HAKEMLI_KEY environment variable; the command line and agents read it from there. Every request carries the key in its Authorization header.",
+      "example": "Example request"
+    },
+    "createDialog": {
+      "title": "Create key",
+      "description": "A key is shown once, when it is created.",
+      "name": "Name",
+      "nameHint": "A name that says where it is used: “CI”, “Data team’s agent”.",
+      "nameWrong": "Write a name of 1 to 80 characters.",
+      "role": "Role",
+      "roleHint": "A viewer only reads. Choose editor to load data and set up studies.",
+      "limit": "Daily call limit",
+      "limitHint": "At most this many calls a day, from 1 to {max, number}.",
+      "limitWrong": "Write a whole number from 1 to {max, number}.",
+      "submit": "Create"
+    },
+    "madeDialog": {
+      "title": "“{name}” is ready",
+      "description": "This key will not be shown again. Copy it now into a password manager or an environment variable.",
+      "key": "Key",
+      "done": "I copied it, close"
+    },
+    "revokeDialog": {
+      "title": "Revoke “{name}”?",
+      "body": "Calls with this key stop at once. A revoked key cannot be turned back on.",
+      "confirm": "Revoke"
+    },
+    "done": {
+      "revoked": "“{name}” revoked",
+      "copied": "Example copied",
+      "keyCopied": "Key copied"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The address may be wrong, or you may not have access to this page.",
+    "home": "Back to home"
+  },
+  "error": {
+    "title": "The page could not load",
+    "body": "Something is wrong with the connection or on our side. Try again.",
+    "retry": "Try again"
+  },
+  "connections": {
+    "title": "Connections",
+    "lead": "The buckets where {org}'s data lives. Files stay in your account; Hakemli only signs short-lived links to read them.",
+    "add": "Add a connection",
+    "empty": {
+      "title": "No connections yet",
+      "body": "Add a bucket and a folder. The setup commands for your developer are ready on the connection's page."
+    },
+    "table": {
+      "label": "Connections",
+      "name": "Name",
+      "place": "Location",
+      "status": "Status",
+      "checked": "Last check"
+    },
+    "status": {
+      "unchecked": "Not checked",
+      "ok": "Working",
+      "failed": "Problem"
+    },
+    "form": {
+      "createTitle": "Add a connection",
+      "editTitle": "Edit the connection",
+      "description": "Hakemli can read only the folder you name in this bucket.",
+      "cloud": "Cloud",
+      "clouds": {
+        "s3": "Amazon S3",
+        "gcs": "Google Cloud Storage"
+      },
+      "cloudFixed": "A connection stays in its cloud; for another cloud, add another connection.",
+      "name": "Name",
+      "bucket": "Bucket",
+      "region": "Region",
+      "prefix": "Folder",
+      "prefixHint": "For example exports/2026. A whole bucket cannot be connected.",
+      "create": "Add",
+      "save": "Save",
+      "problems": {
+        "name": "Enter a name (80 characters at most).",
+        "bucket": "Enter a valid S3 bucket name: lowercase letters, digits, dots and hyphens.",
+        "bucketGcs": "Enter a valid Cloud Storage bucket name: lowercase letters, digits, dots, hyphens and underscores.",
+        "region": "Choose a region.",
+        "prefix": "Enter the folder's path inside the bucket, without a leading slash or ..",
+        "roleArn": "The role address looks like {example}; the role name starts with hakemli-.",
+        "taken": "A connection with this name already exists."
+      }
+    },
+    "detail": {
+      "back": "Connections",
+      "edit": "Edit",
+      "check": {
+        "title": "Check",
+        "lead": "Tries, in order: assuming the role, listing the folder, reading a file, a signed link, CORS, the file type and a range request.",
+        "leadGcs": "Tries, in order: our reader account, the marker file, listing the folder, reading a file, a signed link, CORS, the file type and a range request.",
+        "run": "Check the connection",
+        "never": "Not checked yet.",
+        "at": "Last check {when}",
+        "ok": "The connection works.",
+        "steps": {
+          "credentials": "Assume the role",
+          "ownership": "Marker file",
+          "list": "List the folder",
+          "get_object": "Read a file",
+          "signed_link": "Signed link",
+          "cors": "CORS",
+          "content_type": "File type",
+          "range": "Range request"
+        },
+        "stepsGcs": {
+          "credentials": "Reader account"
+        },
+        "state": {
+          "passed": "passed",
+          "failed": "failed",
+          "skipped": "skipped",
+          "notReached": "not tried"
+        },
+        "problems": {
+          "rate": "Checked too often. Try again in a minute.",
+          "unavailable": "The check could not run. Try again.",
+          "forbidden": "Checking needs the editor role or above."
+        }
+      },
+      "failures": {
+        "trust_or_external_id": {
+          "title": "The role could not be assumed",
+          "fix": "The role's trust policy must name Hakemli's role and the external id on this page exactly."
+        },
+        "credentials_unavailable": {
+          "title": "No credentials",
+          "fix": "The role address may be missing or wrong. Check it and try again."
+        },
+        "ownership_missing": {
+          "title": "The marker file is missing",
+          "fix": "Put the marker file in the folder with the second command below. It shows that the bucket's owner made this connection."
+        },
+        "wrong_region": {
+          "title": "The bucket is in another region",
+          "fix": "Edit the connection and choose the bucket's region."
+        },
+        "list_denied": {
+          "title": "The folder could not be listed",
+          "fix": "The role needs s3:ListBucket for this folder. Check the folder name too."
+        },
+        "prefix_empty": {
+          "title": "The folder is empty",
+          "fix": "The folder needs at least one file. Check the folder name."
+        },
+        "get_denied": {
+          "title": "A file could not be read",
+          "fix": "The role needs s3:GetObject. If the files are encrypted with your own KMS key, fill in the template's KMS parameter."
+        },
+        "link_blocked": {
+          "title": "The signed link did not open",
+          "fix": "A bucket policy, a network rule or encryption blocks reading from outside."
+        },
+        "cors_missing": {
+          "title": "The CORS rule is missing",
+          "fix": "Run the CORS command below. Images and video still open; text and waveforms need it."
+        },
+        "content_type_wrong": {
+          "title": "Wrong file type",
+          "fix": "The files were stored with a generic type. Uploads must set the right Content-Type."
+        },
+        "range_unsupported": {
+          "title": "Range requests are not supported",
+          "fix": "Needed to skip ahead in a video. A proxy in front of the bucket may be removing the Range header."
+        },
+        "upstream_failed": {
+          "title": "The storage service did not answer",
+          "fix": "Try again in a moment."
+        },
+        "not_configured": {
+          "title": "Bucket access is not set up on Hakemli's side",
+          "fix": "Nothing for you to do. Run the check again once it is set up."
+        }
+      },
+      "failuresGcs": {
+        "credentials_unavailable": "Hakemli's reader account could not be reached. Try again later; if it keeps failing, Hakemli's side needs a look.",
+        "list_denied": "Our reader account needs Storage Object Viewer on the bucket (storage.objects.list). Check the folder name too.",
+        "get_denied": "Our reader account needs Storage Object Viewer on the bucket. If the files are encrypted with your own key, it must be allowed to use that key too.",
+        "link_blocked": "A bucket rule, VPC Service Controls or encryption blocks reading from outside."
+      },
+      "preview": {
+        "title": "Preview a file",
+        "lead": "Enter the full path of a file in the folder.",
+        "key": "File path",
+        "show": "Show",
+        "unsupported": "This kind of file cannot be shown here.",
+        "open": "Open in a new tab",
+        "failed": "The file did not open. The path may be wrong, or the connection may not work.",
+        "outside": "The path must start with this connection's folder."
+      },
+      "setup": {
+        "title": "Setup on the customer's side",
+        "lead": "A developer with IAM rights does these steps in the AWS account that holds the bucket.",
+        "externalId": "External id",
+        "copy": "Copy",
+        "role": {
+          "title": "Create the read-only role",
+          "body": "Download the template and deploy it with this command. The role can read only this folder, and only Hakemli can assume it, with this external id.",
+          "download": "Download the template",
+          "brokerMissing": "Hakemli's role address is not set in this environment; the placeholder in the command must be filled in before deploying."
+        },
+        "cors": {
+          "title": "Add the CORS rule",
+          "body": "Save the rule as {file} and run the command. The command replaces the bucket's existing CORS rules; merge them first if there are any."
+        },
+        "roleArn": {
+          "title": "Enter the role address",
+          "body": "When the setup is done, paste the address this command prints.",
+          "label": "Role ARN",
+          "save": "Save"
+        }
+      },
+      "setupGcs": {
+        "lead": "A developer with rights on the bucket does these steps in the Google Cloud project that holds it.",
+        "grant": {
+          "title": "Let Hakemli's reader account read the bucket",
+          "body": "This gives our reader account Storage Object Viewer on the bucket: it can list and read objects, nothing else.",
+          "readerMissing": "Hakemli's reader account is not set in this environment; the placeholder in the command must be filled in before running it."
+        },
+        "marker": {
+          "title": "Create the marker file",
+          "body": "An empty file named after this connection's external id, in its folder. Hakemli reads nothing from the bucket until it is there, so nobody else can connect your bucket by typing its name."
+        },
+        "cors": {
+          "title": "Add the CORS rule",
+          "body": "Save the rule as {file} and run the command. The command replaces the bucket's existing CORS rules; merge them first if there are any."
+        }
+      },
+      "remove": {
+        "button": "Remove the connection",
+        "title": "Remove {name}?",
+        "body": "Hakemli stops reading this bucket. The role and the CORS rule stay in the customer's account; the customer removes them.",
+        "confirm": "Remove"
+      },
+      "done": {
+        "created": "Connection added",
+        "saved": "Connection saved",
+        "removed": "{name} was removed",
+        "copied": "Copied",
+        "checked": "Check finished"
+      }
+    },
+    "inUse": "A dataset or a file of one uses this connection. Its name and role can change; its bucket, region and folder cannot, and it cannot be removed."
+  },
+  "dataNav": {
+    "label": "Data",
+    "datasets": "Datasets",
+    "connections": "Connections"
+  },
+  "datasets": {
+    "title": "Datasets",
+    "lead": "The outputs {org} will have judged. A dataset describes files in a connection's folder with a manifest.",
+    "add": "Create dataset",
+    "empty": {
+      "title": "No datasets yet",
+      "body": "Create a dataset and import your manifest. Its items are previewed here."
+    },
+    "noConnection": {
+      "title": "Add a connection first",
+      "body": "A dataset's files live in the folder of a connected bucket.",
+      "action": "Go to connections"
+    },
+    "table": {
+      "label": "Datasets",
+      "name": "Name",
+      "connection": "Connection",
+      "items": "Items",
+      "lastImport": "Last import",
+      "never": "None yet"
+    },
+    "status": {
+      "running": "Running",
+      "done": "Done",
+      "failed": "Stopped"
+    },
+    "create": {
+      "title": "New dataset",
+      "description": "Files are read from the chosen connection's folder. The connection cannot be changed later.",
+      "name": "Name",
+      "connection": "Connection",
+      "submit": "Create",
+      "done": "Dataset created"
+    },
+    "detail": {
+      "back": "Datasets",
+      "items": "{count, plural, =0 {No items} one {# item} other {# items}}",
+      "tabs": {
+        "label": "Dataset",
+        "items": "Items",
+        "fields": "Fields",
+        "slices": "Slices",
+        "imports": "Imports",
+        "variants": "Variants"
+      }
+    },
+    "import": {
+      "title": "Import",
+      "lead": "A manifest is a JSON Lines file with one item per line. An item that comes again with the same id is updated, not added twice.",
+      "source": "Where the manifest is",
+      "upload": "On my computer",
+      "bucket": "In the bucket",
+      "label": "Label",
+      "labelHint": "To recognise it in the list, e.g. November outputs.",
+      "file": "Manifest file",
+      "fileHint": "JSON Lines, at most 256 MB. The file is read from this tab; keep it open until the import ends.",
+      "choose": "Choose file",
+      "none": "No file chosen",
+      "path": "Manifest path",
+      "pathHint": "Relative to {prefix}/, like the file paths inside the manifest.",
+      "pathPlaceholder": "manifests/2026-11.jsonl",
+      "start": "Import",
+      "running": "Importing",
+      "progress": "Progress",
+      "read": "{lines, plural, one {# line read} other {# lines read}}",
+      "finished": "Import finished",
+      "cancel": "Stop",
+      "problems": {
+        "noFile": "Choose a manifest file.",
+        "noLabel": "Write a label of at most 80 characters.",
+        "in_use": "An import of this dataset is running. One left behind in a closed tab closes by itself after 15 minutes.",
+        "bad_path": "This is not a valid file path in the connection's folder.",
+        "manifest_missing": "There is no file at this path.",
+        "too_large": "The manifest is larger than 256 MB. Split it into several files.",
+        "not_configured": "This server has no bucket access set up. Upload the file from your computer.",
+        "access_denied": "The bucket did not let us read this file. Run the connection check.",
+        "unreadable": "The manifest could not be read. Try again.",
+        "stopped": "The import stopped part way. You can start it again: items that come again are updated, not duplicated."
+      }
+    },
+    "counts": {
+      "lines": "Lines",
+      "imported": "Added",
+      "updated": "Updated",
+      "rejected": "Rejected",
+      "mismatched": "Type mismatches"
+    },
+    "blind": {
+      "title": "Blind study warning",
+      "short": "{count, plural, one {# path names a variant} other {# paths name a variant}}",
+      "body": "{count, plural, one {# file path carries} other {# file paths carry}} a variant label. A reviewer can see it in the link; copy the files to neutral names in your own bucket and point the manifest there.",
+      "watermark": "A watermark or logo that gives the model away also breaks a blind study."
+    },
+    "imports": {
+      "label": "Imports",
+      "name": "Label",
+      "source": "Source",
+      "status": "Status",
+      "started": "Started",
+      "upload": "Upload",
+      "bucket": "Bucket",
+      "showProblems": "Problem lines",
+      "empty": "No imports yet."
+    },
+    "problems": {
+      "title": "Problem lines: {label}",
+      "description": "The line number is the line in the manifest. The first 1,000 problems are kept.",
+      "label": "Problems",
+      "line": "Line",
+      "problem": "Problem",
+      "at": "Where",
+      "empty": "This import had no problems.",
+      "codes": {
+        "encoding": "Not UTF-8",
+        "json": "Not valid JSON",
+        "not_an_object": "The line is not an object",
+        "line_too_long": "The line is longer than 512 KB",
+        "unknown_key": "Unknown key",
+        "missing": "A required value is missing",
+        "wrong_type": "The value has the wrong type",
+        "bad_path": "The path is not valid",
+        "too_long": "The value is too long",
+        "bad_value": "The value is not accepted",
+        "duplicate_id": "This id came earlier in the same import",
+        "type_mismatch": "The value does not fit the field's type; the item was imported anyway",
+        "no_source": "No connection of the organization covers this address; add one for its bucket and folder"
+      }
+    },
+    "fields": {
+      "lead": "Fields come from the fields object in the manifest. Confirm each type once; later imports that do not fit are reported. Shown fields are visible to reviewers.",
+      "label": "Fields",
+      "key": "Field",
+      "type": "Type",
+      "typeOf": "Type of {key}",
+      "visibility": "Reviewers",
+      "visibilityOf": "{key} for reviewers",
+      "values": "Distinct values",
+      "state": "State",
+      "dimension": "Breakdown",
+      "confirmed": "Confirmed",
+      "guessed": "Guessed",
+      "save": "Confirm fields",
+      "saved": "Fields confirmed",
+      "empty": "No fields yet. They appear here once items with fields are imported.",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "boolean": "Yes/No",
+        "category": "Category",
+        "list": "List",
+        "date": "Date"
+      },
+      "visibilities": {
+        "hidden": "Hidden",
+        "shown": "Shown"
+      }
+    },
+    "items": {
+      "label": "Items",
+      "empty": {
+        "title": "No items yet",
+        "body": "Import your manifest; items are previewed here with their outputs and inputs."
+      },
+      "case": "Case",
+      "variant": "Variant",
+      "output": "Output",
+      "inputs": "Inputs",
+      "noOutput": "No output",
+      "more": "Show more",
+      "shown": "Showing {shown} of {total} items",
+      "open": "Open file",
+      "failed": "The file could not be opened. Run the connection check.",
+      "textFile": "Text file"
+    },
+    "slices": {
+      "lead": "A slice is a filtered or sampled part of the dataset. As a draft its definition can change; once frozen its list of items is kept and studies use that list.",
+      "add": "Create slice",
+      "empty": {
+        "title": "No slices yet",
+        "body": "Choose a part of the dataset for a study: filter by fields, variants or imports, and sample if you like."
+      },
+      "table": {
+        "label": "Slices",
+        "name": "Name",
+        "state": "State",
+        "items": "Items",
+        "created": "Created",
+        "actions": "Actions"
+      },
+      "draft": "Draft",
+      "frozen": "Frozen",
+      "edit": "Edit",
+      "freeze": "Freeze",
+      "remove": "Remove",
+      "showItems": "Items",
+      "freezeDialog": {
+        "title": "Freeze {name}?",
+        "body": "The {count, plural, one {# item} other {# items}} it selects now become the slice's lasting list. Items that arrive later are not added and the definition cannot change.",
+        "confirm": "Freeze"
+      },
+      "removeDialog": {
+        "title": "Remove {name}?",
+        "body": "The slice and its list are removed; the items themselves stay in the dataset.",
+        "confirm": "Remove"
+      },
+      "itemsDialog": {
+        "title": "{name}: items",
+        "description": "In the slice's order, the first 200 items."
+      },
+      "dialog": {
+        "titleNew": "New slice",
+        "titleEdit": "Edit slice",
+        "name": "Name",
+        "filters": "Fields",
+        "filtersHint": "One of the chosen values of a field is enough; with several fields chosen, all must match.",
+        "variants": "Variants",
+        "imports": "Imports",
+        "sample": "Take a sample",
+        "sampleSize": "Sample size",
+        "seed": "Seed",
+        "seedHint": "The same seed gives the same sample. Cases are drawn together.",
+        "perVariant": "This many from each variant",
+        "ids": "List of ids",
+        "idsHint": "One item id per line. When given, the other filters are ignored.",
+        "preview": "{count, plural, =0 {Nothing is selected} one {# item is selected} other {# items are selected}}",
+        "previewMissing": "{count, plural, one {# id is} other {# ids are}} not in the dataset",
+        "previewFirst": "First items",
+        "checking": "Counting",
+        "saveDraft": "Save as draft",
+        "saveFreeze": "Save and freeze",
+        "none": "No values to choose from"
+      },
+      "problems": {
+        "invalid": "The definition is not valid; check the filters.",
+        "frozen": "A frozen slice cannot change.",
+        "empty": "The slice selects nothing and cannot be frozen.",
+        "taken": "This dataset has a slice of this name.",
+        "name": "Write a name of at most 80 characters."
+      },
+      "done": {
+        "saved": "Slice saved",
+        "frozen": "Slice frozen: {count, plural, one {# item} other {# items}}",
+        "removed": "Slice removed"
+      }
+    },
+    "variants": {
+      "title": "Variants across studies",
+      "lead": "The latest published studies of this dataset side by side: each study is read in its first question's measure, and the best of each column is set in ink. An empty cell is a variant the study did not show.",
+      "none": "This dataset has no published study yet.",
+      "loading": "Reading the studies…",
+      "variant": "Variant",
+      "n": "{n} answers",
+      "measures": {
+        "win_rate": "win rate",
+        "share": "share picked",
+        "frequency": "share picked",
+        "mean": "mean",
+        "rank": "mean place (lower is better)",
+        "best_worst": "best–worst score",
+        "scores": "mean score",
+        "of": "share of “{option}”"
+      }
+    }
+  },
+  "desk": {
+    "media": {
+      "a": "A",
+      "b": "B",
+      "reference": "Reference",
+      "inputs": "Inputs",
+      "loading": "Loading",
+      "textFailed": "The text could not be read",
+      "mediaFailed": "The file could not be opened",
+      "noWaveform": "No waveform",
+      "open": "Open the file",
+      "play": "Play",
+      "pause": "Pause",
+      "close": "Close",
+      "previous": "Previous",
+      "next": "Next",
+      "audible": "The side you hear",
+      "onlyHere": "Only on this side",
+      "position": "{index} / {total}"
+    },
+    "progress": "{index} / {total}",
+    "preview": "Preview: nothing is saved",
+    "help": "Shortcuts",
+    "submit": "Submit",
+    "undo": "Undo",
+    "locked": "Answers open in a moment; watch first.",
+    "optional": "Optional",
+    "missing": "Needs an answer",
+    "tagPlaceholder": "Type a tag and press Enter",
+    "textPlaceholder": "Your comment",
+    "removeTag": "Remove the tag {tag}",
+    "done": "This part is done",
+    "doneBody": "You submitted everything. Undo to change an answer.",
+    "keys": {
+      "answer": "Answers",
+      "toggle": "Choose a tag",
+      "slide": "Move the score (with Shift, by ten)",
+      "nextTask": "Next task",
+      "prevTask": "Previous task",
+      "nextOpen": "Next task not answered",
+      "togglePlay": "Play, pause",
+      "restart": "Play from the start",
+      "mute": "Sound off, on",
+      "zoom": "Zoom",
+      "undo": "Take back the last answer",
+      "help": "This help",
+      "escape": "Close, leave a field",
+      "inputs": "Open the inputs",
+      "inputPrev": "Previous input",
+      "inputNext": "Next input",
+      "board": "Groups",
+      "switch": "Switch to the other side",
+      "frameBack": "One frame back",
+      "frameForward": "One frame forward",
+      "slower": "Slower",
+      "faster": "Faster",
+      "enter": "Start typing",
+      "submit": "Submit",
+      "rank": "Rank the items, the best first; the last one places itself",
+      "ends": "The first one pressed is the best, the second the worst",
+      "items": "Go to the item with that number",
+      "nextItem": "Next item; after the last one, go on"
+    },
+    "place": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "nextNamed": "Next: {what}",
+    "startOver": "Start over",
+    "itemScore": "Score of item {place}",
+    "item": "Item {place}"
+  },
+  "deskBoard": {
+    "lead": "Take a group, finish it, move on. Where you left off is kept.",
+    "mode": {
+      "independent": "Everyone answers alone",
+      "shared": "One shared decision"
+    },
+    "status": {
+      "paused": "The study is paused: no new tasks are handed out, you can finish what you have.",
+      "closed": "The study is closed: no more answers."
+    },
+    "progress": "Your progress",
+    "answered": "{done, plural, one {You answered # task} other {You answered # tasks}}",
+    "continue": "Continue",
+    "groups": "Groups",
+    "keys": "A letter opens its group · arrows select · Enter opens",
+    "group": "Group {name}",
+    "size": "{count, plural, one {# task} other {# tasks}}",
+    "decided": "{done} / {total} decided",
+    "doneByMe": "{done} / {total} yours",
+    "strip": "{decided} of {total} tasks decided",
+    "you": "you",
+    "free": "Free",
+    "full": "Full",
+    "open": "Open",
+    "release": "Give back",
+    "released": "Group {name} given back.",
+    "noneFree": "No group is left to take.",
+    "queue": {
+      "title": "Tasks",
+      "body": "Tasks come in order; each is answered by as many people as the study asks.",
+      "start": "Start",
+      "continue": "Continue"
+    },
+    "run": {
+      "board": "Board",
+      "loading": "Loading tasks",
+      "next": "Next group",
+      "more": "Next tasks",
+      "empty": "No task for you right now.",
+      "taken": "This group is someone else's, or full.",
+      "closed": "The study is closed.",
+      "notFound": "There is no such group.",
+      "saveFailed": "The answer was not saved",
+      "undoFailed": "The answer was not taken back"
+    },
+    "errors": {
+      "in_use": "The study is closed to this, or the decision is someone else's.",
+      "invalid": "The answer does not fit the form.",
+      "forbidden": "This task was not given to you.",
+      "not_found": "Not found.",
+      "unavailable": "No connection; try again in a moment."
+    }
+  },
+  "studies": {
+    "title": "Studies",
+    "lead": "A slice, a form and an audience, published together.",
+    "add": "New study",
+    "empty": {
+      "title": "No studies yet",
+      "body": "Pick items from a dataset, decide what reviewers do, and publish the tasks.",
+      "bodyViewer": "Owners, admins and editors set up studies. They appear here once they exist."
+    },
+    "noData": {
+      "title": "Data comes first",
+      "body": "A study is built on the items of a dataset. Import items into a dataset, then come back here.",
+      "action": "Go to datasets"
+    },
+    "filter": {
+      "label": "By state",
+      "all": "All",
+      "draft": "Draft",
+      "published": "Published",
+      "paused": "Paused",
+      "closed": "Closed",
+      "none": "No studies in this state."
+    },
+    "table": {
+      "label": "Studies",
+      "name": "Study",
+      "form": "Form",
+      "dataset": "Dataset",
+      "tasks": "Tasks",
+      "status": "State",
+      "created": "Created",
+      "notYet": "Not published"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "paused": "Paused",
+      "closed": "Closed"
+    },
+    "duration": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} h {minutes} min"
+    },
+    "presets": {
+      "binary": {
+        "name": "Binary decision",
+        "hint": "Good or bad"
+      },
+      "classify": {
+        "name": "Classification",
+        "hint": "One of the options"
+      },
+      "tags": {
+        "name": "Tags",
+        "hint": "Mark what stands out"
+      },
+      "rating": {
+        "name": "Rating",
+        "hint": "A score from 1-5 or 1-7"
+      },
+      "rubric": {
+        "name": "Rubric",
+        "hint": "A score per criterion"
+      },
+      "checklist": {
+        "name": "Checklist",
+        "hint": "Yes or no for each item"
+      },
+      "comment": {
+        "name": "Free comment",
+        "hint": "The reviewer writes"
+      },
+      "real_or_generated": {
+        "name": "Real or generated",
+        "hint": "Find the real one"
+      },
+      "ab": {
+        "name": "A/B",
+        "hint": "Which of two outputs is better"
+      },
+      "ab_tie": {
+        "name": "A/B with tie and both bad",
+        "hint": "Never forces a pick"
+      },
+      "ab_graded": {
+        "name": "Graded A/B",
+        "hint": "How much better, 1-7"
+      },
+      "ab_criteria": {
+        "name": "A/B per criterion",
+        "hint": "A pick for each criterion"
+      },
+      "ref_rating": {
+        "name": "Rating against a reference",
+        "hint": "Score against the reference"
+      },
+      "ref_closer": {
+        "name": "Closer to the reference",
+        "hint": "Which is closer to the reference"
+      },
+      "slider": {
+        "name": "Continuous score",
+        "hint": "A score from 0 to 100"
+      },
+      "best_of_n": {
+        "name": "Pick the best",
+        "hint": "Which of several outputs is the best"
+      },
+      "ranking": {
+        "name": "Ranking",
+        "hint": "Rank the outputs from best to worst"
+      },
+      "best_worst": {
+        "name": "Best and worst",
+        "hint": "The best and the worst of several outputs"
+      },
+      "multi_ref": {
+        "name": "Scores against a reference",
+        "hint": "Score each output 0-100 against the reference"
+      }
+    },
+    "problems": {
+      "codes": {
+        "missing": "Cannot be empty.",
+        "wrong_type": "Wrong type.",
+        "unknown_key": "This key is not known.",
+        "bad_value": "Not a valid value.",
+        "too_long": "Too long.",
+        "too_few": "Too few.",
+        "too_many": "Too many.",
+        "duplicate": "Written twice.",
+        "duplicate_key": "This key is used elsewhere too.",
+        "reserved_key": "This key is reserved.",
+        "fixed_by_preset": "The preset does not let this change.",
+        "key_conflict": "No free key letter is left for this label. Rename it.",
+        "not_found": "Not found.",
+        "not_frozen": "The slice is not frozen yet. Freeze it on the dataset's page first."
+      },
+      "places": {
+        "name": "Name",
+        "language": "Form language",
+        "dataset": "Dataset",
+        "slice": "Slice",
+        "form": "Form",
+        "pairing": "Pairing",
+        "audience": "Audience",
+        "responses_per_task": "Responses per task",
+        "response_mode": "Response mode",
+        "grouping": "Groups",
+        "seed": "Seed",
+        "question": "Question {number}"
+      }
+    },
+    "editor": {
+      "titleNew": "New study",
+      "lead": "Choose the data, the form and the audience. The summary shows what they make, the preview the screen a reviewer will see.",
+      "draftLead": "Draft. Everything can change until it is published.",
+      "back": "Studies",
+      "copyName": "{name} (copy)",
+      "duplicate": "Duplicate",
+      "save": "Save draft",
+      "savedState": "Saved",
+      "saved": "Draft saved.",
+      "published": "Published: {tasks, plural, one {# task} other {# tasks}} ready.",
+      "name": {
+        "label": "Study name",
+        "follows": "Suggested from the dataset and form. Type one and yours stays."
+      },
+      "data": {
+        "title": "Data",
+        "counts": "{items, plural, =0 {No items} one {# item} other {# items}} · {variants, plural, =0 {no variants} one {# variant} other {# variants}}",
+        "dataset": "Dataset",
+        "slice": "Slice",
+        "items": "{count, plural, =0 {no items} one {# item} other {# items}}",
+        "all": "All items",
+        "allHint": "On publishing, the items of that moment are frozen as a slice named after the study.",
+        "definition": "Selection in the spec",
+        "definitionHint": "The pasted spec's own selection. Frozen on publishing."
+      },
+      "form": {
+        "title": "Form",
+        "language": "Form language",
+        "languages": {
+          "tr": "Türkçe",
+          "en": "English"
+        },
+        "layouts": {
+          "pair": "Two items side by side",
+          "set": "Several items side by side",
+          "single": "One item"
+        },
+        "suggestedNote": "Suggested",
+        "suggested": {
+          "shared": "{a} and {b} share {cases, plural, one {# case} other {# cases}}: {form} is suggested.",
+          "reference": "The items carry a reference input: {form} is suggested.",
+          "plain": "The items do not pair: {form} is suggested."
+        },
+        "cost": "{keys, plural, one {# key} other {# keys}} per task · about {seconds} s",
+        "unreadable": "The spec's form cannot be read. Choose a preset above."
+      },
+      "questions": {
+        "number": "Question {number}",
+        "types": {
+          "choice": "Choice",
+          "multi": "Tags",
+          "scale": "Score",
+          "text": "Text",
+          "slider": "Slider",
+          "rank": "Ranking",
+          "best_worst": "Best and worst",
+          "multi_slider": "Score per item"
+        },
+        "companions": {
+          "tags": "Extra tags question",
+          "comment": "Extra comment question"
+        },
+        "label": "Question text",
+        "options": "Options",
+        "optionLabel": "Option {number}",
+        "newOption": "Option {number}",
+        "addOption": "Add option",
+        "newCriterion": "Criterion {number}",
+        "addCriterion": "Add criterion",
+        "addTags": "Add tags question",
+        "addComment": "Add comment question",
+        "remove": "Remove",
+        "required": "Required",
+        "optional": "Optional",
+        "allowCustom": "Reviewers may write their own tags",
+        "scaleMax": "Scale",
+        "scaleRange": "1-{max}",
+        "sliderRange": "{min}-{max}",
+        "minLabel": "Name of the lowest score",
+        "maxLabel": "Name of the highest score",
+        "reference": "Role of the reference input",
+        "referenceHint": "The items' input with this role stays pinned beside the outputs.",
+        "fields": "Fields shown on the desk",
+        "fieldsHint": "Hidden fields are never shown on the desk.",
+        "hidden": "hidden",
+        "minView": "Minimum viewing before answering (s)",
+        "minViewHint": "Answers stay locked this long when a task first opens.",
+        "autoAdvance": "Move to the next task after answering",
+        "itemsNote": "The options are the task's {count} items themselves: a reviewer picks one by its number.",
+        "bestLabel": "Name of the best",
+        "worstLabel": "Name of the worst",
+        "rankNote": "The reviewer ranks the task's items by pressing their numbers: the first one pressed is the best, and the last one places itself.",
+        "endsNote": "The reviewer presses the number of the best item, then of the worst.",
+        "scoresNote": "The reviewer gives each of the task's items its own score from 0 to 100, with the reference pinned beside them."
+      },
+      "pairing": {
+        "title": "Pairing",
+        "compare": "Two variants",
+        "all": "All pairs",
+        "a": "Side A",
+        "b": "Side B",
+        "choose": "Choose a variant",
+        "compareHint": "A case's outputs from these two variants meet. Reviewers never see which is which; left and right are random on every task.",
+        "allHint": "Every two variants of a case meet.",
+        "setTitle": "Compared variants",
+        "place": "Variant {place}",
+        "add": "Add a variant",
+        "remove": "Remove",
+        "setTooFew": "This dataset needs at least {min} variants.",
+        "setHint": "A case's outputs of these variants are shown side by side in one task ({min} to {max}). Reviewers do not see which is which variant; the order is random for each reviewer.",
+        "hidden": "Hidden reference",
+        "hiddenNone": "None",
+        "hiddenHint": "The reference itself may be hidden among the items as one of the variants. The results then read every other variant against it; answers that do not give it 90 or more need a look."
+      },
+      "preview": {
+        "title": "Preview",
+        "aside": "Nothing is saved",
+        "open": "Preview as reviewer"
+      },
+      "audience": {
+        "title": "Audience",
+        "internal": "Internal team",
+        "internalHint": "The organization's members take tasks with their own accounts.",
+        "mode": "Response mode",
+        "independent": "Independent",
+        "shared": "Shared",
+        "independentHint": "Each reviewer answers each task once, without seeing others' answers.",
+        "sharedHint": "Each task has one decision; everyone sees it and may change it, and its history is kept.",
+        "responses": "Responses per task",
+        "responsesHint": "How many different people answer each task, 1 to 20.",
+        "responsesShared": "In shared mode each task has one decision."
+      },
+      "advanced": {
+        "title": "Groups and order",
+        "grouping": "Deal tasks into groups",
+        "groupSize": "Tasks per group",
+        "groupSizeHint": "A reviewer takes a group whole. Groups differ in size by one task at most.",
+        "seed": "Seed",
+        "seedHint": "Decides the task order and the groups. The same seed gives the same order."
+      },
+      "summary": {
+        "title": "Summary",
+        "items": "Items",
+        "tasks": "Tasks",
+        "groups": "Groups",
+        "time": "Estimated time",
+        "audience": "Audience",
+        "none": "–",
+        "problems": "{count, plural, one {# problem} other {# problems}}",
+        "warnings": "Worth knowing"
+      },
+      "warnings": {
+        "noTasks": "This selection makes no tasks. Change the data, the pairing or the form.",
+        "noCase": "{count, plural, one {# item has} other {# items have}} no case and could not pair.",
+        "otherVariant": "{count, plural, one {# item is} other {# items are}} of a variant not compared, or of none.",
+        "missingPartner": "{count, plural, one {# case misses} other {# cases miss}} a partner and made no task.",
+        "ambiguous": "{count, plural, one {# case has} other {# cases have}} several items of one variant and were left out.",
+        "noReference": "{count, plural, one {# task lacks} other {# tasks lack}} the reference input and were not made.",
+        "hiddenFields": "The form asks to show hidden fields: {fields}. The desk does not show them.",
+        "unknownFields": "Fields the dataset does not have: {fields}.",
+        "blindPaths": "{count, plural, one {# item has} other {# items have}} a variant name in a file path. Reviewers could guess the model from a file name.",
+        "mixedSources": "The compared variants' files lie in different connections ({variants}). Reviewers could tell the sides apart from a file's address.",
+        "many_questions": "More than five questions. Reviewers slow down; consider fewer.",
+        "nothing_required": "No question is required. An empty response can be sent."
+      },
+      "publish": {
+        "open": "Publish",
+        "title": "Publish the study?",
+        "body": "{tasks, plural, one {# task} other {# tasks}} will be made from {items, plural, one {# item} other {# items}} and the internal team can take them. After publishing the items and the form never change; to change them, duplicate the study.",
+        "confirm": "Publish"
+      },
+      "copy": {
+        "open": "Copy as spec"
+      },
+      "paste": {
+        "open": "Paste a spec",
+        "done": "Spec loaded. Check the summary for problems."
+      },
+      "errors": {
+        "invalid": "The spec breaks a rule or makes no task. See the problems in the summary.",
+        "not_found": "The dataset or slice is gone. Reload the page.",
+        "in_use": "This study is published and no longer changes. Duplicate it to change it.",
+        "conflict": "Another study with the same name was saved at the same moment. Try again."
+      }
+    },
+    "spec": {
+      "copyTitle": "Study spec",
+      "copyBody": "Paste this text into a new study to set up the same study: the same items, form, pairing, audience and seed.",
+      "copy": "Copy",
+      "copied": "Spec copied.",
+      "pasteTitle": "Paste a spec",
+      "pasteBody": "Paste a spec copied from another study. The page fills with it; you can change it before saving.",
+      "pasteLabel": "Spec (JSON)",
+      "load": "Load",
+      "problems": {
+        "empty": "Paste a spec.",
+        "not_json": "This text is not JSON. Paste the spec as it was copied.",
+        "not_object": "A spec is one JSON object."
+      }
+    },
+    "preview": {
+      "label": "Reviewer preview",
+      "needsForm": "The preview appears here once the form and data are valid.",
+      "failed": "The preview could not open. Try again in a moment.",
+      "noData": "The dataset or slice was not found.",
+      "noTasks": "This selection makes no tasks; there is nothing to preview.",
+      "count": "The first {count, plural, one {# task} other {# tasks}}.",
+      "clickToTry": "Click the preview to try its keys.",
+      "listening": "The keyboard is in the preview. Click outside to leave.",
+      "fullScreen": "Full screen",
+      "close": "Close"
+    },
+    "overview": {
+      "back": "Studies",
+      "pause": "Pause",
+      "resume": "Resume",
+      "close": "Close",
+      "duplicate": "Duplicate",
+      "desk": "Open the desk",
+      "preview": "Preview as reviewer",
+      "form": "Form",
+      "fields": "Fields shown on the desk: {fields}",
+      "spec": "Study spec",
+      "figures": "Study",
+      "tasks": "Tasks",
+      "groups": "Groups",
+      "responses": "Responses per task",
+      "time": "Estimated time",
+      "mode": "Response mode",
+      "independent": "Independent",
+      "shared": "Shared",
+      "audience": "Audience",
+      "internal": "Internal team",
+      "pairing": "Pairing",
+      "allPairs": "All pairs",
+      "publishedAt": "Published",
+      "closedAt": "Closed",
+      "none": "–",
+      "draftNote": "Draft. Editing it needs the editor role.",
+      "frozenNote": "A published study's items and form never change. Duplicate it to change them; the copy is a draft with the same spec.",
+      "done": {
+        "paused": "Study paused. No new tasks are handed out; submitted responses stay.",
+        "published": "Study resumed.",
+        "closed": "Study closed. Its results no longer change."
+      },
+      "errors": {
+        "in_use": "This study cannot move to that state. Reload the page."
+      },
+      "closeDialog": {
+        "title": "Close {name}?",
+        "body": "A closed study takes no new responses and does not reopen. Its results stay as they are.",
+        "confirm": "Close"
+      },
+      "hiddenReference": "Hidden reference"
+    },
+    "tabs": {
+      "label": "Study",
+      "overview": "Overview",
+      "results": "Results"
+    }
+  },
+  "results": {
+    "title": "Results",
+    "lead": "Every question, in the form's order. The breakdown and filters live in the address: whoever opens the link sees the same view.",
+    "breakdown": "Breakdown",
+    "none": "No breakdown",
+    "dimensions": {
+      "variant": "Variant",
+      "import": "Import",
+      "reviewer": "Reviewer"
+    },
+    "filters": "Filters",
+    "removeFilter": "Remove the filter {name}",
+    "clearFilters": "Clear the filters",
+    "noAnswers": "No answers yet. They appear here as they come.",
+    "directional": "directional",
+    "directionalNote": "{n, plural, one {# response} other {# responses}}: too few to conclude, only a direction.",
+    "measure": {
+      "win_rate": "{variant} preferred",
+      "share": "{option}",
+      "frequency": "{label}",
+      "mean": "mean, out of {max}",
+      "list": "answers",
+      "rank": "{variant} · mean place",
+      "best_worst": "{variant} · best–worst score",
+      "scores": "{variant} · mean score"
+    },
+    "median": "median {value}",
+    "detail": {
+      "win_rate": "±{half} points · {n, plural, one {# comparison} other {# comparisons}} · 95% confidence",
+      "share": "±{half} points · {n, plural, one {# response} other {# responses}} · 95% confidence",
+      "frequency": "of {n, plural, one {# response} other {# responses}} · ±{half} points",
+      "mean": "±{half} · {n, plural, one {# response} other {# responses}} · 95% confidence",
+      "list": "{n, plural, one {# response} other {# responses}}",
+      "rank": "±{half} · {n, plural, one {# ranking} other {# rankings}} · 95% confidence",
+      "best_worst": "±{half} · {n, plural, one {# answer} other {# answers}} · 95% confidence · from −1 to +1",
+      "scores": "±{half} · {n, plural, one {# answer} other {# answers}} · 95% confidence · out of 100"
+    },
+    "draw": "Draw",
+    "ranking": "Ranking (Bradley-Terry)",
+    "strength": "Strength",
+    "labels": "Labels",
+    "distribution": "Distribution",
+    "table": {
+      "group": "Group",
+      "n": "Responses",
+      "value": "Value",
+      "difference": "Difference",
+      "actions": "Actions",
+      "empty": "empty",
+      "mean": "Mean"
+    },
+    "narrow": "Filter",
+    "answers": "See the answers",
+    "export": {
+      "csv": "Download CSV",
+      "json": "Download JSON"
+    },
+    "drill": {
+      "title": "Answers",
+      "lead": "The answers behind this number, in the study's order of tasks; who gave them shows in internal studies.",
+      "limit": "Showing the first {shown} of {total} answers.",
+      "reviewer": "Reviewer",
+      "answer": "Answer",
+      "empty": "No answers in this group.",
+      "only": "Only the “{name}” answers."
+    },
+    "error": "The results could not be read. Reload the page.",
+    "pick": "See the {name} answers",
+    "winRate": "Win rate",
+    "byDimension": "By {name}",
+    "narrowTo": "Only {name}",
+    "answersOf": "See the answers for {name}",
+    "range": "{low}–{high}",
+    "freeze": {
+      "action": "Freeze this view",
+      "title": "Freeze this view",
+      "lead": "The view's numbers as they are now are kept as a report; answers that come later do not change it. You can show it outside the company by link: it holds neither who answered nor the text answers.",
+      "name": "Report title",
+      "defaultTitle": "{name} · results",
+      "viewBy": "Broken down by {name}",
+      "viewWhole": "No breakdown",
+      "submit": "Freeze",
+      "madeTitle": "The view is frozen",
+      "madeLead": "“{title}” is now in Reports. You can make a link for a recipient right away.",
+      "link": "New link",
+      "reports": "Go to Reports",
+      "problems": {
+        "title": "Write a title (at most 120 characters).",
+        "personal": "A view by reviewer cannot be frozen: who answered what does not leave the company. Change the breakdown and try again.",
+        "forbidden": "Freezing takes the editor role.",
+        "not_configured": "The server cannot store reports yet: the encryption key is not set.",
+        "invalid": "This view cannot be frozen.",
+        "unavailable": "Could not freeze. Try again."
+      }
+    },
+    "places": "By mean place",
+    "meanPlace": "Mean place",
+    "firstPlace": "Put first",
+    "duels": "Duels won",
+    "scores": "By best–worst score",
+    "score": "Score",
+    "pickFirst": "{variant} first",
+    "pickEnd": "{end}: {variant}",
+    "span": "{low} … {high}",
+    "scoresTable": "By mean score",
+    "meanScore": "Mean score",
+    "medianScore": "Median",
+    "againstReference": "Against the reference",
+    "hiddenReference": "hidden reference",
+    "referenceHigh": "The hidden reference was given 90 or more in {high} of {n, plural, one {# answer} other {# answers}} ({share}).",
+    "notEnough": "not enough data",
+    "notEnoughNote": "{n, plural, one {# answer} other {# answers}}: a number needs 5 answers at least.",
+    "notSignificant": "not a significant difference",
+    "notSignificantNote": "The leader's interval still holds a half: this lead could be chance.",
+    "together": "Picked together",
+    "agreement": {
+      "title": "Reviewer agreement:",
+      "level": "α {alpha} · {level} · {units} tasks answered twice or more",
+      "few": "α {alpha} · {units} tasks answered twice or more; a reading needs {min} at least",
+      "same": "every answer the same in {units} tasks; agreement cannot be measured",
+      "levels": {
+        "high": "high",
+        "tentative": "tentative",
+        "low": "low"
+      },
+      "note": "Krippendorff's alpha: 1 is full agreement, 0 what chance would give. 0.8 or more can be relied on; 0.667 to 0.8 supports tentative conclusions."
+    },
+    "leads": {
+      "title": "Differences that stand out",
+      "lead": "Each group's answers are set against the rest; differences with 30 answers or more on both sides whose interval leaves out zero, the largest first. These are places to look, not conclusions.",
+      "none": "No difference stands out yet.",
+      "loading": "Working out the differences…",
+      "line": "{question}: {what} {value}, {rest} in the rest",
+      "difference": "difference {difference} ({low} … {high})",
+      "counts": "{n} and {rest} answers",
+      "look": "Look at this group"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "lead": "Views you froze on a results page and HTML reports you uploaded. Give each recipient a link of their own; how long links last, how often they were opened and revoking them: all here.",
+    "add": "Upload a report",
+    "empty": {
+      "title": "No reports yet",
+      "body": "Upload an evaluation report as HTML and show it to people outside the company with expiring links, no account needed.",
+      "bodyViewer": "Editors upload reports. Uploaded reports and their links appear here."
+    },
+    "published": "Report published: {media, plural, =0 {no media} one {# media file} other {# media files}}, {scripts, plural, =0 {no scripts} one {# script} other {# scripts}}.",
+    "revoked": "Link revoked; it no longer opens.",
+    "removed": "Report taken down; its links no longer open.",
+    "publishedAt": "Published {date}",
+    "publishedBy": "Published {date} by {by}",
+    "media": "{count, plural, =0 {no media found} one {# media file} other {# media files}} ({connection})",
+    "noMedia": "No media",
+    "scripts": "{count, plural, =0 {no scripts} one {# script} other {# scripts}}",
+    "remove": "Take down",
+    "newLink": "New link",
+    "noLinks": "No links yet. Make one for each recipient.",
+    "noLinksViewer": "No links yet.",
+    "links": "Links to {title}",
+    "table": {
+      "recipient": "Recipient",
+      "state": "State",
+      "opens": "Opens",
+      "lastOpened": "Last opened",
+      "actions": "Actions"
+    },
+    "state": {
+      "live": "Valid until {date}",
+      "expired": "Expired {date}",
+      "revoked": "Revoked {date}"
+    },
+    "never": "Not opened",
+    "createdBy": "Made {date} by {by}",
+    "revoke": "Revoke",
+    "revokeFor": "Revoke the link for {recipient}",
+    "revokeDialog": {
+      "title": "Revoke the link for {recipient}?",
+      "body": "The link stops working at once; whoever opens it sees the invalid link page. This cannot be undone; make a new link if needed.",
+      "confirm": "Revoke"
+    },
+    "removeDialog": {
+      "title": "Take down “{title}”?",
+      "body": "The report {links, plural, =0 {is removed} one {and its link are removed; the link stops working at once} other {and its # links are removed; the links stop working at once}}. This cannot be undone.",
+      "confirm": "Take down"
+    },
+    "upload": {
+      "title": "Upload a report",
+      "lead": "The report is stored encrypted and opens only through a link, on a locked-down page. Its media comes from the folder of the connection you choose.",
+      "submit": "Upload and publish",
+      "name": "Title",
+      "slug": "Short name",
+      "slugHint": "Not shown in links; it tells reports apart. Uploading again under the same short name replaces the report, and its links keep working.",
+      "connection": "Media connection",
+      "connectionHint": "The clips and pictures the report shows are signed from this connection's folder; no file the report does not name opens.",
+      "noConnection": "No media",
+      "connectionOption": "{name} · {prefix}/",
+      "file": "HTML file",
+      "fileHint": "One file, at most {max} MB.",
+      "choose": "Choose a file",
+      "none": "No file chosen",
+      "problems": {
+        "title": "Write a title (at most 120 characters).",
+        "slug": "The short name is 3-40 lowercase letters, digits or dashes.",
+        "file": "Choose an HTML file.",
+        "too_large": "The file is too large.",
+        "not_html": "This file is not an HTML document.",
+        "too_many": "The report has too many scripts or media files.",
+        "forbidden": "Uploading a report takes the editor role.",
+        "not_configured": "The server cannot store reports yet: the encryption key is not set.",
+        "unavailable": "Could not upload. Try again.",
+        "invalid": "One of the fields breaks the rules.",
+        "not_found": "The connection was not found."
+      }
+    },
+    "link": {
+      "title": "New link: {report}",
+      "lead": "Give each recipient a link of their own: you see who opened theirs, and can revoke just that one.",
+      "madeTitle": "The link is ready",
+      "madeLead": "Valid until {date}. The address is shown only now: copy it and send it to the recipient.",
+      "done": "Done",
+      "submit": "Make the link",
+      "address": "Link address",
+      "copy": "Copy",
+      "copied": "Address copied.",
+      "recipient": "Recipient",
+      "recipientHint": "So you remember who it went to; for example Ayşe, Marketing.",
+      "days": "Valid for (days)",
+      "daysHint": "1 to {max} days.",
+      "problems": {
+        "recipient": "Write the recipient (at most 120 characters).",
+        "days": "Write a number of days from 1 to {max}.",
+        "forbidden": "Making a link takes the editor role.",
+        "not_configured": "The share address is not set.",
+        "unavailable": "Could not make the link. Try again."
+      }
+    },
+    "created": "Made {date}",
+    "kind": {
+      "snapshot": "Frozen results",
+      "html": "Uploaded report"
+    },
+    "snapshotOf": "From the study {study}"
+  }
+}

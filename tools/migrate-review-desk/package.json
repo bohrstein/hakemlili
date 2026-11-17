@@ -1,0 +1,15 @@
+{
+  "name": "@hakemli/migrate-review-desk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turns exports of the old Review Desk into migrated studies (docs/engineering/cutover.md). The plan step reads files only; the apply step writes through ops_migrate_study with the service role key from the operator's shell.",
+  "dependencies": {
+    "@hakemli/core": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "migrate": "tsx src/cli.ts"
+  }
+}

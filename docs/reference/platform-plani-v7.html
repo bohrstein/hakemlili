@@ -1,0 +1,1733 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Desk Platform Planı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column (44rem); tables, the diagram and the roadmap break out to the full 64rem. */
+:root {
+  --bg: #fafaf9;
+  --panel: #ffffff;
+  --sunk: #f2f2ef;
+  --line: #e3e3de;
+  --line-strong: #c8c8c1;
+  --ink: #17181a;
+  --muted: #585e66;
+  --dim: #6f757e;
+  --accent: #946000;
+  --good: #1c8a5a;
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0e10; --panel: #15171a; --sunk: #1c1f23; --line: #272b31; --line-strong: #3a4048;
+    --ink: #ece9e3; --muted: #9aa1ab; --dim: #7b828c; --accent: #e9b04b; --good: #47c286;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0e10; --panel: #15171a; --sunk: #1c1f23; --line: #272b31; --line-strong: #3a4048;
+  --ink: #ece9e3; --muted: #9aa1ab; --dim: #7b828c; --accent: #e9b04b; --good: #47c286;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+.page {
+  max-width: 64rem; margin-inline: auto; padding-block: 3.5rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 4rem;
+}
+section { display: flex; flex-direction: column; gap: 1.1rem; }
+section > :where(p, ul, ol, h3, .note) { max-width: 44rem; }
+
+h1 { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.08; font-weight: 600; letter-spacing: -.025em; margin: .75rem 0 .9rem; text-wrap: balance; }
+h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); text-wrap: balance; }
+h3 { font-size: 1rem; line-height: 1.4; font-weight: 600; margin: .75rem 0 0; }
+p { margin: 0; }
+ul { margin: 0; padding-left: 1.15rem; display: grid; gap: .4rem; }
+li::marker { color: var(--dim); }
+b, strong { font-weight: 600; }
+code { font: .875em var(--mono); background: var(--sunk); padding: .1em .35em; border-radius: 3px; }
+a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.label { font: 500 .6875rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+
+/* header */
+.lede { font-size: 1.125rem; color: var(--muted); max-width: 44rem; }
+.verdicts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-top: 2rem; }
+.verdict { background: var(--panel); padding: 1.1rem 1.25rem; display: grid; gap: .45rem; align-content: start; }
+.verdict b { font-size: 1.0625rem; line-height: 1.3; }
+.verdict .txt { color: var(--muted); font-size: .9375rem; line-height: 1.55; }
+.toc { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-top: 1.5rem; font: 400 .8125rem/1.4 var(--mono); }
+.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+.toc a:hover { color: var(--ink); border-color: var(--accent); }
+
+/* a study = four choices */
+.formula { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
+.formula .f { flex: 1 1 9rem; min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: .7rem .85rem; display: grid; gap: .25rem; align-content: start; }
+.formula .f span { color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.formula .op { align-self: center; font: 500 1rem/1 var(--mono); color: var(--dim); }
+
+/* tables */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.tbl { width: 100%; min-width: 42rem; border-collapse: collapse; font-size: .9375rem; line-height: 1.5; }
+.tbl th { text-align: left; font: 500 .6875rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); padding: .7rem .9rem; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+.tbl td { padding: .75rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl td:first-child { font-weight: 500; }
+.tbl .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl tfoot td { border-top: 1px solid var(--line-strong); border-bottom: 0; font-weight: 600; }
+.tbl .mono { font-family: var(--mono); font-size: .8125rem; color: var(--muted); }
+.tag { display: inline-block; font: 500 .6875rem/1 var(--mono); letter-spacing: .04em; padding: .3em .5em; border-radius: 3px; border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap; }
+.tag.has { color: var(--good); border-color: color-mix(in oklab, var(--good) 45%, var(--line)); }
+.tag.new { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
+
+/* notes and steps */
+.note { border: 1px solid var(--line); background: var(--sunk); border-radius: 6px; padding: .9rem 1.1rem; display: grid; gap: .4rem; }
+.note .label { color: var(--accent); }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; counter-reset: s; max-width: 44rem; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: .5rem; }
+.steps li::before { content: counter(s); font: 500 .8125rem/2 var(--mono); color: var(--accent); }
+.decisions { margin: 0; padding-left: 1.4rem; display: grid; gap: .7rem; max-width: 44rem; }
+.decisions li::marker { font: 500 .8125rem var(--mono); color: var(--accent); }
+.decisions span { display: block; color: var(--muted); }
+
+/* diagram */
+.fig { margin: 0; display: grid; gap: .75rem; }
+.fig .frame { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 1rem; overflow-x: auto; }
+.fig svg { display: block; width: 100%; min-width: 46rem; height: auto; }
+.fig figcaption { color: var(--muted); font-size: .9375rem; max-width: 44rem; }
+.d-group { fill: var(--sunk); stroke: var(--line-strong); stroke-dasharray: 4 3; }
+.d-box { fill: var(--panel); stroke: var(--line-strong); }
+.d-t { font: 600 13px var(--sans); fill: var(--ink); }
+.d-s { font: 400 11px var(--sans); fill: var(--muted); }
+.d-l { font: 500 10px var(--mono); letter-spacing: .08em; fill: var(--dim); }
+.d-a { stroke: var(--muted); stroke-width: 1.25; fill: none; }
+.d-al { font: 400 11px var(--mono); fill: var(--muted); }
+.d-hot { stroke: var(--accent); stroke-width: 1.75; fill: none; }
+.d-hotl { font: 500 11.5px var(--mono); fill: var(--accent); }
+.d-head { fill: var(--muted); }
+.d-head-hot { fill: var(--accent); }
+
+/* roadmap */
+.road { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; }
+.phase { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 19rem); gap: 1.25rem; padding: 1.1rem 1.25rem; border-top: 1px solid var(--line); }
+.phase:first-child { border-top: 0; }
+.phase .n { font: 500 .8125rem/1.7 var(--mono); color: var(--accent); }
+.phase h3 { margin: 0 0 .5rem; }
+.phase ul { font-size: .9375rem; }
+.phase .exit { display: grid; gap: .4rem; align-content: start; font-size: .9375rem; line-height: 1.55; color: var(--muted); }
+
+.sources { font-size: .875rem; color: var(--muted); display: grid; gap: .5rem; }
+.sources ul { font-size: .875rem; }
+
+@media (max-width: 760px) {
+  .verdicts { grid-template-columns: 1fr; }
+  .phase { grid-template-columns: 1fr; gap: .6rem; }
+  .formula .op { display: none; }
+}
+
+/* v2: wider figure for the money flow, and the "changed" list */
+.fig.wide svg { min-width: 58rem; }
+.changes { margin: 1.5rem 0 0; }
+
+/* v5: code blocks, key caps, grouped table of contents */
+pre.code { margin: 0; padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--sunk); font: .8125rem/1.6 var(--mono); overflow-x: auto; max-width: 44rem; white-space: pre; }
+kbd { font: 500 .8125em var(--mono); padding: .1em .4em; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--panel); white-space: nowrap; }
+.toc-label { display: block; margin-top: 1.5rem; }
+.toc-label + .toc { margin-top: .5rem; }
+</style>
+
+</head>
+<body>
+<div class="page" lang="tr">
+
+  <header>
+    <div class="label">Taslak v7 · 15 Kasım 2026</div>
+    <h1>Hakemli: Review Desk'ten platforma</h1>
+    <p class="lede">Şirketler model çıktılarını ve A/B testlerini kendi bucket'larından bağlar, istedikleri kitleye değerlendirtir ve sonucu linkle paylaşır. Reviewer'lar bu görevlerden para kazanır. İlk şirket hubx, ilk pazar İzmir; reviewer'lar ücretli panelin açıldığı günden ödeme alır.</p>
+
+    <div class="verdicts">
+      <div class="verdict">
+        <span class="label">Strateji</span>
+        <b>Önce araç, sonra pazar yeri</b>
+        <span class="txt">İlk şirket hubx. Herkese açık reviewer havuzu, İzmir paneli düzenli çalıştıktan sonra açılır.</span>
+      </div>
+      <div class="verdict">
+        <span class="label">Pazar</span>
+        <b>İzmir'de davetli panelle başla</b>
+        <span class="txt">30 kişiyle başlar, Türkçe arayüz, TL. İzmir dışına çıkmanın şartı banka ödemesinin hazır olması.</span>
+      </div>
+      <div class="verdict">
+        <span class="label">Para</span>
+        <b>Ön ödemeli kredi; hizmeti biz satarız</b>
+        <span class="txt">Şirket kredi yükler, reviewer'a biz öderiz: önce elden, sonra banka hesabına ve Pluxee ile.</span>
+      </div>
+      <div class="verdict">
+        <span class="label">Koruma</span>
+        <b>Para yalnızca doğrulanmış kişiye</b>
+        <span class="txt">Bot ve suistimal koruması her katmanda var. Hesapsız katılım ölçülür ama para kazanmaz.</span>
+      </div>
+      <div class="verdict">
+        <span class="label">Altyapı</span>
+        <b>Supabase yeterli, ≈ 50 $ / ay</b>
+        <span class="txt">Supabase Pro ve Vercel Pro. Ödeme, SMS, fatura ve bot koruması dış servislerden gelir.</span>
+      </div>
+      <div class="verdict">
+        <span class="label">Veri erişimi</span>
+        <b>Bucket erişimi anahtarsız</b>
+        <span class="txt">Müşteri salt-okuma rolü verir. Bizde yalnızca rol kimliği ve dosya yolları durur; dosyalar sunucumuzdan geçmez.</span>
+      </div>
+    </div>
+
+    <div class="note changes">
+      <span class="label">v7'de değişenler</span>
+      <ul>
+        <li><b>hubx'in hacmi işlendi:</b> ayda 5 çalışma. Aylık tablo, 30 kişilik panel ve ayda bir ödeme günü <a href="#fiyat">Fiyatlandırma</a> bölümünde.</li>
+        <li><b>Üç gelir kaynağı eklendi:</b> hizmet bedeline taban, araç aboneliği, yurt dışına dolar fiyat listesi.</li>
+        <li><b>Erteleme onaylandı:</b> çift kayıtlı defter, komut satırı ve skill, gelişmiş insights Faz 2'de.</li>
+        <li><b>Şirket:</b> hubx yönetiminin isteğiyle ayrı şirket. Kod devri ve ortaklık yapısı kuruluşla birlikte yazıya dökülecek.</li>
+        <li>İnceleme bulguları ve 20 ek özellik adayı <a href="#inceleme">Plan incelemesi</a> ve <a href="#ozellikler">Ek özellik adayları</a> bölümlerinde.</li>
+      </ul>
+    </div>
+
+    <span class="label toc-label">Ürün tasarımı</span>
+    <nav class="toc" aria-label="Ürün tasarımı">
+      <a href="#urun">Ürün modeli</a>
+      <a href="#arayuz">Arayüzler</a>
+      <a href="#formlar">Form sistemi</a>
+      <a href="#icerik">İçerik modeli</a>
+      <a href="#dilim">Aynı veriden çok çalışma</a>
+      <a href="#insights">Insights</a>
+      <a href="#olusturma">Çalışma oluşturma</a>
+    </nav>
+    <span class="label toc-label">İnceleme</span>
+    <nav class="toc" aria-label="İnceleme">
+      <a href="#inceleme">Plan incelemesi</a>
+      <a href="#ozellikler">Ek özellik adayları</a>
+    </nav>
+    <span class="label toc-label">Plan</span>
+    <nav class="toc" aria-label="Plan">
+      <a href="#secimler">Verilen kararlar</a>
+      <a href="#mimari">Mimari</a>
+      <a href="#supabase">Supabase</a>
+      <a href="#bucket">Bucket erişimi</a>
+      <a href="#veri">Veri modeli</a>
+      <a href="#reviewer">Reviewer ve kalite</a>
+      <a href="#fiyat">Fiyatlandırma</a>
+      <a href="#fatura">Faturalandırma</a>
+      <a href="#sirket">Şirket kurulana kadar</a>
+      <a href="#odeme">Reviewer ödemeleri</a>
+      <a href="#koruma">Koruma</a>
+      <a href="#izmir">İzmir</a>
+      <a href="#isim">İsim</a>
+      <a href="#fazlar">Fazlar</a>
+      <a href="#detay">Faz 0–1 ayrıntısı</a>
+      <a href="#mevcut">Mevcut kod</a>
+      <a href="#maliyet">Maliyet</a>
+      <a href="#kararlar">Riskler ve adımlar</a>
+    </nav>
+  </header>
+
+  <section id="secimler">
+    <h2>Verilen kararlar</h2>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Soru</th><th scope="col">Karar</th><th scope="col">Plana etkisi</th></tr></thead>
+        <tbody>
+          <tr><td>İlk şirket</td><td>hubx</td><td>Faz 0 ve 1 hubx'in bugünkü işiyle doğrulanır. Abonelik fiyatı ikinci şirketle sınanır.</td></tr>
+          <tr><td>Yapı</td><td>hubx → biz → reviewer</td><td>Şirket kurulduğu günden hubx gerçek müşteridir: kredi yükler, fatura alır. Reviewer'la sözleşmeyi ve ödemeyi biz yaparız.</td></tr>
+          <tr><td>Reviewer ödemesi</td><td>Ücretli panelin ilk gününden. Önce elden; sonra banka hesabına (IBAN) ve Pluxee ile.</td><td>Kazanç kaydı ve temel kalite kontrolü Faz 1b'de. Ödeme yöntemi değiştirilebilir bir parça olarak kurulur.</td></tr>
+          <tr><td>Ülke ve ilk pazar</td><td>Türkiye; başlangıçta yalnızca İzmir</td><td>TL, Türkçe reviewer arayüzü, KVKK, yerel ödeme kuruluşu. Panel davetle ve yüz yüze kurulur.</td></tr>
+          <tr><td>Hesapsız public test</td><td>Var; bot koruması her katmanda</td><td>Koruma ayrı bir bölüm oldu. Hesapsız katılımcı para kazanmaz.</td></tr>
+          <tr><td>Fiyat</td><td>Dakikada net 3 TL ödül, %35 hizmet bedeli</td><td>Örnek hesaplar bu iki rakamla yapıldı. Stopaj sonucu mali müşavirden gelince tablo güncellenir.</td></tr>
+          <tr><td>İsim</td><td>Hakemli</td><td>Ürünün ve markanın adı Hakemli. Review Desk, şirket console'unun ürün içindeki adı olarak kalabilir.</td></tr>
+          <tr><td>"Biz" tarafının şirketi</td><td>hubx yönetiminin isteğiyle ayrı bir şirket; sonra kurulacak</td><td>Kod ve hubx'in iç kullanımı şirketsiz ilerler. Fatura, reviewer ödemesi ve ücretli panel şirket kurulunca başlar. Kodun devri ve ortaklık yapısı kuruluşla birlikte yazıya dökülür.</td></tr>
+          <tr><td>hubx'in hacmi</td><td>Ayda 5 çalışma</td><td>Panel 30 kişiyle başlar, ödeme günü ayda bir. Aylık tablo <a href="#fiyat">Fiyatlandırma</a> bölümünde.</td></tr>
+          <tr><td>Gelir</td><td>Üç kaynak birlikte</td><td>Hizmet bedeline taban, araç aboneliği, yurt dışına dolar fiyat listesi.</td></tr>
+          <tr><td>Faz 1'den erteleme</td><td>Onaylandı</td><td>Çift kayıtlı defter, komut satırı ve skill, gelişmiş insights Faz 2'ye; İngilizce console ikinci şirkete.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="urun">
+    <h2>Ürün modeli</h2>
+    <p>Ürünün tek ana kavramı <b>çalışmadır</b> (study). Şirket bir çalışma kurarken dört şey seçer.</p>
+    <div class="formula">
+      <div class="f"><b>Veri</b><span>Bir veri setinin dilimi: öğeler, girdileri ve alanları</span></div>
+      <span class="op" aria-hidden="true">×</span>
+      <div class="f"><b>Form</b><span>Reviewer her görevde ne yapacak</span></div>
+      <span class="op" aria-hidden="true">×</span>
+      <div class="f"><b>Kitle</b><span>Görevleri kim görecek</span></div>
+      <span class="op" aria-hidden="true">→</span>
+      <div class="f"><b>Yayın</b><span>Sonuç kiminle, nasıl paylaşılacak</span></div>
+    </div>
+
+    <h3>Form</h3>
+    <p>Şirket hazır formlar galerisinden seçer: ikili karar, puan, rubrik, A/B, sıralama ve diğerleri. 20 hazır formun hepsi aynı sekiz cevap tipinden kurulur; ayrıntısı <a href="#formlar">Form sistemi</a> bölümünde.</p>
+    <p>100'lük gruplar ayrı bir form değildir, dağıtım ayarıdır. Her formda açılabilir: görevler sabit gruplara bölünür, reviewer bir grubu üstlenir.</p>
+
+    <h3>Kitle</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Kitle</th><th scope="col">Kim katılır</th><th scope="col">Hesap</th><th scope="col">Ödeme</th></tr></thead>
+        <tbody>
+          <tr><td>Internal</td><td>Şirketin kendi ekibi; e-posta alan adıyla kısıtlanır</td><td>Şirket hesabı</td><td>Yok</td></tr>
+          <tr><td>Kapalı panel</td><td>Davetli reviewer'lar: şirketin kendi paneli ya da bizim İzmir panelimiz</td><td>Reviewer hesabı</td><td>Var</td></tr>
+          <tr><td>Özel link ve public test</td><td>Linki olan herkes. Link sürelidir ve iptal edilebilir</td><td>Hesapsız, anonim oturum</td><td>Yok</td></tr>
+          <tr><td>Açık havuz</td><td>Platformdaki reviewer'lar; yaş, cinsiyet ve konum hedefiyle, kotayla</td><td>Doğrulanmış reviewer profili</td><td>Var</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Yayın</h3>
+    <ul>
+      <li><b>Otomatik rapor.</b> Çalışmanın sonuçlarından üretilir. Canlı kalabilir ya da bir sürüm olarak dondurulur.</li>
+      <li><b>Özel HTML rapor.</b> Şirket kendi hazırladığı raporu yükler. Yalıtılmış bir kökende, kilitli olarak sunulur.</li>
+      <li><b>Paylaşım.</b> Şirket içi, kişiye özel link (süreli, iptal edilebilir, açılma sayısı görünür) ya da herkese açık.</li>
+    </ul>
+
+    <h3>Gelir</h3>
+    <p>Gelir iki kaynaktan gelir: araç aboneliği ve ücretli panel kullanımından alınan hizmet bedeli. Ayrıntısı <a href="#fiyat">Fiyatlandırma</a> bölümünde.</p>
+  </section>
+
+  <section id="arayuz">
+    <h2>Arayüzler: şirket ve reviewer</h2>
+    <p>Üç yüzey var ve üçü de aynı görev ekranını kullanır. Şirketin önizlemede gördüğü ekran ile reviewer'ın gördüğü ekran aynı koddur; fark çerçevededir.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col"></th><th scope="col">Şirket console'u</th><th scope="col">Reviewer uygulaması</th><th scope="col">Linkle açılan sayfa</th></tr></thead>
+        <tbody>
+          <tr><td>Kim kullanır</td><td>Şirket ekibi: owner, admin, editor, viewer</td><td>Davetli ve doğrulanmış reviewer</td><td>Linki olan herkes</td></tr>
+          <tr><td>Adres (örnek)</td><td class="mono">console.hakemli.com</td><td class="mono">hakemli.com</td><td class="mono">hakemli.app</td></tr>
+          <tr><td>Cihaz</td><td>Masaüstü öncelikli</td><td>Faz 1'de masaüstü ve klavye; Faz 2'de telefon öncelikli</td><td>İkisi de</td></tr>
+          <tr><td>Dil</td><td>Türkçe; İngilizce ikinci şirketle</td><td>Türkçe</td><td>Çalışmanın dili</td></tr>
+          <tr><td>Ne görür</td><td>Veri, formlar, sonuçlar, bütçe</td><td>Yalnızca kendisine atanan görev ve kendi kazancı</td><td>Yalnızca o rapor ya da test</td></tr>
+          <tr><td>Ne görmez</td><td>Reviewer'ın kimliği; yalnızca segment görünür</td><td>Model adı, başkalarının yanıtı, şirketin bütçesi</td><td>Geri kalan her şey</td></tr>
+          <tr><td>Yoğunluk</td><td>Tablolar, filtreler, grafikler</td><td>Tek iş, tek ekran</td><td>Çerçevesiz</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Console'un bölümleri</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Bölüm</th><th scope="col">İçinde ne var</th></tr></thead>
+        <tbody>
+          <tr><td>Ana sayfa</td><td>Süren çalışmalar, kalan bütçe, dikkat isteyen işler</td></tr>
+          <tr><td>Veri</td><td>Bucket bağlantıları, veri setleri, dilimler</td></tr>
+          <tr><td>Çalışmalar</td><td>Liste ve yeni çalışma. Her çalışmanın sayfası: İlerleme, Sonuçlar, Kalite, Yanıtlar, Ayarlar</td></tr>
+          <tr><td>Raporlar</td><td>Dondurulmuş sürümler, özel HTML raporlar, paylaşım linkleri</td></tr>
+          <tr><td>Panel</td><td>Şirketin kendi reviewer'ları ve davet kodları</td></tr>
+          <tr><td>Kasa</td><td>Bakiye, bloke tutar, hareketler, faturalar</td></tr>
+          <tr><td>Ayarlar</td><td>Üyeler ve roller, API anahtarları, denetim kaydı</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Farkı nasıl yönetiyoruz</h3>
+    <ul>
+      <li><b>Tek görev ekranı.</b> Form tanımı, çizimi, tuş haritası ve doğrulaması tek pakettedir (<code>forms</code>). Üç yerde çalışır: reviewer uygulamasında görev, console'da önizleme ve internal review, link sayfasında public test.</li>
+      <li><b>Ayrı çerçeve, ortak tasarım dili.</b> Console ve reviewer uygulaması aynı kod tabanında iki ayrı bölümdür. Gezinme, yoğunluk ve dil farklıdır; renk, tipografi ve bileşenler ortaktır.</li>
+      <li><b>Yetki veritabanında.</b> İki ayrı fonksiyon ailesi var: console için ve görev ekranı için. Reviewer oturumu console fonksiyonlarını çağıramaz; kör alanlar görev ekranına hiç gönderilmez.</li>
+      <li><b>Bir hesap iki rol taşıyabilir.</b> Şirket üyesi internal çalışmada reviewer gibi çalışır, ödeme almaz. Geçiş tek düğmedir.</li>
+      <li><b>"Reviewer olarak önizle"</b> her çalışmada vardır ve yanıt kaydetmez.</li>
+      <li><b>Bizim iç panelimiz</b> (ödeme partisi, kalite kuyruğu) üçüncü bir bölümdür; müşteriler görmez.</li>
+    </ul>
+  </section>
+
+  <section id="formlar">
+    <h2>Form sistemi</h2>
+    <p>Form türleri için tek bir resmî liste yok. Değerlendirme araçlarını (Argilla, Label Studio, Rapidata, LangSmith, Langfuse, LMArena) ve ITU'nun öznel kalite standartlarını birleştirince <b>21 adlandırılmış yöntem</b> çıkıyor. 20'sini destekleyeceğiz. Hepsi 8 cevap tipi ve 3 yerleşimden kurulur; yani 20 ayrı form yazmıyoruz.</p>
+    <div class="formula">
+      <div class="f"><b>Yerleşim</b><span>Tek öğe, çift ya da set. İsteğe bağlı sabit referans</span></div>
+      <span class="op" aria-hidden="true">×</span>
+      <div class="f"><b>Cevap tipi</b><span>Sekiz tip; bir formda birden çok soru olabilir</span></div>
+      <span class="op" aria-hidden="true">→</span>
+      <div class="f"><b>Hazır form</b><span>Şirket galeriden seçer, soru metnini ve seçenekleri ayarlar</span></div>
+    </div>
+
+    <h3>Sekiz cevap tipi</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Cevap tipi</th><th scope="col">Reviewer ne yapar</th><th scope="col">Klavye</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>Seçim</td><td>Seçeneklerden birini seçer</td><td><kbd>1</kbd>–<kbd>9</kbd>; çiftte <kbd>←</kbd> <kbd>→</kbd></td><td class="num">1</td></tr>
+          <tr><td>Çoklu seçim</td><td>Uygun etiketleri işaretler</td><td>Etiketin harfi açar, kapatır</td><td class="num">1</td></tr>
+          <tr><td>Ölçek</td><td>1–5 ya da 1–7 puan verir</td><td>Rakam tuşu</td><td class="num">1</td></tr>
+          <tr><td>Metin</td><td>Yorum yazar, düzeltir ya da duyduğunu yazar</td><td><kbd>Enter</kbd> kutuya girer, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> gönderir</td><td class="num">1</td></tr>
+          <tr><td>Kaydırıcı</td><td>0–100 arası puan verir</td><td><kbd>←</kbd> <kbd>→</kbd> 1 puan, <kbd>Shift</kbd> ile 10</td><td class="num">2</td></tr>
+          <tr><td>Sıralama</td><td>Öğeleri en iyiden en kötüye dizer</td><td>Öğe numaralarına sırayla basar</td><td class="num">2</td></tr>
+          <tr><td>En iyi–en kötü</td><td>Bir setten en iyiyi ve en kötüyü seçer</td><td>İlk basılan numara en iyi, ikincisi en kötü</td><td class="num">2</td></tr>
+          <tr><td>İşaretleme</td><td>Sorunlu yeri gösterir: kelime, bölge ya da zaman aralığı</td><td>Videoda <kbd>I</kbd> ve <kbd>O</kbd>; görselde fare</td><td class="num">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Form kataloğu</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Form</th><th scope="col">Yerleşim</th><th scope="col">Yapı taşı</th><th scope="col">Nerede görülüyor</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>İkili karar</td><td>Tek</td><td>İki seçenekli seçim</td><td>Review Desk; Langfuse</td><td class="num">1</td></tr>
+          <tr><td>Sınıflandırma</td><td>Tek</td><td>Seçim</td><td>UGC picks; Rapidata Classify; Argilla</td><td class="num">1</td></tr>
+          <tr><td>Çoklu etiket</td><td>Tek</td><td>Çoklu seçim</td><td>Review Desk focus points; Argilla</td><td class="num">1</td></tr>
+          <tr><td>Ölçekli puan</td><td>Tek</td><td>Ölçek</td><td>Argilla; Label Studio; ITU'da ACR (MOS)</td><td class="num">1</td></tr>
+          <tr><td>Rubrik</td><td>Tek</td><td>Birden çok ölçek</td><td>RichHF (dört ölçüt); LangSmith</td><td class="num">1</td></tr>
+          <tr><td>Kontrol listesi</td><td>Tek</td><td>Birden çok ikili seçim</td><td>Kalite ölçütüne uyum testleri</td><td class="num">1</td></tr>
+          <tr><td>Serbest yorum</td><td>Tek</td><td>Metin</td><td>Argilla; Rapidata Free Text</td><td class="num">1</td></tr>
+          <tr><td>Gerçek mi, üretilmiş mi</td><td>Tek ya da çift</td><td>Seçim</td><td>Turing tarzı testler</td><td class="num">1</td></tr>
+          <tr><td>A/B</td><td>Çift</td><td>İki seçenekli seçim</td><td>Label Studio; ITU'da pair comparison</td><td class="num">1</td></tr>
+          <tr><td>A/B, berabere ve ikisi de kötü</td><td>Çift</td><td>Dört seçenekli seçim</td><td>LMArena; Rapidata Compare</td><td class="num">1</td></tr>
+          <tr><td>Dereceli A/B</td><td>Çift</td><td>7'li ölçek: A çok daha iyi … B çok daha iyi</td><td>ITU'da CCR</td><td class="num">1</td></tr>
+          <tr><td>Ölçüt bazında A/B</td><td>Çift</td><td>Her ölçüt için bir seçim</td><td>LangSmith pairwise kuyruğu</td><td class="num">1</td></tr>
+          <tr><td>Referansa göre puan</td><td>Tek + referans</td><td>Ölçek</td><td>ITU'da DCR</td><td class="num">1</td></tr>
+          <tr><td>Referansa hangisi yakın</td><td>Çift + referans</td><td>Seçim</td><td>Ses testlerinde ABX</td><td class="num">1</td></tr>
+          <tr><td>Sürekli puan</td><td>Tek</td><td>Kaydırıcı</td><td>Langfuse sayısal skor</td><td class="num">2</td></tr>
+          <tr><td>En iyisini seç</td><td>Set</td><td>Seçim</td><td>Çoklu aday karşılaştırmaları</td><td class="num">2</td></tr>
+          <tr><td>Sıralama</td><td>Set</td><td>Sıralama</td><td>Argilla; Label Studio; Rapidata Rank</td><td class="num">2</td></tr>
+          <tr><td>En iyi–en kötü</td><td>4'lü set</td><td>En iyi–en kötü</td><td>Best–Worst Scaling</td><td class="num">2</td></tr>
+          <tr><td>Çoklu puanlama, gizli referansla</td><td>Set + referans</td><td>Her öğeye kaydırıcı</td><td>MUSHRA, SAMVIQ</td><td class="num">2</td></tr>
+          <tr><td>İşaretleme</td><td>Tek</td><td>İşaretleme</td><td>Argilla Span; Rapidata Locate ve Draw; RichHF</td><td class="num">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Dışarıda kalan tek yöntem canlı sohbet arenası</b> (LMArena'daki gibi: kullanıcı prompt yazar, modeller o an yanıtlar). Canlı model çağrısı gerektirir; biz kayıtlı çıktıları değerlendiriyoruz.</li>
+      <li><b>Faz 1'de 14 form hazır olur</b>, çünkü dört cevap tipi ve iki yerleşim yetiyor. Faz 2 beş form, Faz 3 bir form ekler.</li>
+      <li>"Referansa hangisi yakın" ve "en iyisini seç" satırlarını kaynaklardan değil, alandan bildiğim yöntemlerden ekledim.</li>
+      <li>Literatürde en sık kullanılanlar sırasıyla ölçekli puan ve A/B. A/B en güvenilir ama en pahalı yöntem; en iyi–en kötü ikisinin arasında verimli bir orta yol sayılıyor.</li>
+    </ul>
+
+    <h3>Basitlik kuralları</h3>
+    <ul>
+      <li><b>Bir görev tek ekrandır.</b> Medya ekrana sığar, sayfa kaymaz.</li>
+      <li><b>Tek soru, tek tuş.</b> Zorunlu soru tekse cevap tuşu aynı anda gönderir ve sıradaki görev açılır.</li>
+      <li><b>Çok soruda odak kendiliğinden ilerler.</b> Her cevap sonraki soruya geçirir; son cevap gönderir.</li>
+      <li><b>Tuş ekranda yazar.</b> Her seçeneğin yanında tuşu görünür; <kbd>?</kbd> hepsini listeler.</li>
+      <li><b>Tuş haritası formdan üretilir.</b> Elle yazılmaz ve testlidir; bugünkü Review Desk tuş haritalarının genellemesidir. Çakışan tuş çıkarsa form kaydedilmez.</li>
+      <li><b>Form kurulurken maliyeti görünür.</b> Görev başına tuş sayısı ve tahmini süre yazar; beş sorudan uzun formda uyarı çıkar.</li>
+      <li><b>Telefonda aynı form.</b> Büyük düğmeler; çift alt alta ya da sırayla gösterilir, sola ya da sağa kaydırmak seçer.</li>
+      <li><b>Çiftte sıra rastgeledir.</b> Hangi çıktının solda duracağı her görevde rastgele seçilir ve kaydedilir.</li>
+      <li><b>Etiket tuşları ayrıdır.</b> Çoklu seçimin harfleri ortak kısayolların (<kbd>R</kbd> <kbd>M</kbd> <kbd>Z</kbd> <kbd>U</kbd> <kbd>J</kbd> <kbd>K</kbd>) dışından atanır.</li>
+    </ul>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Durum</th><th scope="col">Tuşlar</th></tr></thead>
+        <tbody>
+          <tr><td>Tek öğe</td><td><kbd>1</kbd>–<kbd>9</kbd> cevap · <kbd>←</kbd> <kbd>→</kbd> önceki, sonraki</td></tr>
+          <tr><td>Çift</td><td><kbd>←</kbd> A · <kbd>→</kbd> B · <kbd>↓</kbd> berabere · <kbd>↑</kbd> ikisi de kötü · <kbd>J</kbd> <kbd>K</kbd> önceki, sonraki</td></tr>
+          <tr><td>Her yerde</td><td><kbd>Space</kbd> oynat · <kbd>R</kbd> baştan · <kbd>M</kbd> ses · <kbd>Z</kbd> yakınlaştır · <kbd>U</kbd> geri al · <kbd>?</kbd> yardım</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="icerik">
+    <h2>İçerik modeli</h2>
+    <p>Değerlendirilen her şey bir <b>öğedir</b>. Öğenin üç parçası var: çıktı, girdiler ve alanlar. Metin, görsel, ses ve video hem çıktı hem girdi olabilir; birleşimleri de.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Parça</th><th scope="col">Ne</th><th scope="col">Türler</th><th scope="col">Örnek</th></tr></thead>
+        <tbody>
+          <tr><td>Çıktı</td><td>Değerlendirilecek içerik; bir ya da birkaç parça</td><td>Metin, görsel, ses, video</td><td>Bir video; bir görsel seti; metin ile görsel birlikte</td></tr>
+          <tr><td>Girdiler</td><td>Çıktıyı üreten bilgiler; sıralı, her birinin rolü var</td><td>Metin, görsel, ses, video</td><td>Prompt (metin), ilk kare (görsel), referans ses</td></tr>
+          <tr><td>Alanlar</td><td>Öğe hakkında serbest bilgi</td><td>Metin, sayı, evet-hayır, kategori, liste, tarih</td><td>Aile, stil, süre, dil, zorluk, otomatik metrik skoru</td></tr>
+          <tr><td class="mono">case</td><td>Aynı girdiden üretilen çıktıları birbirine bağlar</td><td>Kimlik</td><td>A/B eşleştirmesi bununla yapılır</td></tr>
+          <tr><td class="mono">variant</td><td>Çıktıyı hangi model ya da ayar üretti</td><td>Kategori</td><td>Kör testte reviewer'a hiç gönderilmez</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Manifestte bir öğe tek satırdır (okunsun diye burada açık yazıldı):</p>
+<pre class="code">{
+  "case": "p-0412",
+  "variant": "model-a",
+  "output": [{ "type": "video", "path": "runs/a/p-0412.mp4" }],
+  "inputs": [
+    { "role": "prompt", "type": "text", "text": "Mutfakta ürünü anlatan kadın…" },
+    { "role": "first_frame", "type": "image", "path": "refs/p-0412.jpg" }
+  ],
+  "fields": { "family": "ugc", "duration_s": 8, "language": "tr", "difficulty": "L3" }
+}</pre>
+
+    <h3>Alanların kuralları</h3>
+    <ul>
+      <li><b>Şema elle yazılmaz.</b> İlk içe aktarmada alan adları ve türleri manifestten çıkarılır; şirket onaylar.</li>
+      <li><b>Her alanın görünürlüğü var:</b> gizli (varsayılan) ya da reviewer'a gösterilir.</li>
+      <li><b>Kırılım kendiliğinden gelir.</b> Az sayıda farklı değeri olan alan insights'ta kırılım olur; sayısal alan aralıklara bölünür (süre: 0–5 sn, 5–10 sn).</li>
+      <li><b>Alan sonradan eklenir.</b> Örneğin otomatik metrik skorları; öğe yeniden içe aktarılmaz.</li>
+    </ul>
+
+    <h3>Türlere göre gösterim</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Tür</th><th scope="col">Tek öğe</th><th scope="col">Çift</th></tr></thead>
+        <tbody>
+          <tr><td>Metin</td><td>Düz metin, markdown ya da kod</td><td>İki sütun, eşzamanlı kaydırma, fark vurgusu</td></tr>
+          <tr><td>Görsel</td><td>Sığdırma ve yakınlaştırma</td><td>Yan yana, eşzamanlı yakınlaştırma</td></tr>
+          <tr><td>Ses</td><td>Oynatıcı ve dalga formu</td><td>Sırayla çalar; tek tuşla A ve B arasında geçiş</td></tr>
+          <tr><td>Video</td><td>Oynatıcı, döngü</td><td>Yan yana, eşzamanlı oynatma</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Dosyalar müşterinin bucket'ında kalır. Kısa metin manifestin içinde gelebilir.</li>
+      <li>Dönüştürme yapmıyoruz. Tarayıcının açamadığı bir format içe aktarmada uyarı verir.</li>
+    </ul>
+  </section>
+
+  <section id="dilim">
+    <h2>Aynı veriden birden çok çalışma</h2>
+    <p><b>Evet, destekliyoruz.</b> Veri bir kez içe aktarılır; üzerine istenen kadar dilim ve çalışma kurulur.</p>
+    <figure class="fig">
+      <div class="frame">
+        <svg viewBox="0 0 1020 300" role="img" aria-label="Bir veri setinden iki dilim çıkar. Dilim A'dan iki ayrı çalışma kurulur: A/B karşılaştırma ve puanlama. Dilim B'den bir seçki çalışması kurulur. Üç çalışmanın yanıtları insights'ta öğe ve model üzerinden birleşir.">
+          <defs>
+            <marker id="slice-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="d-head"/></marker>
+            <marker id="slice-ah-hot" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="d-head-hot"/></marker>
+          </defs>
+          <text class="d-l" x="20" y="18">VERİ SETİ</text>
+          <text class="d-l" x="260" y="18">DİLİMLER</text>
+          <text class="d-l" x="530" y="18">ÇALIŞMALAR</text>
+          <text class="d-l" x="840" y="18">INSIGHTS</text>
+
+          <rect class="d-box" x="20" y="139" width="160" height="70" rx="4"/>
+          <text class="d-t" x="100" y="169" text-anchor="middle">Veri seti</text>
+          <text class="d-s" x="100" y="188" text-anchor="middle">1.000 öğe · 4 model</text>
+
+          <rect class="d-box" x="260" y="69" width="170" height="60" rx="4"/>
+          <text class="d-t" x="345" y="95" text-anchor="middle">Dilim A</text>
+          <text class="d-s" x="345" y="113" text-anchor="middle">parti = b2</text>
+          <rect class="d-box" x="260" y="219" width="170" height="60" rx="4"/>
+          <text class="d-t" x="345" y="245" text-anchor="middle">Dilim B</text>
+          <text class="d-s" x="345" y="263" text-anchor="middle">rastgele 200 öğe</text>
+
+          <rect class="d-box" x="530" y="38" width="190" height="52" rx="4"/>
+          <text class="d-t" x="625" y="60" text-anchor="middle">A/B karşılaştırma</text>
+          <text class="d-s" x="625" y="78" text-anchor="middle">kapalı panel</text>
+          <rect class="d-box" x="530" y="106" width="190" height="52" rx="4"/>
+          <text class="d-t" x="625" y="128" text-anchor="middle">Puanlama</text>
+          <text class="d-s" x="625" y="146" text-anchor="middle">internal</text>
+          <rect class="d-box" x="530" y="223" width="190" height="52" rx="4"/>
+          <text class="d-t" x="625" y="245" text-anchor="middle">Seçki</text>
+          <text class="d-s" x="625" y="263" text-anchor="middle">internal</text>
+
+          <rect class="d-box" x="840" y="139" width="160" height="70" rx="4"/>
+          <text class="d-t" x="920" y="165" text-anchor="middle">Tek sonuç sayfası</text>
+          <text class="d-s" x="920" y="183" text-anchor="middle">öğe ve model</text>
+          <text class="d-s" x="920" y="198" text-anchor="middle">üzerinden birleşir</text>
+
+          <path class="d-a" d="M180 159 H220 V99 H259" marker-end="url(#slice-ah)"/>
+          <text class="d-al" x="214" y="124" text-anchor="end">filtre</text>
+          <path class="d-a" d="M180 189 H220 V249 H259" marker-end="url(#slice-ah)"/>
+          <text class="d-al" x="214" y="231" text-anchor="end">örnek</text>
+
+          <path class="d-a" d="M430 89 H480 V64 H529" marker-end="url(#slice-ah)"/>
+          <path class="d-a" d="M430 109 H480 V132 H529" marker-end="url(#slice-ah)"/>
+          <line class="d-a" x1="430" y1="249" x2="529" y2="249" marker-end="url(#slice-ah)"/>
+          <text class="d-al" x="480" y="240" text-anchor="middle">form</text>
+
+          <path class="d-a" d="M720 64 H770 V174"/>
+          <path class="d-a" d="M720 132 H770"/>
+          <path class="d-a" d="M720 249 H770 V174"/>
+          <line class="d-hot" x1="770" y1="174" x2="839" y2="174" marker-end="url(#slice-ah-hot)"/>
+          <text class="d-hotl" x="805" y="165" text-anchor="middle">yanıtlar</text>
+        </svg>
+      </div>
+      <figcaption>Çalışma öğeleri kopyalamaz, gösterir. Bu yüzden aynı öğe üç ayrı formda değerlendirilebilir ve sonuçlar yan yana okunur.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Dilim</b>, veri setinin bir alt kümesidir: alan filtresi, içe aktarma partisi, seed'li rastgele örnek, her modelden eşit sayıda örnek ya da elle liste.</li>
+      <li><b>Bir dilimden istenen kadar çalışma kurulur.</b> Her biri kendi formunu, kitlesini ve bütçesini taşır.</li>
+      <li><b>Yayınlanan çalışma donar.</b> Öğe listesi ve form sürümü değişmez. Form değişecekse çalışma çoğaltılır; eski yanıtlar eski formla kalır.</li>
+      <li><b>Yeni parti eski çalışmaya karışmaz.</b> "Yeni partiyle çoğalt" tek adımdır.</li>
+      <li><b>A/B eşleştirmesi:</b> aynı <code>case</code>, farklı <code>variant</code>. Çalışma hangi modellerin karşılaşacağını seçer: iki model ya da bütün çiftler.</li>
+      <li><b>Sonuçlar birleşir.</b> Bir modelin A/B'deki kazanma oranı ile puanlamadaki ortalaması aynı tabloda görülür.</li>
+    </ul>
+    <div class="note">
+      <span class="label">İki ayrı "batch" var</span>
+      <p>Biri verinin hangi yüklemede geldiği, diğeri reviewer'ın üstlendiği 100'lük iş paketi. Arayüzde ayrı adlar taşırlar: <b>parti</b> ve <b>grup</b>.</p>
+    </div>
+  </section>
+
+  <section id="insights">
+    <h2>Insights</h2>
+    <p>Review Desk'te insights, o veri için elle yazılmış kırılımlardı. Platformda aynı sayfa formdan ve alanlardan kendiliğinden üretilir.</p>
+    <p><b>Faz 1:</b> soru başına kart, alan kırılımı, öğeye inme, dışa aktarma. <b>Faz 2:</b> otomatik öne çıkarma, güvenilirlik göstergeleri, çalışmalar arası görünüm, segment kırılımı.</p>
+    <div class="formula">
+      <div class="f"><b>Ölçü</b><span>Formdaki her sorudan gelir</span></div>
+      <span class="op" aria-hidden="true">×</span>
+      <div class="f"><b>Kırılım</b><span>Her alandan ve reviewer segmentinden gelir</span></div>
+      <span class="op" aria-hidden="true">→</span>
+      <div class="f"><b>Kanıt</b><span>Sayının arkasındaki öğeler, medyasıyla</span></div>
+    </div>
+
+    <h3>Ölçüler</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Cevap tipi</th><th scope="col">Ölçü</th></tr></thead>
+        <tbody>
+          <tr><td>Seçim</td><td>Her seçeneğin payı ve güven aralığı; ikili kararda oran</td></tr>
+          <tr><td>Çoklu seçim</td><td>Etiket sıklığı, birlikte görülme</td></tr>
+          <tr><td>Ölçek ve kaydırıcı</td><td>Ortalama, dağılım, en üst iki puanın payı</td></tr>
+          <tr><td>A/B</td><td>Kazanma oranı, kazanma matrisi, model sıralaması</td></tr>
+          <tr><td>Sıralama</td><td>Ortalama sıra; ikili karşılaşmalara açılıp model sıralaması</td></tr>
+          <tr><td>En iyi–en kötü</td><td>En iyi seçilme eksi en kötü seçilme, gösterim sayısına bölünür</td></tr>
+          <tr><td>Metin</td><td>Aranabilir liste; Faz 3'te tema özeti</td></tr>
+          <tr><td>İşaretleme</td><td>Görselde ısı haritası, video ve seste zaman çizgisi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Kırılımlar</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Kaynak</th><th scope="col">Örnek</th></tr></thead>
+        <tbody>
+          <tr><td>Öğe alanları</td><td>Model, aile, stil, süre aralığı, zorluk, dil</td></tr>
+          <tr><td>Reviewer segmenti</td><td>Yaş aralığı, cinsiyet, ilçe. Faz 2'de açılır; beş kişiden küçük segment gösterilmez.</td></tr>
+          <tr><td>Çalışma bağlamı</td><td>Dilim, parti, tarih, kitle türü</td></tr>
+          <tr><td>Reviewer</td><td>Kişi bazında; yalnızca internal çalışmalarda</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Sayfa nasıl oluşur</h3>
+    <ul>
+      <li><b>Her soru için bir kart</b> kendiliğinden gelir. Az sayıda değeri olan her alan hazır bir kırılımdır.</li>
+      <li><b>En çok ayrışan kırılımlar üste çıkar.</b> Örnek: "stil = X'te iyi oranı 20 puan düşük". Yeterli yanıt yoksa öne çıkarılmaz.</li>
+      <li><b>Her çubuk tıklanır.</b> Arkasındaki öğeler medyasıyla açılır; sayı ile kanıt aynı yerde durur.</li>
+      <li><b>Görünüm saklanır.</b> Filtre ve kırılım adreste taşınır; görünüm rapora sabitlenir, dondurulur, linkle paylaşılır.</li>
+      <li><b>Çalışmalar arası görünüm.</b> Aynı veri setindeki çalışmalar model bazında tek tabloda toplanır.</li>
+      <li>CSV, JSON ve API ile dışa aktarılır.</li>
+    </ul>
+
+    <h3>Güvenilirlik</h3>
+    <ul>
+      <li>Her sayının yanında yanıt sayısı ve güven aralığı durur.</li>
+      <li>Hakem uyumu gösterilir: aynı öğeye bakanların ne kadar anlaştığı.</li>
+      <li>Yanıt azsa sonuç "yetersiz" diye işaretlenir. A/B'de fark anlamlı değilse sayfa bunu söyler.</li>
+      <li>Hesapsız yanıtlar ayrı gösterilir.</li>
+      <li>Küçük panelin sonucu "yönsel" diye etiketlenir. 30–100 kişilik İzmir paneli Türkiye'yi temsil etmez; sayfa bunu açıkça yazar.</li>
+    </ul>
+
+    <h3>Altyapı</h3>
+    <ul>
+      <li>Her cevap <code>answers</code> tablosunda tek satırdır: çalışma, görev, öğe, soru, reviewer, değer. Form ne olursa olsun biçim aynıdır.</li>
+      <li>Tek bir sorgu fonksiyonu vardır: ölçü, kırılımlar, filtreler. Pano, rapor, API ve dışa aktarma aynı fonksiyonu çağırır.</li>
+      <li>Büyük çalışmalarda özet tablolar zamanlanmış işle güncellenir. Hepsi Postgres'te kalır; ayrı analiz veritabanı Faz 4'te.</li>
+    </ul>
+  </section>
+
+  <section id="olusturma">
+    <h2>Çalışma oluşturma: console, komut satırı, ajanlar</h2>
+    <p>Bir çalışma tek bir tanımdır. Console, komut satırı, API ve kod ajanları aynı tanımı üretir; hangi yoldan gelirse gelsin aynı doğrulamadan geçer.</p>
+<pre class="code">name: UGC karşılaştırma, Kasım
+dataset: ugc-videos
+slice:
+  where: { batch: b2 }
+  sample: 200
+form:
+  preset: ab_tie
+  question: Hangisi daha iyi bir reklam?
+  compare: [model-a, model-b]
+audience: panel/izmir
+responses_per_task: 5
+budget_cap: 8000 TRY</pre>
+
+    <h3>Console'da üç seçim</h3>
+    <ol class="steps">
+      <li><div><b>Veri.</b> Veri seti ve dilim seçilir. Öğe sayısı, modeller ve içerik türleri hemen görünür.</div></li>
+      <li><div><b>Form.</b> Hazır formlar galerisinden seçilir; her form şirketin kendi verisiyle canlı önizlenir. Veriye göre öneri gelir: ortak <code>case</code>'i olan iki model varsa A/B, tek model varsa puan.</div></li>
+      <li><div><b>Kitle.</b> Internal, panel ya da link. Yanıt sayısı, tahmini süre ve toplam fiyat yanında yazar.</div></li>
+    </ol>
+    <p>Sonra yayınlanır. Taslak her adımda kayıtlıdır; var olan bir çalışma tek adımda çoğaltılır.</p>
+
+    <h3>Diğer yollar</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Yol</th><th scope="col">Kim için</th><th scope="col">Nasıl</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>Komut satırı</td><td>Geliştirici, CI</td><td><code>hakemli data push</code>, <code>study validate</code>, <code>study publish</code>, <code>results pull</code></td><td class="num">2</td></tr>
+          <tr><td>Ajan skill'i</td><td>Claude Code, Codex</td><td>Bir <code>SKILL.md</code> dosyası ve komut satırı. Ajan çıktılardan manifest üretir, formu seçer, tanımı yazar, fiyatı gösterir, onay almadan yayınlamaz.</td><td class="num">2</td></tr>
+          <tr><td>API</td><td>Kendi sistemine bağlayan şirket</td><td>REST: veri, dilim, çalışma, sonuç. Çalışma bitince webhook.</td><td class="num">3</td></tr>
+          <tr><td>MCP sunucusu</td><td>Sohbetten çalışan ekipler</td><td>Ajan console'a girmeden çalışma kurar ve sonuç sorar.</td><td class="num">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Komut satırı ve skill Faz 2'de. Faz 1'de hubx manifesti bucket'a koyar, console içe aktarır.</li>
+      <li>Bulduğum yazılara göre <code>SKILL.md</code> biçimi Claude Code ve Codex'te ortak. Kaynaklar üçüncü taraf; yazmadan önce resmî dokümandan doğrulanmalı.</li>
+    </ul>
+
+    <h3>Otomasyonun sınırları</h3>
+    <ul>
+      <li><b>Taslak doğar.</b> Komut satırı ve ajanla kurulan çalışma taslaktır. Faz 2'de yayın yalnızca console'dan yapılır.</li>
+      <li><b>Harcama tavanı.</b> Faz 3'te API'den yayın açılır: tutar anahtarın, şirketin ve günün tavanı içindeyse geçer; değilse console'dan onay ister.</li>
+      <li><b>Kapsamlı anahtar.</b> Yalnızca okuma, taslak ya da yayın. Hash'i saklanır, iptal edilebilir.</li>
+      <li><b><code>validate</code> hiçbir şey harcamaz.</b> Öğe sayısını, tahmini süreyi, fiyatı ve uyarıları döndürür.</li>
+    </ul>
+  </section>
+
+  <section id="mimari">
+    <h2>Mimari</h2>
+    <figure class="fig">
+      <div class="frame">
+        <svg viewBox="0 0 1000 496" role="img" aria-label="Tarayıcı Vercel'deki uygulamaya bağlanır, uygulama Supabase ile konuşur. Medya rotası broker rolümüz üzerinden müşterinin salt-okuma rolünü üstlenir ve imzalı link üretir. Tarayıcı dosyayı doğrudan müşterinin bucket'ından çeker.">
+          <defs>
+            <marker id="arch-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="d-head"/></marker>
+            <marker id="arch-ah-hot" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="d-head-hot"/></marker>
+          </defs>
+
+          <!-- browsers -->
+          <rect class="d-group" x="40" y="10" width="500" height="96" rx="6"/>
+          <text class="d-l" x="56" y="29">TARAYICI</text>
+          <rect class="d-box" x="56" y="38" width="148" height="56" rx="4"/>
+          <text class="d-t" x="130" y="62" text-anchor="middle">Şirket ekibi</text>
+          <text class="d-s" x="130" y="80" text-anchor="middle">console</text>
+          <rect class="d-box" x="216" y="38" width="148" height="56" rx="4"/>
+          <text class="d-t" x="290" y="62" text-anchor="middle">Reviewer</text>
+          <text class="d-s" x="290" y="80" text-anchor="middle">görev ekranı</text>
+          <rect class="d-box" x="376" y="38" width="148" height="56" rx="4"/>
+          <text class="d-t" x="450" y="62" text-anchor="middle">Link ile gelen</text>
+          <text class="d-s" x="450" y="80" text-anchor="middle">rapor, public test</text>
+
+          <!-- vercel -->
+          <rect class="d-group" x="40" y="150" width="680" height="132" rx="6"/>
+          <text class="d-l" x="56" y="169">VERCEL</text>
+          <rect class="d-box" x="56" y="180" width="308" height="86" rx="4"/>
+          <text class="d-t" x="210" y="218" text-anchor="middle">Ana uygulama</text>
+          <text class="d-s" x="210" y="238" text-anchor="middle">console ve reviewer ekranları</text>
+          <rect class="d-box" x="376" y="180" width="148" height="86" rx="4"/>
+          <text class="d-t" x="450" y="218" text-anchor="middle">Share origin</text>
+          <text class="d-s" x="450" y="238" text-anchor="middle">ayrı alan adı</text>
+          <rect class="d-box" x="536" y="180" width="168" height="86" rx="4"/>
+          <text class="d-t" x="620" y="212" text-anchor="middle">Medya rotası</text>
+          <text class="d-s" x="620" y="232" text-anchor="middle">izni kontrol eder,</text>
+          <text class="d-s" x="620" y="248" text-anchor="middle">imzalı linke yönlendirir</text>
+
+          <!-- supabase -->
+          <rect class="d-group" x="40" y="330" width="410" height="152" rx="6"/>
+          <text class="d-l" x="56" y="349">SUPABASE</text>
+          <rect class="d-box" x="56" y="360" width="183" height="44" rx="4"/>
+          <text class="d-t" x="147.5" y="387" text-anchor="middle">Auth</text>
+          <rect class="d-box" x="251" y="360" width="183" height="44" rx="4"/>
+          <text class="d-t" x="342.5" y="387" text-anchor="middle">Postgres + RLS</text>
+          <rect class="d-box" x="56" y="414" width="183" height="44" rx="4"/>
+          <text class="d-t" x="147.5" y="441" text-anchor="middle">Queues + Cron</text>
+          <rect class="d-box" x="251" y="414" width="183" height="44" rx="4"/>
+          <text class="d-t" x="342.5" y="441" text-anchor="middle">Realtime</text>
+
+          <!-- our anchor role -->
+          <rect class="d-box" x="490" y="396" width="168" height="60" rx="4"/>
+          <text class="d-t" x="574" y="422" text-anchor="middle">Broker rolümüz</text>
+          <text class="d-s" x="574" y="440" text-anchor="middle">AWS hesabımız</text>
+
+          <!-- customer's cloud -->
+          <rect class="d-group" x="760" y="110" width="220" height="372" rx="6"/>
+          <text class="d-l" x="776" y="129">MÜŞTERİNİN BULUTU</text>
+          <rect class="d-box" x="776" y="146" width="188" height="70" rx="4"/>
+          <text class="d-t" x="870" y="177" text-anchor="middle">Bucket</text>
+          <text class="d-s" x="870" y="197" text-anchor="middle">S3 · GCS · Azure Blob</text>
+          <rect class="d-box" x="776" y="396" width="188" height="60" rx="4"/>
+          <text class="d-t" x="870" y="422" text-anchor="middle">Salt-okuma rolü</text>
+          <text class="d-s" x="870" y="440" text-anchor="middle">müşteri oluşturur</text>
+
+          <!-- browser to apps -->
+          <line class="d-a" x1="130" y1="94" x2="130" y2="179" marker-end="url(#arch-ah)"/>
+          <line class="d-a" x1="290" y1="94" x2="290" y2="179" marker-end="url(#arch-ah)"/>
+          <line class="d-a" x1="450" y1="94" x2="450" y2="179" marker-end="url(#arch-ah)"/>
+
+          <!-- apps to supabase -->
+          <line class="d-a" x1="210" y1="266" x2="210" y2="329" marker-end="url(#arch-ah)"/>
+          <text class="d-al" x="220" y="312">RPC, RLS ile</text>
+          <line class="d-a" x1="420" y1="266" x2="420" y2="329" marker-end="url(#arch-ah)"/>
+          <text class="d-al" x="430" y="312">link kontrolü</text>
+
+          <!-- identity chain -->
+          <line class="d-a" x1="620" y1="266" x2="620" y2="395" marker-end="url(#arch-ah)"/>
+          <text class="d-al" x="630" y="340">Vercel OIDC</text>
+          <line class="d-a" x1="658" y1="426" x2="775" y2="426" marker-end="url(#arch-ah)"/>
+          <text class="d-al" x="714" y="416" text-anchor="middle">AssumeRole</text>
+          <text class="d-al" x="714" y="443" text-anchor="middle">+ ExternalId</text>
+          <line class="d-a" x1="870" y1="396" x2="870" y2="217" marker-end="url(#arch-ah)"/>
+          <text class="d-al" x="880" y="310">salt okuma</text>
+
+          <!-- 1: ask for a link, 2: fetch the bytes straight from the bucket -->
+          <path class="d-a" d="M540 76 H620 V179" marker-end="url(#arch-ah)"/>
+          <text class="d-al" x="630" y="128">1 · link ister</text>
+          <path class="d-hot" d="M540 44 H930 V145" marker-end="url(#arch-ah-hot)"/>
+          <text class="d-hotl" x="552" y="34">2 · dosyayı doğrudan bucket'tan çeker</text>
+        </svg>
+      </div>
+      <figcaption>Uygulama Vercel'de, veri Supabase'de durur. Dosyalar müşterinin bucket'ında kalır: tarayıcı önce bizden imzalı link ister, sonra dosyayı doğrudan bucket'tan çeker.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Kendi Supabase projesi.</b> Bugünkü proje başka bir uygulamayla paylaşılıyor. Platform ayrı bir projede (Frankfurt) başlar. Veri yurt dışında durduğu için KVKK adımı gerekir; <a href="#izmir">İzmir</a> bölümüne bak.</li>
+      <li><b>Üç ayrı köken.</b> Ana uygulama console'u ve reviewer ekranlarını taşır. Public testler ikinci bir alan adından sunulur. Şirketin yüklediği HTML raporlar üçüncü, yalıtılmış bir kökende açılır; rapordaki bir script ne console oturumuna ne de public test oturumuna erişebilir.</li>
+      <li><b>İş kuralları veritabanında.</b> Yetki (RLS) ve görev dağıtımı Postgres fonksiyonlarında yaşar. Mobil uygulama aynı fonksiyonları çağırır, kural ikinci kez yazılmaz.</li>
+      <li><b>Tek repo.</b> <code>apps/web</code>, <code>apps/share</code>, sonra <code>apps/mobile</code>. Ortak paketler: <code>core</code> (dağıtım, istatistik, klavye haritaları), <code>db</code> (migration'lar), <code>connectors</code> (S3, GCS, Azure).</li>
+    </ul>
+  </section>
+
+  <section id="supabase">
+    <h2>Supabase yeterli mi?</h2>
+    <p><b>Evet.</b> Faz 1–3'ün veri, kimlik ve arka plan işi ihtiyacını tek başına karşılar. Karşılamadığı işler, hangi backend seçilirse seçilsin ayrı servis isteyen işlerdir.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">İhtiyaç</th><th scope="col">Supabase'deki karşılığı</th><th scope="col">Not</th></tr></thead>
+        <tbody>
+          <tr><td>Şirketler arası veri izolasyonu</td><td>Postgres RLS; oturum token'ında şirket ve rol bilgisi</td><td>Bugünkü <code>is_reviewer()</code> kontrolünün genellemesi</td></tr>
+          <tr><td>Giriş</td><td>Magic link, Google, anonim oturum; sonra SAML SSO</td><td>Kendi SMTP'mizi bağlamak şart. Varsayılan SMTP yalnızca proje ekibine gönderir.</td></tr>
+          <tr><td>Görev dağıtımı</td><td>Satırı kilitleyerek okuyan Postgres fonksiyonu</td><td>UGC picks'te çalışıyor</td></tr>
+          <tr><td>Arka plan işleri</td><td>Queues, Cron, Edge Functions</td><td>Rapor dondurma, kalite puanı, özet tablolar. Bucket taraması Vercel fonksiyonunda parça parça çalışır; AWS kimliği yalnızca orada var.</td></tr>
+          <tr><td>Canlı ilerleme panosu</td><td>Realtime</td><td>İsteğe bağlı</td></tr>
+          <tr><td>Kazanç defteri</td><td>Postgres transaction'ları</td><td>Çift kayıtlı defter; tutarlar tam sayı (kuruş, cent)</td></tr>
+          <tr><td>Mobil</td><td>Resmi React Native, Swift, Kotlin ve Flutter SDK'ları</td><td>Faz 4</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Supabase dışında gerekenler</h3>
+    <ul>
+      <li><b>Kartla kredi satışı ve banka hesabına ödeme:</b> lisanslı bir ödeme kuruluşu (iyzico ya da PayTR). Faz 3'e kadar havale ve elden ödeme yeter.</li>
+      <li><b>Fatura:</b> e-Arşiv ve e-Fatura için özel entegratör ya da ön muhasebe programı.</li>
+      <li><b>Telefon doğrulama:</b> SMS sağlayıcısı (Faz 2).</li>
+      <li><b>E-posta gönderimi:</b> Resend ya da Amazon SES.</li>
+      <li><b>Bot ve sahte hesap koruması:</b> Cloudflare Turnstile, Vercel Firewall ve BotID.</li>
+      <li><b>Bucket erişimi:</b> Vercel fonksiyonlarında çalışan medya rotası.</li>
+      <li><b>Hata takibi ve ürün analitiği:</b> Sentry ve PostHog.</li>
+    </ul>
+
+    <h3>Nerede zorlanır</h3>
+    <ul>
+      <li><b>100 binden fazla aylık aktif reviewer.</b> Pro'ya dahil sınır aşılır, kullanıcı başına ücret başlar.</li>
+      <li><b>Yüz milyonlarca yanıt üzerinde anlık analiz.</b> Önce özet tablolar, sonra read replica ya da ayrı bir analiz veritabanı.</li>
+      <li><b>Ağır medya işleme</b> (transcode, küçük resim üretimi). Edge Functions buna uygun değil. İlk fazlarda gerek yok; gerekirse ayrı bir worker eklenir.</li>
+    </ul>
+    <p>Kilitlenme riski düşük. Altta düz Postgres var; şema ve fonksiyonlar başka bir Postgres'e taşınabilir.</p>
+  </section>
+
+  <section id="bucket">
+    <h2>Bucket erişimi</h2>
+    <p>Bizde uzun ömürlü anahtar durmaz. Müşteri kendi bulutunda bize salt-okuma yetkisi tanımlar; biz her istekte kısa ömürlü kimlik alırız.</p>
+    <ol class="steps">
+      <li><div>Vercel fonksiyonu, Vercel'in OIDC token'ı ile bizim AWS hesabımızdaki broker rolünü alır.</div></li>
+      <li><div>Broker rolü müşterinin rolünü üstlenir. Müşteriye özel bir ExternalId şarttır; başka bir müşteri bizim üzerimizden bu role ulaşamaz.</div></li>
+      <li><div>Bu geçici kimlikle tek bir dosya için en çok 1 saat geçerli imzalı link üretilir.</div></li>
+      <li><div>Tarayıcı dosyayı doğrudan müşterinin bucket'ından indirir.</div></li>
+    </ol>
+    <p>Müşterinin güven politikası Vercel'e değil broker rolümüze bakar. Hosting'i değiştirirsek müşteri tarafında hiçbir şey değişmez. Bunun şartı, broker rolünün ilk günden kalıcı bir AWS hesabında durmasıdır: hesap şirkete devredilir, numarası değişmez. Broker'ın güven politikası yalnızca production ortamının kimliğini kabul eder; önizleme ortamları bu rolü alamaz.</p>
+
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Bulut</th><th scope="col">Müşteri ne yapar</th><th scope="col">Biz ne saklarız</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>AWS S3</td><td>Bir IAM rolü oluşturur. Güvenilen taraf broker rolümüz ve ona özel ExternalId'dir. İzin: seçtiği prefix'te <code>s3:GetObject</code>, içe aktarma için <code>s3:ListBucket</code>. Hazır CloudFormation şablonu veririz.</td><td>Rol ARN'i, bucket, prefix, bölge, ExternalId</td><td class="num">0–1</td></tr>
+          <tr><td>Google Cloud Storage</td><td>Bizim service account'umuza bucket'ta Storage Object Viewer rolü verir.</td><td>Bucket, prefix</td><td class="num">3</td></tr>
+          <tr><td>Azure Blob Storage</td><td>Çok kiracılı Entra uygulamamıza onay verir, container'da Storage Blob Data Reader rolü atar.</td><td>Tenant kimliği, hesap, container, prefix</td><td class="num">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Google Cloud ve Azure, ikinci şirketin bulutuna göre öne alınır.</p>
+
+    <h3>Kurallar</h3>
+    <ul>
+      <li>Bağlantı kurulurken otomatik deneme yapılır: bir dosya listelenir, okunur, imzalı linki açılır. Hata mesajı eksik izni adıyla söyler.</li>
+      <li>Bucket'ta tarayıcı erişimi (CORS) bizim alan adlarımıza açık olmalı; metin, dalga formu ve fark vurgusu bunu gerektirir. Dosya türü başlığı doğru olmalı ve parçalı okuma desteklenmeli. Kurulum şablonu bunları içerir, otomatik deneme denetler.</li>
+      <li>Bir çalışma yalnızca kendi dosya listesindeki yolları imzalatabilir. Bucket'ın geri kalanı geçerli bir oturuma bile kapalıdır.</li>
+      <li>Veritabanında dosya durmaz. Dosya yolu ve metadata (prompt, model etiketi, parametreler) durur.</li>
+      <li>İçe aktarma iki yolla olur: müşteri bucket'a bir manifest (JSONL ya da CSV) koyar ya da bir prefix taranır.</li>
+    </ul>
+
+    <div class="note">
+      <span class="label">Kör testte dosya yolu modeli ele verebilir</span>
+      <p>İmzalı link bucket adını ve dosya yolunu gösterir. Yolda model adı geçiyorsa kör A/B testi bozulur. Kurulumda bunu denetleyip uyarırız. Çözüm müşterinin tarafında kalır: komut satırı, dosyaların anlamsız adlı bir kopyasını müşterinin kendi bucket'ında üretir. Dosya yine bizden geçmez. İçeriğin üzerindeki model filigranı ya da logosu da kimliği ele verir; içe aktarmada bunu da sorarız.</p>
+    </div>
+    <div class="note">
+      <span class="label">İndirme maliyeti müşteriye yazar</span>
+      <p>Public bir testte videoları binlerce kişi izler. Çalışma kurulurken tahmini trafik gösterilir.</p>
+    </div>
+    <div class="note">
+      <span class="label">Yayınlanmamış içerik sızabilir</span>
+      <p>Kapalı panelde gizlilik onayı, izleyiciye özel filigran ve kısa ömürlü linkler caydırır; tam engel değildir.</p>
+    </div>
+  </section>
+
+  <section id="veri">
+    <h2>Veri modeli</h2>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Alan</th><th scope="col">Tablolar</th><th scope="col">Ne tutar</th></tr></thead>
+        <tbody>
+          <tr><td>Şirket</td><td class="mono">organizations, org_members, api_keys, audit_log</td><td>Kiracı, roller (owner, admin, editor, viewer), kapsamlı API anahtarları, kimin ne yaptığı</td></tr>
+          <tr><td>Veri</td><td class="mono">connections, datasets, imports, items, item_parts, dataset_fields, slices</td><td>Bucket bağlantısı, veri setleri, içe aktarma partileri, öğeler (çıktı ve girdi parçaları, alanlar), alan şeması, dilimler</td></tr>
+          <tr><td>Çalışma</td><td class="mono">studies, forms, tasks, groups, assignments, responses, answers</td><td>Çalışma tanımı, sürümlü form, görevler (1, 2 ya da N öğe), 100'lük gruplar, üstlenme kaydı, yanıtlar ve soru bazında cevaplar</td></tr>
+          <tr><td>Reviewer</td><td class="mono">reviewer_profiles, reviewer_identities, panels, panel_members, invites</td><td>Demografi beyanı ve rıza, kimlik ve IBAN (şifreli), paneller, davet kodları</td></tr>
+          <tr><td>Kalite ve koruma</td><td class="mono">quality_events, risk_signals, holds</td><td>Altın görev sonuçları, hız ve kalıp işaretleri, cihaz ve IP sinyalleri, dondurma kararları</td></tr>
+          <tr><td>Yayın</td><td class="mono">reports, share_links</td><td>Dondurulmuş rapor sürümleri; linkin hash'i, süresi, iptali, açılma sayısı</td></tr>
+          <tr><td>Defter</td><td class="mono">ledger_accounts, ledger_entries</td><td>Şirket bakiyesi, bloke bütçe, reviewer kazancı, gelir, vergi</td></tr>
+          <tr><td>Fatura</td><td class="mono">plans, subscriptions, credit_topups, invoices, invoice_lines</td><td>Abonelik planı, kredi yüklemeleri, fatura ve satırları</td></tr>
+          <tr><td>Ödeme</td><td class="mono">payout_methods, payout_batches, payouts, tax_documents</td><td>Reviewer'ın seçtiği yöntem, ödeme partileri, tek tek ödemeler, gider pusulası kaydı</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Kurallar</h3>
+    <ul>
+      <li>Her satırda şirket kimliği vardır ve RLS ile korunur.</li>
+      <li>Reviewer tablolara doğrudan erişmez. Yalnızca kendisine atanan görevi döndüren fonksiyonları çağırır.</li>
+      <li>Kör testte varyant etiketi (hangi model) reviewer'ın tarayıcısına hiç gönderilmez.</li>
+      <li>Yanıtın sahibini ve zamanını tarayıcı değil veritabanı yazar.</li>
+      <li>Linklerin yalnızca hash'i saklanır. Tabloyu okuyan biri çalışan bir link elde edemez.</li>
+      <li>Kimlik verisi (TCKN, IBAN) ayrı tabloda şifreli durur. Yalnızca ödeme fonksiyonları okur; şirketler hiç göremez.</li>
+      <li>Deftere yalnızca veritabanı fonksiyonları yazar. Satır silinmez; hata ters kayıtla düzeltilir.</li>
+    </ul>
+  </section>
+
+  <section id="reviewer">
+    <h2>Reviewer tarafı ve kalite</h2>
+    <h3>Profil ve hedefleme</h3>
+    <ul>
+      <li>Reviewer yaş aralığını, cinsiyetini, ilçesini ve dillerini kendisi beyan eder. 18 yaş altı kabul edilmez. Aydınlatma metni gösterilir ve açık rıza alınır (KVKK).</li>
+      <li>Şirket bireyi görmez, segment kırılımını görür. Örnek: 18–24 yaş kadınların %62'si A'yı seçti. Beş kişiden küçük segmentler gösterilmez.</li>
+      <li>Hedefleme kota hücreleriyle yapılır. Örnek: 18–24 yaş kadın, 50 yanıt. Dolan hücre kapanır.</li>
+    </ul>
+
+    <h3>Kalite</h3>
+    <p>Ücret ödenen her işte özensiz ve sahte yanıt gelir. Ödeme ilk günden başladığı için kalite kontrolünün temeli de Faz 1'de kurulur.</p>
+    <ul>
+      <li>Doğru cevabı bilinen altın görevler araya karıştırılır. Tercih sorularında doğru cevap olmadığı için altın görev, bilerek bozulmuş bir çıktıyla kurulan çifttir.</li>
+      <li>Çoğunluktan farklı düşünmek ceza sebebi değildir; yalnızca dikkatsizlik işaretlenir.</li>
+      <li>Video belirli bir süre izlenmeden yanıt açılmaz. Sunucu, görevin verildiği an ile yanıtın geldiği an arasındaki süreyi ölçer; tarayıcının bildirdiği oynatma olayları bu süreyle karşılaştırılır.</li>
+      <li>Aşırı hızlı yanıtlar ve hep aynı tarafı seçmek işaretlenir. Sağ-sol sırası rastgele olduğu için hep aynı taraf anlamlı bir işarettir.</li>
+      <li>A/B testinde aynı çift ara sıra ters sırayla yeniden gösterilir; tutarsız yanıt işaretlenir.</li>
+      <li>Her görev birden fazla kişiye gider ve uyum ölçülür.</li>
+      <li>Kalite puanı, reviewer'ın hangi görevleri göreceğini ve kazancın onayını belirler.</li>
+    </ul>
+    <p>Kazancın nasıl hesaplandığı <a href="#fiyat">Fiyatlandırma</a>, nasıl ödendiği <a href="#odeme">Reviewer ödemeleri</a> bölümünde.</p>
+  </section>
+
+  <section id="fiyat">
+    <h2>Fiyatlandırma</h2>
+    <p>Fiyatın üç kalemi var. İlk ikisi ürünün kendisi, üçüncüsü isteğe bağlı hizmet. Dakika ödülü ve hizmet bedeli onaylandı; abonelik fiyatı hâlâ hipotez ve ikinci şirketle sınanacak.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Kalem</th><th scope="col">Nasıl hesaplanır</th><th scope="col">Ne zaman başlar</th></tr></thead>
+        <tbody>
+          <tr><td>Panel kullanımı</td><td>Reviewer ödülü + hizmet bedeli. Kullandıkça ödenir; hizmet bedelinin tabanı var.</td><td>Faz 1b; hubx ile ölçülür</td></tr>
+          <tr><td>Araç aboneliği</td><td>Plana göre aylık sabit ücret</td><td>Faz 1b'de elle fatura; Faz 3'te kendi kendine</td></tr>
+          <tr><td>Yönetilen çalışma</td><td>Çalışmayı biz kurar ve raporlarız; teklifle</td><td>İsteğe bağlı</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Reviewer ödülü zamana göre belirlenir</h3>
+    <div class="formula">
+      <div class="f"><b>Tahmini süre</b><span>Görev başına, formdan gelir</span></div>
+      <span class="op" aria-hidden="true">×</span>
+      <div class="f"><b>Dakika ödülü</b><span>Net 3 TL</span></div>
+      <span class="op" aria-hidden="true">→</span>
+      <div class="f"><b>Görev ödülü</b><span>30 saniyelik görev: 1,50 TL</span></div>
+    </div>
+    <ul>
+      <li><b>Dakikada net 3 TL</b> saatte 180 TL eder. 2026 net asgari ücretinin saatlik karşılığı 124,78 TL; ödül bunun yaklaşık %44 üstünde.</li>
+      <li>Tahmini süre önce bugünkü Review Desk kayıtlarından ölçülür (yanıtların zaman damgaları), sonra her çalışmanın gerçek medyan süresiyle düzeltilir.</li>
+      <li>Ödül görev başına sabittir. Reviewer, görevi almadan önce tahmini süreyi ve kazancı görür.</li>
+    </ul>
+
+    <h3>Hizmet bedeli: ödülün %35'i</h3>
+    <p>Kıyas: Prolific kendi fiyat sayfasında kurumsal müşteriden %42,8, akademik müşteriden %33,3 alıyor. Hizmet bedeli ödeme masrafını, ayıklanan sahte yanıtların maliyetini, desteği, altyapıyı ve kârı karşılar.</p>
+
+    <h3>Örnek: bir A/B testi</h3>
+    <p>500 çift, her çifte 5 reviewer bakıyor: 2.500 yanıt. Yanıt başına 30 saniye, toplam 1.250 dakika.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Kalem</th><th scope="col">Hesap</th><th scope="col" class="num">Tutar</th></tr></thead>
+        <tbody>
+          <tr><td>Reviewer'ların eline geçen</td><td>1.250 dk × 3 TL</td><td class="num">3.750,00 TL</td></tr>
+          <tr><td>Stopaj</td><td>Uygulanırsa: brüt tutarın %20'si</td><td class="num">937,50 TL</td></tr>
+          <tr><td>Hizmet bedeli</td><td>Brüt ödülün (4.687,50 TL) %35'i</td><td class="num">1.640,63 TL</td></tr>
+          <tr><td>KDV hariç toplam</td><td>Yanıt başına ≈ 2,53 TL</td><td class="num">6.328,13 TL</td></tr>
+          <tr><td>KDV</td><td>%20</td><td class="num">1.265,63 TL</td></tr>
+        </tbody>
+        <tfoot><tr><td>Şirketin ödediği</td><td></td><td class="num">7.593,75 TL</td></tr></tfoot>
+      </table>
+    </div>
+    <p>Kıyas için: PickFu'da yanıt başına fiyat 1 $'dan başlıyor. Oradaki panel ABD tüketicisi, soru tipi de farklı; rakam yalnızca ölçek fikri verir.</p>
+    <p>Abone olmayan şirkette hizmet bedelinin tabanı devreye girer: bu örnekte 1.640,63 TL yerine 2.500 TL alınır, KDV hariç toplam 7.187,50 TL olur.</p>
+    <div class="note">
+      <span class="label">Stopaj birim maliyeti %25 artırır</span>
+      <p>Vergi mükellefi olmayan kişiye hizmet karşılığı ödeme yapılırken çoğu kaynağa göre brüt tutardan %20 stopaj kesilir. Reviewer'ın eline 3 TL geçmesi için maliyetimiz 3,75 TL olur. Oranı ve bu işe uygulanıp uygulanmadığını mali müşavir doğrulamalı; hesap tablosu buna göre değişir.</p>
+    </div>
+
+    <h3>Abonelik planları</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Plan</th><th scope="col">İçerik</th><th scope="col">Fiyat</th></tr></thead>
+        <tbody>
+          <tr><td>Deneme</td><td>Bir çalışma alanı, 3 üye, aynı anda 1 internal çalışma</td><td>Ücretsiz</td></tr>
+          <tr><td>Ekip</td><td>Sınırsız internal çalışma, kendi kapalı paneli, kişiye özel linkler, özel HTML rapor, dışa aktarma</td><td>Aylık sabit. Hipotez: ≈ 100 $ karşılığı TL</td></tr>
+          <tr><td>Kurumsal</td><td>SSO, denetim kaydı dışa aktarma, Google Cloud ve Azure bağlantısı, yönetilen çalışma</td><td>Teklifle</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bizim panelimizi kullanmak abonelik gerektirmez; şirket kredi yükler ve kullandıkça öder. Abone olan şirkete taban uygulanmaz. Kıyas: üçüncü taraf listelerine göre PickFu'nun planları ayda 79–299 $, Lyssna'nınkiler ayda yaklaşık 75–199 $.</p>
+
+    <h3>Kurallar</h3>
+    <ul>
+      <li>Çalışma kurulurken şirket tahmini toplamı ve yanıt başına fiyatı görür. Sonradan çıkan ek kalem olmaz.</li>
+      <li>Kalite kontrolünden geçemeyen yanıtın bedelini şirket ödemez; yerine yenisi toplanır.</li>
+      <li>Şirket kurulana kadar hubx'in kullanımı yalnızca ölçülür; kurulunca hubx gerçek müşteri gibi kredi yükler ve fatura alır. Yanıt başına gerçek maliyet, ret oranı ve ödeme masrafı böylece ikinci şirketten önce bilinir.</li>
+      <li>Para birimi TL. Defterdeki her satır para birimini taşır; yurt dışına açılırken şema değişmez.</li>
+    </ul>
+
+    <h3>Üç gelir kaynağı</h3>
+    <p>Panelden alınan %35 tek başına yetmediği için gelir üç kaynaktan kurulur. Rakamlar başlangıç hipotezidir.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Kaynak</th><th scope="col">Kural</th><th scope="col">Başlangıç hipotezi</th><th scope="col">Ne zaman</th></tr></thead>
+        <tbody>
+          <tr><td>Hizmet bedeli tabanı</td><td>Paneli kullanan her çalışmada hizmet bedeli en az taban kadardır. Küçük çalışmanın operasyon yükünü karşılar. Aboneler muaftır.</td><td>2.500 TL</td><td>Faz 1b</td></tr>
+          <tr><td>Abonelik</td><td>Aracın kendisi (console, internal review, insights, paylaşım) aylık sabit ücretle satılır. Panele hiç çıkmayan şirket de öder.</td><td>Ekip: ≈ 100 $ karşılığı TL</td><td>Faz 1b'de elle fatura; Faz 3'te kendi kendine</td></tr>
+          <tr><td>Yurt dışına satış</td><td>Aynı panel yabancı şirketlere dolar fiyat listesiyle satılır. Reviewer yine TL kazanır.</td><td>Hizmet bedeli %60, taban 50 $, abonelik 99 $</td><td>Faz 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Dolar listesinde örnek A/B testi yaklaşık 150 $ eder: yanıt başına ≈ 0,06 $. Rapidata'nın (0,004 $) çok üstünde, Prolific'in (≈ 0,076 $) altında.</li>
+      <li>Yurt dışı satış için İngilizce console, dolar fatura ve yurt dışından tahsilat yolu gerekir. Haberlere göre 2026'da hizmet ihracatı kazancına %100 indirim var; bu işin kapsama girip girmediğini ve KDV istisnasını mali müşavir doğrulamalı.</li>
+    </ul>
+
+    <h3>hubx'in hacmiyle bir ay</h3>
+    <p>hubx ayda 5 çalışma açacak. Her birini örnekteki büyüklükte (2.500 yanıt) saydım; gerçek büyüklük farklıysa tablo orantılı değişir.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Kalem</th><th scope="col">Hesap</th><th scope="col" class="num">Aylık</th></tr></thead>
+        <tbody>
+          <tr><td>Yanıt</td><td>5 × 2.500</td><td class="num">12.500</td></tr>
+          <tr><td>Reviewer emeği</td><td>12.500 × 30 sn</td><td class="num">≈ 104 saat</td></tr>
+          <tr><td>Reviewer'lara ödenen</td><td>6.250 dk × 3 TL</td><td class="num">18.750 TL</td></tr>
+          <tr><td>Stopaj</td><td>Uygulanırsa</td><td class="num">4.687,50 TL</td></tr>
+          <tr><td>Hizmet bedeli</td><td>%35</td><td class="num">8.203,13 TL</td></tr>
+          <tr><td>Abonelik</td><td>Ekip planı</td><td class="num">≈ 5.000 TL</td></tr>
+          <tr><td>Altyapı gideri</td><td>≈ 50 $</td><td class="num">≈ 2.500 TL</td></tr>
+        </tbody>
+        <tfoot><tr><td>Emek ve danışman öncesi kalan</td><td>Hizmet bedeli + abonelik − altyapı</td><td class="num">≈ 10.700 TL</td></tr></tfoot>
+      </table>
+    </div>
+    <ul>
+      <li><b>Panel 30 kişi yeter.</b> Kişi başına ayda yaklaşık 3,5 saat iş ve 625 TL düşer. 100 kişide bu 190 TL'ye iner ve panel dağılır.</li>
+      <li><b>Ödeme günü ayda bir.</b> Bu hacimde iki ödeme günü operasyonu ikiye katlar, reviewer'a faydası olmaz.</li>
+      <li><b>hubx tek başına altyapıyı karşılar, emeği karşılamaz.</b> Ayda 250.000 TL için hubx büyüklüğünde yaklaşık 19 müşteri gerekir. Bu yüzden Faz 3'ün şartı ikinci şirketin ödeme yapmasıdır.</li>
+      <li>hubx'in bize ödediği, KDV hariç ayda yaklaşık 36.600 TL olur.</li>
+    </ul>
+
+    <h3>Konum</h3>
+    <ul>
+      <li><b>En ucuz oy değiliz.</b> Basit bir oyda küresel kitle platformları yaklaşık 13 kat ucuz.</li>
+      <li><b>Sattığımız:</b> kimliği doğrulanmış yerel panel, gizli içerik için kapalı panel, tek oydan zengin görevler (rubrik, gerekçe, işaretleme) ve verinin müşterinin bucket'ında kaldığı bir araç.</li>
+      <li><b>İlk hedef müşteri:</b> Türkiye pazarına içerik ya da reklam üreten, üretim modeli kullanan ekipler; sonra Türkçe değerlendirmeye ihtiyaç duyan yabancı model şirketleri.</li>
+    </ul>
+  </section>
+
+  <section id="fatura">
+    <h2>Faturalandırma ve para akışı</h2>
+    <p>Para tek yönde akar: <b>hubx → biz → reviewer</b>. Şirket önce kredi yükler, sonra harcar. Bu model alacak riskini sıfırlar ve defteri basit tutar.</p>
+    <figure class="fig wide">
+      <div class="frame">
+        <svg viewBox="0 0 1160 286" role="img" aria-label="Şirket kredi yükler. Çalışma başlarken bütçe bloke edilir. Onaylanan her yanıt bloke bütçeyi üçe böler: reviewer kazancı, stopaj ve hizmet geliri. Reviewer kazancı elden, banka hesabına ya da Pluxee ile ödenir; stopaj vergi dairesine beyan edilir.">
+          <defs>
+            <marker id="money-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="d-head"/></marker>
+            <marker id="money-ah-hot" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="d-head-hot"/></marker>
+          </defs>
+
+          <rect class="d-group" x="232" y="14" width="676" height="258" rx="6"/>
+          <text class="d-l" x="250" y="34">DEFTERİMİZ</text>
+
+          <rect class="d-box" x="20" y="122" width="130" height="56" rx="4"/>
+          <text class="d-t" x="85" y="146" text-anchor="middle">Şirket</text>
+          <text class="d-s" x="85" y="164" text-anchor="middle">console</text>
+
+          <rect class="d-box" x="250" y="122" width="140" height="56" rx="4"/>
+          <text class="d-t" x="320" y="146" text-anchor="middle">Kredi bakiyesi</text>
+          <text class="d-s" x="320" y="164" text-anchor="middle">ön ödemeli, TL</text>
+
+          <rect class="d-box" x="480" y="122" width="140" height="56" rx="4"/>
+          <text class="d-t" x="550" y="146" text-anchor="middle">Bloke bütçe</text>
+          <text class="d-s" x="550" y="164" text-anchor="middle">çalışma başına</text>
+
+          <rect class="d-box" x="740" y="50" width="150" height="56" rx="4"/>
+          <text class="d-t" x="815" y="74" text-anchor="middle">Reviewer kazancı</text>
+          <text class="d-s" x="815" y="92" text-anchor="middle">beklemede, sonra onaylı</text>
+          <rect class="d-box" x="740" y="122" width="150" height="56" rx="4"/>
+          <text class="d-t" x="815" y="146" text-anchor="middle">Stopaj</text>
+          <text class="d-s" x="815" y="164" text-anchor="middle">uygulanırsa</text>
+          <rect class="d-box" x="740" y="194" width="150" height="56" rx="4"/>
+          <text class="d-t" x="815" y="218" text-anchor="middle">Hizmet geliri</text>
+          <text class="d-s" x="815" y="236" text-anchor="middle">bizde kalır</text>
+
+          <rect class="d-box" x="1000" y="50" width="140" height="56" rx="4"/>
+          <text class="d-t" x="1070" y="74" text-anchor="middle">Reviewer</text>
+          <text class="d-s" x="1070" y="92" text-anchor="middle">elden · IBAN · Pluxee</text>
+          <rect class="d-box" x="1000" y="122" width="140" height="56" rx="4"/>
+          <text class="d-t" x="1070" y="155" text-anchor="middle">Vergi dairesi</text>
+
+          <line class="d-a" x1="150" y1="150" x2="249" y2="150" marker-end="url(#money-ah)"/>
+          <text class="d-al" x="191" y="141" text-anchor="middle">1 · yükler</text>
+          <line class="d-a" x1="390" y1="150" x2="479" y2="150" marker-end="url(#money-ah)"/>
+          <text class="d-al" x="435" y="141" text-anchor="middle">2 · bloke</text>
+
+          <line class="d-a" x1="620" y1="150" x2="739" y2="150" marker-end="url(#money-ah)"/>
+          <path class="d-a" d="M720 150 V78 H739" marker-end="url(#money-ah)"/>
+          <path class="d-a" d="M720 150 V222 H739" marker-end="url(#money-ah)"/>
+          <text class="d-al" x="668" y="141" text-anchor="middle">3 · onay</text>
+
+          <line class="d-hot" x1="890" y1="78" x2="999" y2="78" marker-end="url(#money-ah-hot)"/>
+          <text class="d-hotl" x="954" y="69" text-anchor="middle">4 · ödeme</text>
+          <line class="d-a" x1="890" y1="150" x2="999" y2="150" marker-end="url(#money-ah)"/>
+          <text class="d-al" x="954" y="141" text-anchor="middle">beyan</text>
+        </svg>
+      </div>
+      <figcaption>Para dört adımda akar. Her adım defterde bir harekettir; şirketin, reviewer'ın ve bizim gördüğümüz bütün bakiyeler bu tek defterden hesaplanır.</figcaption>
+    </figure>
+
+    <h3>Hizmeti biz satarız, şirket adına para tutmayız</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Model</th><th scope="col">Nasıl işler</th><th scope="col">Sonuç</th></tr></thead>
+        <tbody>
+          <tr><td>Aracı</td><td>Şirketin parasını tutar, reviewer'a aktarırız; yalnızca komisyonu fatura ederiz.</td><td>6493 sayılı Kanun'a göre ödeme hizmeti sayılabilir. İzinsiz ödeme hizmetinin cezası ağır. Lisanslı bir ödeme kuruluşunun altyapısı gerekir.</td></tr>
+          <tr><td>Asıl taraf <span class="tag has">Karar</span></td><td>Şirket bizden değerlendirme hizmeti satın alır; tutarın tamamını fatura ederiz. Reviewer bizim hizmet sağlayıcımızdır, ödemesi bizim giderimizdir.</td><td>Para bizim gelirimizdir, kimsenin adına tutulmaz. Karşılığında KDV tutarın tamamına uygulanır.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Seçtiğin yapı ikinci satırdır. Ayrımı hukuk bloglarından çıkardım; pazaryerleri için otomatik bir muafiyet olmadığı konusunda birleşiyorlar. Sözleşme metinlerini bir hukukçu bu yapıya göre yazmalı.</p>
+
+    <h3>Şirket tarafında akış</h3>
+    <ol class="steps">
+      <li><div><b>Kredi yükleme.</b> Faz 1–2'de havale ile; bakiyeyi biz işleriz. Faz 3'te kartla, lisanslı bir ödeme kuruluşu (iyzico ya da PayTR) ve 3D Secure ile. Kredi yalnızca Hakemli hizmetine harcanır, nakde çevrilmez.</div></li>
+      <li><div><b>Bloke.</b> Çalışma yayınlanırken tahmini toplam bloke edilir. Bakiye yetmiyorsa çalışma başlamaz.</div></li>
+      <li><div><b>Harcama.</b> Onaylanan her yanıt bloke bütçeden düşer. Reddedilen yanıt düşmez.</div></li>
+      <li><div><b>Kapanış.</b> Çalışma bitince kalan bloke serbest kalır.</div></li>
+      <li><div><b>Fatura.</b> e-Arşiv ya da e-Fatura. Faz 1–2'de muhasebe programından elle; Faz 3'te entegratör API'siyle otomatik.</div></li>
+    </ol>
+    <div class="note">
+      <span class="label">Fatura ne zaman kesilir?</span>
+      <p>İki seçenek var: kredi yüklenince ya da ay sonunda kullanılan tutar üzerinden. Hangisinin doğru olduğu mali müşavirin kararı. Fatura satırları defterden üretileceği için sistem ikisini de destekler.</p>
+    </div>
+
+    <h3>Defter</h3>
+    <p>Bir yanıt onaylandığında defterde üç hareket oluşur. Örnek, yukarıdaki A/B testinin tek yanıtı:</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Hesap</th><th scope="col">Anlamı</th><th scope="col" class="num">Hareket</th></tr></thead>
+        <tbody>
+          <tr><td>Şirket · bloke</td><td>Çalışmanın bloke bütçesi azalır</td><td class="num">−2,53 TL</td></tr>
+          <tr><td>Reviewer · beklemede</td><td>Kazanç doğar, henüz çekilemez</td><td class="num">+1,50 TL</td></tr>
+          <tr><td>Biz · hizmet ve vergi karşılığı</td><td>Ödeme belgesinde stopaj ayrılır; kalanı gelirdir</td><td class="num">+1,03 TL</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Tutarlar kuruş cinsinden tam sayıdır. Stopaj yanıt başına değil, ödeme belgesi düzenlenirken hesaplanır ve karşılık hesabından vergi hesabına aktarılır.</li>
+      <li>Pilotta (Faz 1b) bu defterin yerine basit bir kazanç tablosu kullanılır. Çift kayıtlı defter Faz 2'de, dış müşteri parası girmeden önce kurulur.</li>
+      <li>Reviewer kazancı inceleme süresi dolunca "beklemede"den "çekilebilir"e geçer; ödeme günü kapanır.</li>
+      <li>Her gece mutabakat çalışır: hareketlerin toplamı sıfır olmalı, hiçbir bakiye eksiye düşmemeli. Tutmazsa ödeme partisi oluşturulamaz.</li>
+    </ul>
+  </section>
+
+  <section id="sirket">
+    <h2>Şirket kurulana kadar</h2>
+    <p>hubx yönetimi bu işin ayrı bir şirket olarak kurulmasını istiyor. hubx'e fatura kesecek ve reviewer'a ödeyecek o şirket henüz yok. Geliştirme bunu beklemez; para ve kişisel veri içeren adımlar bekler.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">İş</th><th scope="col">Şirket gerekir mi</th><th scope="col">Kurulana kadar</th></tr></thead>
+        <tbody>
+          <tr><td>Kod, altyapı, hubx'in iç kullanımı</td><td>Hayır</td><td>Hemen başlar. hubx ekibi internal kitleyle, ödemesiz çalışır.</td></tr>
+          <tr><td>Alan adı</td><td>Hayır</td><td>Kişi adına alınır, sonra şirkete devredilir.</td></tr>
+          <tr><td>Supabase, Vercel ve AWS hesapları</td><td>Hayır</td><td>Kişisel kartla, ücretli planla açılır; sonra şirkete geçirilir. AWS hesabı baştan kalıcı olarak açılır.</td></tr>
+          <tr><td>hubx'in verisini ve kodunu taşımak</td><td>Yazılı devir gerekir</td><td>Kod bugün hubx'e ait. Devri ya da lisansı ve ortaklık yapısı kuruluşla birlikte yazıya dökülür; veri ve kod yeni hesaplara ondan sonra taşınır. O güne kadar geliştirme hubx'in hesaplarında sürer.</td></tr>
+          <tr><td>Marka başvurusu</td><td>Hayır</td><td>Bulduğum kaynağa göre bireysel başvuru da yapılabiliyor; sonra devredilir. Marka vekili teyit etmeli.</td></tr>
+          <tr><td>Banka, ödeme kuruluşu ve Pluxee</td><td>Sözleşme için evet</td><td>Görüşmeler şimdiden yapılır; sözleşme şirket adına imzalanır.</td></tr>
+          <tr><td>hubx'e fatura</td><td>Evet</td><td>Bekler. O zamana kadar hubx'in kullanımı deftere yalnızca ölçüm için işlenir; para hareketi olmaz.</td></tr>
+          <tr><td>Dış reviewer kaydı</td><td>Evet</td><td>Bekler. Kişisel veri toplandığı için aydınlatma metninde veri sorumlusunun kimliği yazmak zorunda.</td></tr>
+          <tr><td>Reviewer ödemesi ve gider pusulası</td><td>Evet</td><td>Bekler.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Sonuç: Faz 0'ın tamamı ve Faz 1'in hubx içi kısmı şirketsiz biter. İzmir paneli ve ilk ödeme günü şirketin kurulmasına bağlıdır; kuruluş bu yüzden Faz 1 bitmeden tamamlanmalı.</p>
+    <div class="note">
+      <span class="label">Şirket gecikirse</span>
+      <p>Ücretli paneli daha erken açmanın tek yolu, pilot dönemde reviewer'a doğrudan hubx'in ödemesidir. Bu, seçtiğin yapıdan (hubx → biz → reviewer) geçici olarak ayrılmak demek: sözleşme, rıza metni ve belgeler hubx adına düzenlenir, şirket kurulunca yeniden yapılır. Önermiyorum; gerekirse mali müşavirle konuş.</p>
+    </div>
+  </section>
+
+  <section id="odeme">
+    <h2>Reviewer ödemeleri</h2>
+    <p>Ödeme yöntemi defterden ayrıdır. Kazanç her zaman aynı deftere yazılır; yalnızca son adım (paranın kişiye nasıl ulaştığı) etaplara göre değişir.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Etap</th><th scope="col">Yöntem</th><th scope="col">Nasıl işler</th><th scope="col">Ne gerekir</th></tr></thead>
+        <tbody>
+          <tr><td>1 · Faz 1</td><td>Elden, ödeme gününde</td><td>Sistem ödeme partisini çıkarır: kişi, tutar, imza föyü. Teslim edilen satır işaretlenir, defterde kapanır.</td><td>Her ödeme için gider pusulası: ad, TCKN, adres, imza. İlk ödemede kimlik gösterilir.</td></tr>
+          <tr><td>2 · Faz 2</td><td>Banka hesabına (IBAN)</td><td>Reviewer IBAN'ını girer; hesap sahibinin adı kimlikle eşleşmelidir. Önce bankanın toplu ödeme dosyasıyla, sonra API ile gönderilir.</td><td>Banka ya da ödeme kuruluşu sözleşmesi. PayTR'nin dokümanında IBAN'a transfer uç noktaları var; bu amaçla kullanılıp kullanılamayacağı sorulmalı. Kart numarası hiç toplanmaz.</td></tr>
+          <tr><td>2 · Faz 2</td><td>Pluxee</td><td>Reviewer Pluxee'yi seçer. Dönemde biriken tutar toplu listeyle Pluxee Hediye bakiyesi olarak yüklenir.</td><td>Pluxee kurumsal sözleşmesi. Herkese açık bir API dokümanı bulamadım; satış ekibine sorulacak.</td></tr>
+          <tr><td>3 · Faz 4</td><td>Yurt dışı</td><td>Wise, Payoneer ya da Tremendous üzerinden</td><td>Ülkeye göre vergi ve kimlik kuralları; o zaman araştırılır.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Kurallar</h3>
+    <ul>
+      <li><b>Ödeme günü</b> pilotta ayda bir; hacim artınca ayda iki. Arada tek tek ödeme yapılmaz.</li>
+      <li><b>Alt eşik.</b> Elden ödeme etabında eşik yok: ödeme gününde çekilebilir tutarın tamamı ödenir. Banka etabında eşik, o günkü iş hacmine ve transfer ücretine göre belirlenir.</li>
+      <li><b>Bekleme.</b> Kazanç, yanıtın verildiği günden 7 gün sonra çekilebilir olur. Kalite kontrolü bu sürede çalışır.</li>
+      <li><b>İki onay.</b> Ödeme partisini bir kişi hazırlar, başka bir kişi onaylar.</li>
+      <li><b>Nakit sınırı.</b> 30.000 TL'yi aşan ödemelerin bankadan yapılması zorunlu. Reviewer ödemeleri bunun çok altında kalır; yine de her ödeme belgelenir.</li>
+    </ul>
+
+    <h3>Vergi ve belge</h3>
+    <ul>
+      <li>Vergi mükellefi olmayan kişiye ödeme gider pusulasıyla belgelenir. Kaynakların çoğu %20 stopaj diyor; bir örnekte %10 geçiyor.</li>
+      <li>2026 için arızi kazanç istisnası 350.000 TL olarak geçiyor. Reviewer'ın yıllık kazancı bunun altında kalır; düzenli çalışan reviewer'da "arızi" sayılıp sayılmayacağı ve SGK yükümlülüğü doğup doğmayacağı ayrı bir soru.</li>
+      <li>Pluxee ya da hediye kartıyla ödemenin stopaj ve KDV durumu için net bir kaynak bulamadım.</li>
+    </ul>
+    <p>Bu üç madde Faz 0'da mali müşavire sorulur; yanıtlar gelmeden ilk ödeme günü yapılmaz.</p>
+
+    <h3>Pluxee'ye sorulacaklar</h3>
+    <ul>
+      <li>Pluxee Hediye bakiyesi çalışanımız olmayan kişilere tanımlanabiliyor mu?</li>
+      <li>Toplu yükleme dosyası ya da API var mı? Alt tutar ve komisyon ne?</li>
+      <li>Alıcının Pluxee hesabı nasıl eşleşiyor: telefon numarası mı, e-posta mı?</li>
+      <li>Fatura nasıl kesiliyor?</li>
+    </ul>
+  </section>
+
+  <section id="koruma">
+    <h2>Bot ve suistimal koruması</h2>
+    <p>Para ödeyen ve hesapsız katılıma izin veren bir sistem iki yönden saldırı alır: sahte hesaplarla kazanç toplamak ve public testlerin sonucunu şişirmek. Koruma tek bir kapıda değil, her katmanda durur.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Katman</th><th scope="col">Tehdit</th><th scope="col">Önlem</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>Ağ</td><td>Otomatik trafik, kaba kuvvet, kazıma</td><td>Vercel Firewall hız sınırları. Kayıt, yanıt ve ödeme rotalarında BotID.</td><td class="num">0</td></tr>
+          <tr><td>Giriş ve kayıt</td><td>Sahte ve çoklu hesap</td><td>Supabase Auth'ta Turnstile. Tek kullanımlık e-posta adresleri reddedilir. Faz 1'de kayıt yalnızca davet koduyla; Faz 2'de telefon doğrulama, bir numara bir hesap.</td><td class="num">0–2</td></tr>
+          <tr><td>Kimlik</td><td>Bir kişinin birden çok hesaptan ödeme alması</td><td>Ödeme alacak herkes için TCKN ve ad doğrulaması; bir TCKN bir hesap. IBAN sahibinin adı kimlikle eşleşir. Faz 1'de kimlik ilk ödeme gününde yüz yüze görülür.</td><td class="num">1–2</td></tr>
+          <tr><td>Hesapsız oturum</td><td>Public testte oy şişirme</td><td>Turnstile olmadan oturum açılmaz. IP başına oturum sınırı, oturum başına görev sınırı, link başına katılım kotası.</td><td class="num">2</td></tr>
+          <tr><td>Görev</td><td>Script'le ya da izlemeden yanıt</td><td>Sunucu görev ile yanıt arasındaki süreyi ölçer. Altın görev, tutarlılık tekrarı, hız ve kalıp işaretleri. Görev başına tek yanıt; yanıtı veritabanı fonksiyonu yazar.</td><td class="num">1</td></tr>
+          <tr><td>Kazanç</td><td>Kazanç toplama, danışıklı hesaplar</td><td>Kazanç "beklemede" doğar. Günlük kazanç tavanı, yeni hesapta deneme dönemi, şüphede dondurma, ödemeden önce insan onayı.</td><td class="num">1</td></tr>
+          <tr><td>Şirket</td><td>Çalıntı kartla kredi, uygunsuz içerik</td><td>İlk yükleme havaleyle; kartta 3D Secure. İçerik politikası, reviewer'ın bildirme düğmesi, çalışmayı askıya alma.</td><td class="num">1–3</td></tr>
+          <tr><td>Paylaşım linki</td><td>Link tahmini, önizleme botları</td><td>256 bitlik token, yalnızca hash'i saklanır. Geçersiz her durumda aynı nötr 404. Önizleme botları sayılmaz.</td><td class="num">1</td></tr>
+          <tr><td>Medya</td><td>Toplu indirme</td><td>Kısa ömürlü imzalı link. Çalışmanın listesinde olmayan yol imzalanmaz. Kişi başına imzalama hız sınırı.</td><td class="num">0</td></tr>
+          <tr><td>İçeriden</td><td>Bakiyeyle oynama</td><td>Deftere yalnızca fonksiyonlar yazar. Ödeme partisinde iki onay. Her yönetici işlemi denetim kaydına düşer.</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Ödemenin dört kilidi</h3>
+    <ol class="steps">
+      <li><div><b>Doğrulanmış kişi.</b> Kimliği görülmemiş ya da doğrulanmamış hesaba ödeme çıkmaz.</div></li>
+      <li><div><b>Kalite onayı.</b> Altın görevleri ve tutarlılık kontrolünü geçemeyen yanıt kazanç doğurmaz.</div></li>
+      <li><div><b>Bekleme süresi.</b> Kazanç hemen çekilemez; şüpheli kalıp bu sürede yakalanır.</div></li>
+      <li><div><b>İnsan onayı.</b> Ödeme partisi gözden geçirilmeden gönderilmez.</div></li>
+    </ol>
+
+    <h3>Hesapsız public test</h3>
+    <ul>
+      <li>Hesapsız katılımcı para kazanmaz. Sahte katılımın maddi getirisi olmayınca saldırının çoğu baştan düşer.</li>
+      <li>Geriye sonucu şişirme isteği kalır. Raporda hesapsız yanıtlar ayrı gösterilir; şirket isterse yalnızca doğrulanmış reviewer'ların sonucuna bakar.</li>
+      <li>Aynı cihaz ya da IP kümesinden gelen yoğun oylar işaretlenir ve varsayılan olarak sonuca katılmaz.</li>
+    </ul>
+    <p>Maliyet: Turnstile'ın ücretsiz katmanı yeter. BotID'nin temel modu ücretsiz; derin analiz 1.000 çağrı başına 1 $ ve yalnızca kayıt ile ödeme isteğinde çağrılır.</p>
+  </section>
+
+  <section id="izmir">
+    <h2>İzmir'de başlangıç</h2>
+    <ul>
+      <li><b>Panel.</b> 30 kişiyle başlar, davet koduyla; hacim artınca 100'e çıkar. İlk kaynak üniversite öğrenci toplulukları ve tanıdık çevre; farklı yaş grupları için hedefli davet.</li>
+      <li><b>Yüz yüze.</b> Tanışma ve ödeme günü aynı yerde yapılır. Kimlik burada görülür; bu, ilk etabın en güçlü sahte hesap korumasıdır.</li>
+      <li><b>Dil.</b> Reviewer arayüzü ve console Türkçe. Çeviri altyapısı ilk günden kurulur; İngilizce metinler ikinci şirketle gelir.</li>
+      <li><b>Demografi.</b> Kayıtta yaş aralığı, cinsiyet ve ilçe sorulur. Kota ve segment kırılımı Faz 2'de açılır.</li>
+      <li><b>İzmir dışına çıkış şartı.</b> Elden ödeme başka şehirde çalışmaz. Banka ödemesi ve telefon doğrulama hazır olmadan Türkiye geneline açılmayız.</li>
+    </ul>
+    <div class="note">
+      <span class="label">KVKK: veri Frankfurt'ta duracak</span>
+      <p>Supabase'in Türkiye bölgesi yok. Yurt dışındaki bulut sağlayıcısında kişisel veri tutmak yurt dışına aktarım sayılıyor. Bulduğum kaynaklara göre yol, Kurul'un standart sözleşmesini imzalamak ve 5 iş günü içinde Kurul'a bildirmek. Aydınlatma metni, açık rıza metni, VERBİS yükümlülüğü ve ticari iletiler için İYS kaydı da aynı görüşmede netleşmeli. Bunları bir hukukçuyla Faz 0'da kapat.</p>
+    </div>
+  </section>
+
+  <section id="isim">
+    <h2>İsim</h2>
+    <p><b>Karar: Hakemli.</b> Hakem görmüş, bağımsız değerlendirilmiş demek; reviewer'a "hakem" denir. İki tarafa da uyar: "Hakemli sonuç" ve "Hakem ol, kazan".</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Ad</th><th scope="col">Alan adı</th><th scope="col">Marka taraması</th><th scope="col">Durum</th></tr></thead>
+        <tbody>
+          <tr><td>Hakemli <span class="tag has">Karar</span></td><td>.com, .ai, .io, .app, .co boş (15 Kasım)</td><td>Tek başına kayıt yok. 19 kayıtta geçiyor; hepsi TÜRKPATENT'te "hakemli dergi" adları.</td><td>Ürünün ve markanın adı</td></tr>
+          <tr><td>PeerJury</td><td>.com, .ai, .io, .app boş</td><td>Aynı adla kayıt yok</td><td>Yurt dışı için yedek</td></tr>
+          <tr><td>Jurymark</td><td>.com, .ai, .io, .app boş</td><td>Kayıt yok</td><td>Yurt dışı için yedek</td></tr>
+          <tr><td>Review Desk</td><td>Baktığım altı uzantı da kayıtlı</td><td>Aynı adla kayıt yok</td><td>Console'un ürün içi adı olarak kalabilir</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Sıradaki adımlar</h3>
+    <ol class="steps">
+      <li><div><b>Alan adlarını al.</b> hakemli.com uygulama için, ikinci bir uzantı (örneğin hakemli.app) share için. Şirket kurulmadan kişi adına alınabilir.</div></li>
+      <li><div><b>Marka vekiline götür.</b> Sorulacaklar: "hakemli" bir niteliği tarif eden sıfat olduğu için tek başına tescil edilebilir mi, logoyla birlikte başvuru bu riski azaltır mı, hangi sınıflar gerekir (yazılım ve araştırma hizmeti), bireysel başvuru sonra şirkete devredilebilir mi.</div></li>
+      <li><div><b>Kodda adı tek sabite bağla.</b> Ad ya da yazımı değişirse tek satır değişir.</div></li>
+    </ol>
+
+    <h3>Bilmen gerekenler</h3>
+    <ul>
+      <li><b>Tescil riski.</b> Yaptığım tarama ön elemedir, hukuki görüş değildir. Tanımlayıcılık sorusunu marka vekili yanıtlamalı; yanıt olumsuzsa logo ya da ek kelimeyle başvurmak seçenek olur.</li>
+      <li><b>Yurt dışı.</b> Hakemli Türkçe dışında anlam taşımaz. Açılırken İngilizce bir alt başlıkla kullanılır; yetmezse PeerJury ya da Jurymark ikinci marka olur. İstersen bu ikisinden birinin .com'unu şimdiden yedek olarak al.</li>
+      <li><b>Nasıl baktım.</b> Yaklaşık 135 aday tarandı. .com sonuçları kayıt veritabanından (whois), diğer uzantılar DNS'ten, marka sonuçları TMview'dan (TÜRKPATENT, EUIPO, USPTO) geliyor. TMview resmî sicil değildir.</li>
+    </ul>
+  </section>
+
+  <section id="fazlar">
+    <h2>Fazlar</h2>
+    <p>Her faz, bir öncekinin çıkış ölçütü sağlanınca başlar. Süre yazmadım; ekip büyüklüğüne bağlı.</p>
+    <div class="road">
+      <div class="phase">
+        <div class="n">Faz 0</div>
+        <div>
+          <h3>Temel</h3>
+          <ul>
+            <li>Yeni Supabase projesi; şirket, üyelik ve RLS şeması</li>
+            <li>AWS bağlantısı: rol, ExternalId, otomatik doğrulama</li>
+            <li>Review Desk ve eval-share kodunun tek repoya taşınması</li>
+            <li>Koruma tabanı: Turnstile, hız sınırları, BotID</li>
+            <li>Şirket kuruluşunun başlatılması; mali müşavir ve hukukçu soruları</li>
+          </ul>
+        </div>
+        <div class="exit"><span class="label">Çıkış ölçütü</span>hubx bugünkü işini yeni sistemde yapıyor. hubx ile kod ve veri anlaşması imzalandı. Vergi ve sözleşme soruları yanıtlandı.</div>
+      </div>
+      <div class="phase">
+        <div class="n">Faz 1a</div>
+        <div>
+          <h3>hubx içi kullanım</h3>
+          <ul>
+            <li>Şirket gerektirmez</li>
+            <li>Veri seti içe aktarma (manifest ya da prefix)</li>
+            <li>Form sistemi: dört cevap tipi, tek ve çift yerleşim, 14 hazır form</li>
+            <li>Internal çalışmalar</li>
+            <li>Sonuç panosu: soru başına kart, alan kırılımı, öğeye inme, CSV</li>
+            <li>Özel HTML rapor, kişiye özel link</li>
+          </ul>
+        </div>
+        <div class="exit"><span class="label">Çıkış ölçütü</span>hubx yardım almadan bir A/B testi kurup kendi ekibiyle tamamlıyor ve sonucu linkle paylaşıyor.</div>
+      </div>
+      <div class="phase">
+        <div class="n">Faz 1b</div>
+        <div>
+          <h3>Ücretli pilot, İzmir</h3>
+          <ul>
+            <li>Şirket kurulunca başlar</li>
+            <li>30 kişilik kapalı panel; davet koduyla kayıt</li>
+            <li>Temel kalite kontrolü</li>
+            <li>Basit kazanç tablosu ve elden ödeme partisi</li>
+            <li>Abonelik ve taban bedelin ilk faturası</li>
+          </ul>
+        </div>
+        <div class="exit"><span class="label">Çıkış ölçütü</span>Ücretli bir hubx çalışması tamamlandı. İlk ödeme günü kayıtla kuruşu kuruşuna tutuyor. Pilot ölçütleri ölçüldü.</div>
+      </div>
+      <div class="phase">
+        <div class="n">Faz 2</div>
+        <div>
+          <h3>Banka ödemesi ve açık testler</h3>
+          <ul>
+            <li>Banka hesabına ödeme ve Pluxee</li>
+            <li>Telefon ve kimlik doğrulama; açık kayıt</li>
+            <li>Hesapsız public test (anonim oturum)</li>
+            <li>Demografik kota ve segment kırılımı</li>
+            <li>Set yerleşimi: sıralama, en iyi–en kötü, kaydırıcı</li>
+            <li>Çift kayıtlı defter</li>
+            <li>Komut satırı ve ajan skill'i</li>
+            <li>Insights: otomatik öne çıkarma, güvenilirlik göstergeleri</li>
+            <li>Telefon öncelikli görev ekranı (web, PWA)</li>
+          </ul>
+        </div>
+        <div class="exit"><span class="label">Çıkış ölçütü</span>Ödemelerin çoğu bankadan ya da Pluxee'den gidiyor. Kalite kontrolü özensiz yanıtı ödemeden önce ayıklıyor.</div>
+      </div>
+      <div class="phase">
+        <div class="n">Faz 3</div>
+        <div>
+          <h3>İkinci şirket ve Türkiye geneli</h3>
+          <ul>
+            <li>Şirketlerin kendi kendine başlaması (self-serve)</li>
+            <li>Kartla kredi, otomatik fatura, abonelik planları</li>
+            <li>Açık reviewer havuzu</li>
+            <li>Google Cloud ve Azure bağlantısı; API, webhook, MCP sunucusu, SSO</li>
+            <li>İşaretleme cevap tipi</li>
+          </ul>
+        </div>
+        <div class="exit"><span class="label">Çıkış ölçütü</span>İkinci ve üçüncü şirket bizimle konuşmadan kredi yükleyip çalışma yayınlıyor.</div>
+      </div>
+      <div class="phase">
+        <div class="n">Faz 4</div>
+        <div>
+          <h3>Mobil ve yurt dışı</h3>
+          <ul>
+            <li>Reviewer için mobil uygulama (Expo), bildirimler</li>
+            <li>İkinci para birimi, yurt dışı ödeme</li>
+            <li>Analiz veritabanı, read replica</li>
+          </ul>
+        </div>
+        <div class="exit"><span class="label">Çıkış ölçütü</span>Görevlerin çoğu telefondan yapılıyor. İlk yurt dışı ödeme çıktı.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="detay">
+    <h2>Faz 0 ve Faz 1 ayrıntısı</h2>
+    <h3>Faz 0: iş paketleri</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Paket</th><th scope="col">İçerik</th><th scope="col">Bitti sayılır</th></tr></thead>
+        <tbody>
+          <tr><td>Şirket ve hukuk</td><td>Şirket türü ve kuruluş takvimi. Mali müşavir: stopaj, gider pusulası, fatura zamanı, Pluxee. Hukukçu: satış yapısı (6493), KVKK metinleri, reviewer sözleşmesi. Marka vekili: Hakemli.</td><td>Sorular yazılı yanıtlandı; kuruluş tarihi belli</td></tr>
+          <tr><td>Altyapı</td><td>Yeni Supabase projesi (Frankfurt), iki Vercel projesi, iki alan adı, kendi SMTP'miz, hata takibi</td><td>Boş uygulama iki alan adında açılıyor, giriş e-postası herkese gidiyor</td></tr>
+          <tr><td>Repo</td><td>Tek repo; <code>core</code>, <code>db</code>, <code>connectors</code> paketleri. İki uygulamanın testleri taşınır.</td><td>Mevcut 81 test yeni repoda geçiyor</td></tr>
+          <tr><td>Kiracı şeması</td><td>Şirket, üyelik, roller, RLS, denetim kaydı</td><td>Bir şirketin üyesi başka şirketin satırını okuyamıyor (testli)</td></tr>
+          <tr><td>AWS bağlantısı</td><td>Broker rolü, Vercel OIDC, ExternalId, CloudFormation şablonu, otomatik doğrulama</td><td>hubx bucket'ı anahtarsız bağlandı; Vercel'de AWS anahtarı kalmadı</td></tr>
+          <tr><td>Koruma tabanı</td><td>Auth'ta Turnstile, rota hız sınırları, BotID</td><td>Token'sız kayıt ve giriş isteği reddediliyor</td></tr>
+          <tr><td>Dil</td><td>Türkçe ve İngilizce çeviri altyapısı</td><td>Ekranlarda sabit metin kalmadı</td></tr>
+          <tr><td>Veri taşıma</td><td>hubx'in videoları, review'ları, grupları ve UGC seçimleri yeni şemaya aktarılır</td><td>Sayılar eski sistemle birebir tutuyor</td></tr>
+          <tr><td>Süre ölçümü</td><td>Bugünkü kayıtlardan görev başına medyan süre çıkarılır</td><td>Verisi olan formlar için dakika tahmini var; diğerleri ilk çalışmada ölçülür</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Faz 1: ekranlar</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Ekran</th><th scope="col">Kim</th><th scope="col">Ne yapılır</th></tr></thead>
+        <tbody>
+          <tr><td>Bağlantılar</td><td>Şirket</td><td>Bucket bağlanır, otomatik deneme sonucu görülür</td></tr>
+          <tr><td>Veri setleri</td><td>Şirket</td><td>Manifest ya da prefix içe aktarılır, önizlenir. Alanlar onaylanır, dilimler kurulur. Kör testte dosya yolu uyarısı burada çıkar.</td></tr>
+          <tr><td>Çalışma kurulumu</td><td>Şirket</td><td>Üç seçim: veri ve dilim, form, kitle. Canlı önizleme; tahmini toplam yayından önce görünür.</td></tr>
+          <tr><td>Çalışma panosu</td><td>Şirket</td><td>İlerleme, kalite işaretleri, harcanan ve bloke bütçe</td></tr>
+          <tr><td>Sonuçlar</td><td>Şirket</td><td>Otomatik insights panosu, öğeye inme, sürüm dondurma, dışa aktarma</td></tr>
+          <tr><td>Paylaşım</td><td>Şirket</td><td>Kişiye özel link üretme, iptal, açılma sayısı; özel HTML rapor yükleme</td></tr>
+          <tr><td>Panel</td><td>Şirket</td><td>Davet kodu üretme, üyeler, kalite puanı</td></tr>
+          <tr><td>Kasa</td><td>Şirket</td><td>Bakiye, bloke tutar, hareket dökümü</td></tr>
+          <tr><td>Üyeler ve denetim</td><td>Şirket</td><td>Roller, alan adı kısıtı, kim ne yaptı</td></tr>
+          <tr><td>Kayıt</td><td>Reviewer</td><td>Davet kodu, e-posta, profil, aydınlatma ve rıza</td></tr>
+          <tr><td>Görevlerim</td><td>Reviewer</td><td>Açık çalışmalar; her birinin tahmini süresi ve kazancı</td></tr>
+          <tr><td>Görev ekranı</td><td>Reviewer</td><td>Faz 1'in 14 hazır formu; klavye ve dokunmatik</td></tr>
+          <tr><td>Kazancım</td><td>Reviewer</td><td>Beklemede, çekilebilir, ödenen; sıradaki ödeme günü</td></tr>
+          <tr><td>Ödeme partisi</td><td>Biz</td><td>Liste, imza föyü, teslim işaretleme, ikinci onay</td></tr>
+          <tr><td>Kalite kuyruğu</td><td>Biz</td><td>İşaretlenen yanıtlar ve hesaplar; onay, ret, dondurma</td></tr>
+          <tr><td>Bakiye işlemleri</td><td>Biz</td><td>Havaleyle gelen kredinin işlenmesi, mutabakat sonucu</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Faz 1'de olmayanlar</h3>
+    <ul>
+      <li>Kartla ödeme ve otomatik fatura</li>
+      <li>Açık kayıt, telefon doğrulama, hesapsız public test</li>
+      <li>Demografik kota</li>
+      <li>Google Cloud ve Azure bağlantısı</li>
+      <li>Set yerleşimi ve işaretleme</li>
+      <li>Sıfırdan form kurma; hazır formlar ayarlanabilir</li>
+      <li>Herkese açık API ve MCP sunucusu</li>
+    </ul>
+  </section>
+
+  <section id="mevcut">
+    <h2>Mevcut koddan taşınanlar</h2>
+    <p>İki çalışan uygulama platformun çekirdeğini büyük ölçüde içeriyor. Testli saf fonksiyonlar (dağıtım, klavye haritaları, rapor hazırlama, mühürleme) <code>core</code> paketine doğrudan geçer.</p>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Bugün</th><th scope="col">Platformda</th></tr></thead>
+        <tbody>
+          <tr><td>A–Z grupları: seed'li dağıtım, 100'lük gruplar, ilerleme şeridi</td><td>Her formda açılabilen grup dağıtımı</td></tr>
+          <tr><td>UGC picks: grup üstlenme, tek tuşla karar, yığınlar</td><td>Seçki formu ve üstlenme mekanizması</td></tr>
+          <tr><td>Review masası: klavye haritası, oynatıcı, input görselleri</td><td>Tekli review görev ekranı</td></tr>
+          <tr><td><code>/api/media</code>: oturum kontrolü ve imzalı link</td><td>Bağlantı türüne göre imzalayan medya rotası</td></tr>
+          <tr><td>eval-share: mühürlü rapor, hash'li link, süre, iptal, açılma sayısı, CSP</td><td>Share origin ve paylaşım linkleri</td></tr>
+          <tr><td>Insights: kırılımlar, CSV ve JSON dışa aktarma</td><td>Otomatik rapor</td></tr>
+          <tr><td>Reviewer listesi ve hubx.co kısıtı</td><td>Şirket üyeliği ve alan adı kısıtı</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="maliyet">
+    <h2>Başlangıç maliyeti</h2>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Kalem</th><th scope="col">Plan</th><th scope="col" class="num">Aylık</th></tr></thead>
+        <tbody>
+          <tr><td>Supabase</td><td>Pro: 8 GB veritabanı, 100 bin aylık aktif kullanıcı, günlük yedek</td><td class="num">25 $</td></tr>
+          <tr><td>Vercel</td><td>Pro, 1 koltuk</td><td class="num">20 $</td></tr>
+          <tr><td>Alan adı</td><td>İki alan adı: uygulama ve share</td><td class="num">≈ 3 $</td></tr>
+          <tr><td>E-posta</td><td>Resend, ücretsiz katman</td><td class="num">0 $</td></tr>
+          <tr><td>AWS</td><td>Broker rolü; STS çağrıları ücretsiz</td><td class="num">0 $</td></tr>
+          <tr><td>Turnstile, BotID temel mod, hata takibi</td><td>Ücretsiz katmanlar</td><td class="num">0 $</td></tr>
+        </tbody>
+        <tfoot><tr><td>Toplam</td><td></td><td class="num">≈ 50 $</td></tr></tfoot>
+      </table>
+    </div>
+    <ul>
+      <li><b>Kullanıma göre eklenenler:</b> BotID derin analiz (1.000 çağrı başına 1 $), Faz 2'den itibaren doğrulama SMS'leri, Faz 3'ten itibaren kart komisyonu.</li>
+      <li><b>Altyapı dışı giderler bu tabloda yok:</b> mali müşavir, muhasebe programı ya da e-fatura entegratörü, hukukçu, marka tescili.</li>
+      <li><b>Para tutulmaya başlayınca eklenecekler:</b> anlık geri dönüşlü yedek (Supabase'de ücretli eklenti), ayrı bir deneme ortamı ve giriş e-postaları için ücretli gönderim planı. Fiyatlarını o gün resmî sayfalardan al.</li>
+      <li><b>Reviewer girişi tek kullanımlık kodladır.</b> E-posta güvenlik tarayıcıları giriş linkini kullanıcıdan önce açıp tüketebiliyor; kod bu sorunu çıkarmaz.</li>
+      <li><b>En büyük kalem reviewer ödülleri olacak.</b> Örnekteki tek A/B testi 3.750 TL ödül demek; bunu şirketin yüklediği kredi karşılar, bizim cebimizden çıkmaz.</li>
+      <li>Ücretsiz katmanlarla başlanmaz. Supabase Free, projeyi bir hafta hareketsizlikte duraklatır ve yedek tutmaz. Vercel Hobby ticari kullanıma kapalıdır.</li>
+      <li>Medya trafiği bizim faturamıza girmez; müşterinin bucket'ından çıkar.</li>
+      <li>Rakamlar Kasım 2026 aramalarından geliyor ve çoğu üçüncü taraf kaynak. Kurulumdan önce resmî fiyat sayfalarından doğrula.</li>
+    </ul>
+  </section>
+
+  <section id="inceleme">
+    <h2>Plan incelemesi</h2>
+    <p>Planı baştan okudum; ayrıca bağımsız bir okuyucuya inceletip her bulguyu metinle karşılaştırdım. 20 bulgu çıktı: 12'sini düzelttim, 4'ü senin kararınla kapandı, 4'ü açık.</p>
+
+    <h3>En önemli üç sonuç</h3>
+    <ol class="steps">
+      <li><div><b>Panelden gelen gelir tek başına şirketi taşımaz.</b> Örnekteki 2.500 yanıtlık çalışmadan bize kalan hizmet bedeli 1.640 TL, yaklaşık 33 $. Ayda 100.000 TL hizmet bedeli için yaklaşık 152.000 yanıt gerekir; bu da ayda 1.270 saat reviewer emeği demek. Buna karşı üç gelir kaynağı <a href="#fiyat">Fiyatlandırma</a> bölümüne işlendi.</div></li>
+      <li><div><b>Fiyatta en ucuz olamayız.</b> Basit bir oy için dünya çapındaki kitle platformları bizden kat kat ucuz. Satacağımız şey ucuz oy değil: kimliği doğrulanmış yerel panel, gizlilik, zengin görevler ve aracın kendisi.</div></li>
+      <li><div><b>Faz 1 fazla yüklüydü ve şirkete bağlı kısmı ayrılmamıştı.</b> Faz 1'i ikiye böldüm; ertelenenler aşağıda.</div></li>
+    </ol>
+
+    <h3>Fiyat konumu</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Sağlayıcı</th><th scope="col" class="num">Yanıt başına</th><th scope="col">Panel</th></tr></thead>
+        <tbody>
+          <tr><td>Rapidata</td><td class="num">0,004 $</td><td>Mobil uygulamalarda reklam yerine görev çözen kullanıcılar; 170'ten fazla ülke</td></tr>
+          <tr><td>Hakemli</td><td class="num">≈ 0,05 $</td><td>Kimliği doğrulanmış İzmir paneli (2,53 TL)</td></tr>
+          <tr><td>Prolific</td><td class="num">≈ 0,076 $</td><td>Kimliği doğrulanmış, çok ülkeli panel</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Rapidata'nın rakamı kendi fiyat sayfasındaki başlangıç fiyatı, Prolific'inki Rapidata'nın yayımladığı bir karşılaştırmadan; ikisi de satıcı kaynağı. Kur: 1 $ ≈ 50,2 TL (11 Kasım 2026).</p>
+
+    <h3>Bulgular</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Bulgu</th><th scope="col">Neden önemli</th><th scope="col">Sonuç</th></tr></thead>
+        <tbody>
+          <tr><td>"İlk günden ödeme" ile "şirket henüz yok" çelişiyordu</td><td>Faz 1'in çıkış ölçütü ödeme günü istiyordu; şirket olmadan ödeme yapılamaz.</td><td><span class="tag has">Düzeltildi</span> Faz 1a şirketsiz, Faz 1b şirket kurulunca. İlgili cümleler güncellendi.</td></tr>
+          <tr><td>Panel geliri küçük</td><td>Çalışma başına ≈ 33 $ hizmet bedeli; operasyon saatleri bunun içinde.</td><td><span class="tag has">Karar verildi</span> Üçü de plana işlendi: taban bedel, abonelik, dolar fiyat listesi.</td></tr>
+          <tr><td>Fiyatta rekabet edemeyiz</td><td>Basit oyda Rapidata yaklaşık 13 kat ucuz.</td><td><span class="tag has">Plana işlendi</span> Konum: doğrulanmış yerel panel, gizlilik, zengin görev, araç.</td></tr>
+          <tr><td>Talep modeli yok</td><td>hubx'in ayda kaç çalışma açacağı yazmıyor. Panel büyüklüğü, ödeme eşiği ve reviewer'ın kazancı buna bağlı.</td><td><span class="tag has">Bilgi geldi</span> Ayda 5 çalışma. Aylık tablo Fiyatlandırma bölümünde; panel 30 kişi, ödeme günü ayda bir.</td></tr>
+          <tr><td>Faz 1 fazla yüklü</td><td>14 form, insights, defter, ödeme, kalite, komut satırı ve skill tek fazda.</td><td><span class="tag has">Karar verildi</span> Ertelenenler aşağıda.</td></tr>
+          <tr><td>Kod devri ve ortaklık yapısı yazılı değil</td><td>Kod bugün hubx'e ait; hubx yönetimi işi ayrı şirket olarak kurmak istiyor.</td><td><span class="tag new">Senin adımın</span> Kuruluşla birlikte yazıya dökülecekler: kodun devri ya da lisansı, ortaklık yapısı, verinin taşınması.</td></tr>
+          <tr><td>Ön ödemeli kredi ve şirketin kendi paneline ödeme</td><td>İkisi de 6493 açısından "başkası adına para tutma" sorusunu doğurabilir.</td><td><span class="tag">Hukukçuya</span> Soru listesine eklendi. Kredi yalnızca hizmete harcanır, nakde çevrilmez.</td></tr>
+          <tr><td>Onaylı fiyat doğrulanmamış vergiye dayanıyor</td><td>Stopaj uygulanmazsa maliyet %20 düşer; SGK yükü çıkarsa artar.</td><td><span class="tag">Mali müşavire</span> Yanıt gelene kadar fiyat dışarıya duyurulmamalı.</td></tr>
+          <tr><td>Yüklenen HTML rapor ile public test aynı kökendeydi</td><td>Rapordaki bir script, public test oturumunu okuyup sahte yanıt gönderebilirdi.</td><td><span class="tag has">Düzeltildi</span> Üç ayrı köken; yüklenen rapor yalıtılmış açılır.</td></tr>
+          <tr><td>AWS kimlik yolu</td><td>Bucket taraması Supabase'e yazılmıştı ama AWS kimliği yalnızca Vercel'de var. Broker hesabı sonradan taşınırsa müşteri rolleri kırılır.</td><td><span class="tag has">Düzeltildi</span> Tarama Vercel'de; broker kalıcı bir hesapta; güven politikası production'a sabit.</td></tr>
+          <tr><td>"İzleme süresini sunucu ölçer"</td><td>Dosya bizden geçmediği için sunucu oynatmayı göremez.</td><td><span class="tag has">Düzeltildi</span> Sunucu görev ile yanıt arasındaki süreyi ölçer; oynatma olayları bununla karşılaştırılır.</td></tr>
+          <tr><td>Kör testte kendi depomuza kopyalama</td><td>"Dosya bizden geçmez" ilkesiyle ve maliyet tablosuyla çelişiyordu.</td><td><span class="tag has">Düzeltildi</span> Kopya, komut satırıyla müşterinin kendi bucket'ında üretilir.</td></tr>
+          <tr><td>Tercih sorularında kalite</td><td>Doğru cevabı olmayan soruda altın görev tanımsızdı; sağ-sol rastgeleliği v5'te metinden düşmüştü.</td><td><span class="tag has">Düzeltildi</span> Bilerek bozulmuş çiftler; farklı düşünmek ceza sebebi değil.</td></tr>
+          <tr><td>Bucket'ta CORS</td><td>Metin, dalga formu ve fark vurgusu için tarayıcının dosyayı okuması gerekir; müşteri bucket'ında izin şart.</td><td><span class="tag has">Düzeltildi</span> Bağlantı kurallarına ve otomatik denemeye eklendi.</td></tr>
+          <tr><td>API'de yayın kuralı</td><td>"Taslak doğar" ile "tavan içindeyse yayınlanır" birlikte belirsizdi; tavan yalnızca anahtar başınaydı.</td><td><span class="tag has">Düzeltildi</span> Faz 1'de yalnızca taslak; sonra şirket ve gün tavanı.</td></tr>
+          <tr><td>Telefon hedefi tutarsızdı</td><td>Üç bölüm üç farklı şey söylüyordu; telefonda iki videoyu yan yana göstermek de zor.</td><td><span class="tag has">Düzeltildi</span> Faz 1 masaüstü ve klavye; telefonda çift alt alta.</td></tr>
+          <tr><td>Panel demografik kırılım için küçük</td><td>50–100 kişide yaş ve cinsiyet hücreleri birkaç kişiye düşer.</td><td><span class="tag has">Düzeltildi</span> Segment kırılımı Faz 2; küçük panel sonucu "yönsel" diye etiketlenir.</td></tr>
+          <tr><td>Çıkış ölçütleri sayısal değildi</td><td>Pilotun başarılı olup olmadığı tartışmaya açık kalırdı.</td><td><span class="tag has">Düzeltildi</span> Pilot ölçütleri aşağıda.</td></tr>
+          <tr><td>Yedek ve giriş</td><td>Para tutan veritabanında günlük yedek yetmez; e-posta tarayıcıları giriş linkini tüketebilir.</td><td><span class="tag has">Düzeltildi</span> Maliyet bölümüne not; reviewer girişi tek kullanımlık kodla.</td></tr>
+          <tr><td>Yazılmamış süreçler</td><td>İtiraz, iade, veri silme ve başarısız ödeme için kural yok.</td><td><span class="tag">Açık iş</span> Liste aşağıda; Faz 1b'den önce yazılmalı.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Küçük düzeltmeler de yapıldı: defterde stopaj artık gelir diye geçmiyor, bekleme süresi tek anlamlı, etiket tuşları ortak kısayollarla çakışmıyor.</p>
+
+    <h3>Faz 1'den ertelenenler</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Parça</th><th scope="col">Karar</th><th scope="col">Neden</th></tr></thead>
+        <tbody>
+          <tr><td>Form motoru: dört cevap tipi, tek ve çift</td><td>Kalsın</td><td>Dört tip yazılınca 14 hazır form ayar olarak gelir; küçültmek kazandırmaz.</td></tr>
+          <tr><td>Sonuç tablosu, öğeye inme, CSV, kişiye özel link</td><td>Kalsın</td><td>hubx'in bugünkü kullanımının karşılığı.</td></tr>
+          <tr><td>Çift kayıtlı defter</td><td>Faz 2'ye</td><td>30 kişilik, elden ödenen pilotta basit bir kazanç tablosu yeter. Dış müşteri parası girince gerekir.</td></tr>
+          <tr><td>Komut satırı ve ajan skill'i</td><td>Faz 2'ye</td><td>hubx manifesti bucket'a koyarak da içe aktarabilir.</td></tr>
+          <tr><td>Otomatik öne çıkarma, güvenilirlik göstergeleri</td><td>Faz 2'ye</td><td>İlk sürümde soru başına kart ve alan kırılımı yeter.</td></tr>
+          <tr><td>İngilizce console</td><td>İkinci şirkete</td><td>Çeviri altyapısı kurulur, metinler sonra çevrilir.</td></tr>
+          <tr><td>Panel büyüklüğü</td><td>30 kişiyle başla</td><td>Elden ödeme ve yüz yüze kimlik 30 kişide yönetilir; hacim tutarsa 100'e çıkar.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Pilotta ölçülecekler</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Ölçüt</th><th scope="col">Neyi gösterir</th><th scope="col">Başlangıç hedefi (öneri)</th></tr></thead>
+        <tbody>
+          <tr><td>Yanıt başına toplam maliyet</td><td>Ödül, vergi ve operasyon saati dahil gerçek birim maliyet</td><td>Önce ölçülür</td></tr>
+          <tr><td>Ret oranı</td><td>Kalite kontrolünün ve ödülün ayarı</td><td>%10'un altı</td></tr>
+          <tr><td>İkinci çalışmaya dönen reviewer</td><td>Panelin elde tutulması</td><td>%60'ın üstü</td></tr>
+          <tr><td>Tamamlanma süresi</td><td>Hız vaadi</td><td>2.500 yanıt, 30 kişiyle 72 saatin altında</td></tr>
+          <tr><td>Gerçek süre ile tahmin farkı</td><td>Fiyatın doğruluğu</td><td>%20'nin içinde</td></tr>
+          <tr><td>Hakem uyumu</td><td>Sonucun güvenilirliği</td><td>Önce ölçülür</td></tr>
+          <tr><td>İkinci şirketin ödemesi</td><td>Talebin hubx dışında da var olduğu</td><td>Faz 3'ün şartı</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Henüz yazılmamış süreçler</h3>
+    <ul>
+      <li><b>Reviewer itirazı.</b> Reddedilen yanıt için kime, nasıl başvurulur; kim karar verir.</li>
+      <li><b>Şirkete iade.</b> Kalitesiz çıkan ya da yarıda kesilen çalışmada kredi nasıl geri döner.</li>
+      <li><b>Veri saklama ve silme.</b> Reviewer hesabını silmek isterse ne silinir, vergi kaydı için ne saklanır.</li>
+      <li><b>Başarısız ödeme.</b> Geri dönen havale ya da ödeme gününe gelmeyen reviewer.</li>
+      <li><b>Destek kanalı.</b> Reviewer ve şirket sorusunu nereye yazar, kim yanıtlar.</li>
+    </ul>
+  </section>
+
+  <section id="ozellikler">
+    <h2>Ek özellik adayları</h2>
+    <p>Rakip araçların 2026'daki özelliklerine baktım ve plana eklenebilecek 20 aday çıkardım. Hepsini yapmak doğru olmaz; her birinin yanında önerdiğim zamanı yazdım. İlk altısı ucuz ve etkisi büyük olduğu için öne aldıklarım.</p>
+
+    <h3>Öne aldıklarım</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Özellik</th><th scope="col">Ne işe yarar</th><th scope="col">Kimde var</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>Örneklem hesaplayıcı</td><td>Çalışma kurulurken "kaç yanıt gerekli" sorusunu yanıtlar: istenen kesinliğe göre yanıt sayısı ve fiyat önerir.</td><td>PickFu (hedef kitle ve örneklem önerisi)</td><td class="num">1</td></tr>
+          <tr><td>Eğitim ve sınav görevi</td><td>Reviewer bir form türüne başlamadan önce kısa alıştırma yapar ve sınavı geçer. Kalite sorununu ödemeden önce çözer.</td><td>Toloka</td><td class="num">1</td></tr>
+          <tr><td>Model karnesi</td><td>Her ölçüt için ayrı sıralama; yeni model sürümü eklendikçe güncellenir ve sürümler zaman çizgisinde görülür.</td><td>Rapidata, Prolific HUMAINE, Arena</td><td class="num">2</td></tr>
+          <tr><td>Erken durdurma</td><td>Sonuç netleşince çalışma kendiliğinden durur, kalan bütçe serbest kalır.</td><td>Sıralı test yöntemleri (akademik)</td><td class="num">2</td></tr>
+          <tr><td>Dinamik tekrar</td><td>Her öğeye önce az kişi bakar; yalnızca anlaşamadıkları öğelere yeni reviewer eklenir.</td><td>Toloka (dynamic overlap)</td><td class="num">2</td></tr>
+          <tr><td>AI özeti</td><td>Sonuç sayfasının başında bulguların kısa özeti ve serbest yorumların temaları. Sayıların yerine geçmez, yanında durur.</td><td>PickFu, System1</td><td class="num">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Maliyeti düşürenler</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Özellik</th><th scope="col">Ne işe yarar</th><th scope="col">Kimde var</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>Akıllı eşleştirme</td><td>Çok modelli A/B'de her çifti eşit sormaz; sırası belirsiz kalan çiftlere yoğunlaşır. Aynı sıralamaya daha az yanıtla ulaşır.</td><td>Aktif sıralama yöntemleri (akademik)</td><td class="num">3</td></tr>
+          <tr><td>AI ön eleme, insan kalibrasyonu</td><td>Bir AI hakem her öğeye bakar; insanlar yalnızca AI'ın emin olmadığı öğeleri görür. AI ile insan uyumu ayrıca raporlanır.</td><td>LLM hakem araçları; 2026 yayınları</td><td class="num">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Reviewer kalitesi ve arzı</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Özellik</th><th scope="col">Ne işe yarar</th><th scope="col">Kimde var</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>Özgünlük kontrolü</td><td>Serbest metin yanıtında AI ile yazılmış metni ve otomasyon ortamını yakalar.</td><td>Prolific (authenticity checks)</td><td class="num">2</td></tr>
+          <tr><td>Beceri puanı</td><td>Reviewer'ın her görev türündeki geçmiş başarısı tutulur; şirket "bu türde iyi olanlar" diye seçebilir.</td><td>Prolific, Toloka</td><td class="num">3</td></tr>
+          <tr><td>Uzman havuzları</td><td>Tasarımcı, reklamcı, seslendirme sanatçısı, anadili konuşan gibi doğrulanmış küçük paneller; fiyatı ayrı.</td><td>Prolific (domain experts)</td><td class="num">3</td></tr>
+          <tr><td>Tarama soruları</td><td>Şirket hedef kitleyi kendi sorusuyla süzer: "evcil hayvanınız var mı?"</td><td>PickFu (100'den fazla özellik), Prolific</td><td class="num">3</td></tr>
+          <tr><td>Neden sorusu</td><td>Seçimden sonra isteğe bağlı tek satır gerekçe. Sonra AI, yanıta göre takip sorusu üretebilir.</td><td>PickFu (yazılı gerekçe, smart probes)</td><td class="num">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Reklam kreatifi için</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Özellik</th><th scope="col">Ne işe yarar</th><th scope="col">Kimde var</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>Reklam ölçütleri şablonu</td><td>Hazır rubrik: dikkat çekme, inandırıcılık, satın alma isteği, marka hatırlama.</td><td>Reklam testi araçları (System1, Zappi)</td><td class="num">2</td></tr>
+          <tr><td>Kare ve an bazında değerlendirme</td><td>Reviewer videonun hangi saniyesinde sorun gördüğünü işaretler. Planda işaretleme Faz 3'te; video ana kullanım olduğu için öne alınabilir.</td><td>Prolific (frame-specific video evals)</td><td class="num">2–3</td></tr>
+          <tr><td>Akış içi test</td><td>Video sahte bir sosyal medya akışında gösterilir; reviewer'ın kaçıncı saniyede kaydırdığı ölçülür. UGC reklamda ilk saniyelerin gücünü doğrudan ölçer.</td><td>Kendi önerim; kaynaklarda doğrulayamadım</td><td class="num">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Büyüme ve gelir</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Özellik</th><th scope="col">Ne işe yarar</th><th scope="col">Kimde var</th><th scope="col">Faz</th></tr></thead>
+        <tbody>
+          <tr><td>Yurt dışına satış</td><td>Türkiye paneli yabancı şirketlere dolar fiyatıyla satılır. Haberlere göre 2026'da hizmet ihracatı kazancına %100 indirim var; bu işin kapsama girip girmediğini mali müşavir doğrulamalı.</td><td>Strateji</td><td class="num">3</td></tr>
+          <tr><td>Herkese açık sıralama</td><td>Hakemli'nin düzenli Türkiye sıralaması (örneğin video modelleri). Pazarlama aracı ve reviewer kaynağı olur.</td><td>Arena, Rapidata, HUMAINE</td><td class="num">3</td></tr>
+          <tr><td>Tercih verisi dışa aktarımı</td><td>Sonuçlar model eğitimi için hazır biçimde (tercih çiftleri) indirilir.</td><td>Rapidata (açık veri setleri)</td><td class="num">3</td></tr>
+          <tr><td>Kolay veri yolu</td><td>Bucket rolü kuramayan küçük ekip dosyayı doğrudan yükler ya da link listesi verir. Depolama maliyeti bize yazar; ücretli olmalı.</td><td>Rakiplerin çoğu</td><td class="num">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="label">Yupp'tan çıkan ders</span>
+      <p>Yupp, kullanıcılara AI yanıtlarını karşılaştırtıp para ödüyor ve tercih verisini model şirketlerine satıyordu. Haziran 2025'te açıldı, bulduğum kaynaklara göre Mart 2026'da kapandı; gerekçe olarak laboratuvarların genel tüketici tercihinden uzman verisine geçmesi gösteriliyor. Bizim için anlamı: yalnızca "karşılaştır, kazan" bir iş değil. Değer, aracın kendisinde, doğrulanmış yerel panelde ve uzman havuzlarında.</p>
+    </div>
+  </section>
+
+  <section id="kararlar">
+    <h2>Riskler ve açık kararlar</h2>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Risk</th><th scope="col">Önlem</th></tr></thead>
+        <tbody>
+          <tr><td>İki taraflı pazarın soğuk başlangıcı: reviewer yokken şirket, iş yokken reviewer gelmez</td><td>Önce araç olarak sat. İlk panel İzmir'de davetle kurulur; işi hubx sağlar.</td></tr>
+          <tr><td>Panel geliri küçük kalır</td><td>Üç gelir kaynağı: taban bedel, abonelik, yurt dışına satış. hubx tek başına altyapıyı karşılar, emeği karşılamaz; ikinci şirket şart.</td></tr>
+          <tr><td>Fiyatta küresel kitle platformlarıyla yarışamayız</td><td>Konum: doğrulanmış yerel panel, gizlilik, zengin görev, araç.</td></tr>
+          <tr><td>Kod bugün hubx'e ait</td><td>hubx işi ayrı şirket olarak kurmak istiyor. Devir ya da lisans ve ortaklık yapısı kuruluşla birlikte yazıya dökülür.</td></tr>
+          <tr><td>Şirket kuruluşu gecikirse ücretli panel de gecikir</td><td>Kuruluş Faz 0'da başlatılır. Kod ve hubx'in iç kullanımı buna bağlı değildir.</td></tr>
+          <tr><td>Hakemli tek başına tescil edilemeyebilir</td><td>Başvurudan önce marka vekili görüşü; gerekirse logoyla birlikte başvuru.</td></tr>
+          <tr><td>İzinsiz ödeme hizmeti sayılmak (6493)</td><td>Hizmeti asıl taraf olarak satarız. Yapıyı hukukçu onaylar; kart tahsilatı lisanslı kuruluştan geçer.</td></tr>
+          <tr><td>Bireylere ödemenin vergisi</td><td>Faz 0'da mali müşavirle netleşir. Stopaj birim ekonomiye baştan dahil.</td></tr>
+          <tr><td>KVKK: yurt dışında veri, kimlik verisi</td><td>Standart sözleşme ve bildirim. TCKN ile IBAN şifreli ve ayrı tabloda; en az veri toplanır.</td></tr>
+          <tr><td>Sahte ve özensiz reviewer</td><td>Ödemenin dört kilidi. Faz 1'de davet ve yüz yüze kimlik.</td></tr>
+          <tr><td>Public testte sonuç şişirme</td><td>Hesapsız yanıt para kazanmaz, raporda ayrı gösterilir, kümelenmiş oylar sayılmaz.</td></tr>
+          <tr><td>Müşteri verisinin gizliliği</td><td>Salt-okuma rolü, kısa ömürlü linkler, denetim kaydı, kapalı panelde gizlilik onayı.</td></tr>
+          <tr><td>Reviewer'a uygunsuz içerik gösterilmesi</td><td>İçerik politikası, bildirme düğmesi, hassas kategoriler için reviewer onayı.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Kim neyi doğrulayacak</h3>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th scope="col">Kim</th><th scope="col">Sorular</th></tr></thead>
+        <tbody>
+          <tr><td>Mali müşavir</td><td>Şirket türü ve kuruluş. Reviewer ödemesinde stopaj oranı ve belge. Düzenli çalışan reviewer'ın durumu ve SGK. Fatura yüklemede mi, kullanımda mı kesilir. Pluxee ile ödemenin vergisi. e-Fatura yükümlülüğü.</td></tr>
+          <tr><td>Hukukçu</td><td>Asıl taraf olarak satış 6493 açısından yeterli mi. Ön ödemeli kredi ve iadesi; şirketin kendi paneline bizim ödememiz. hubx ile kod ve veri anlaşması. Reviewer sözleşmesi. KVKK: aydınlatma, açık rıza, yurt dışı aktarım, VERBİS, İYS.</td></tr>
+          <tr><td>Pluxee satış ekibi</td><td><a href="#odeme">Reviewer ödemeleri</a> bölümündeki dört soru.</td></tr>
+          <tr><td>Marka vekili</td><td><a href="#isim">İsim</a> bölümündeki dört soru.</td></tr>
+          <tr><td>Banka ya da ödeme kuruluşu</td><td>Toplu IBAN ödemesinin ücreti, alt ve üst tutarı, API'si.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Senin tarafındaki adımlar</h3>
+    <p>Açık karar kalmadı. Sıradaki işler, benim yapamayacağım dört adım:</p>
+    <ol class="decisions">
+      <li><b>Alan adlarını al.</b><span>hakemli.com ve share için ikinci bir uzantı.</span></li>
+      <li><b>Şirket kuruluşunu başlat.</b><span>Yöneticinle ortaklık yapısını ve kodun devrini yazıya dök. Mali müşavirle ilk görüşmede stopaj, gider pusulası, fatura zamanı ve hizmet ihracatı sorularını da sor.</span></li>
+      <li><b>Marka vekiline Hakemli'yi sor.</b><span>Dört soru İsim bölümünde.</span></li>
+      <li><b>Pluxee satış ekibiyle görüş.</b><span>Dört soru Reviewer ödemeleri bölümünde.</span></li>
+    </ol>
+  </section>
+
+  <footer class="sources">
+    <span class="label">Kaynaklar</span>
+    <ul>
+      <li>Altyapı: <a href="https://supabase.com/pricing" target="_blank" rel="noopener">Supabase fiyatlandırma</a>, <a href="https://vercel.com/pricing" target="_blank" rel="noopener">Vercel fiyatlandırma</a>, <a href="https://vercel.com/docs/oidc" target="_blank" rel="noopener">Vercel OIDC Federation</a>, <a href="https://vercel.com/docs/oidc/aws" target="_blank" rel="noopener">AWS bağlantısı</a></li>
+      <li>Koruma: <a href="https://vercel.com/docs/botid" target="_blank" rel="noopener">Vercel BotID</a>, <a href="https://supabase.com/docs/guides/auth/auth-captcha" target="_blank" rel="noopener">Supabase Auth CAPTCHA</a>, <a href="https://www.supabase.com/docs/guides/auth/rate-limits" target="_blank" rel="noopener">Supabase hız sınırları</a></li>
+      <li>Fiyat kıyasları: <a href="https://www.prolific.com/pricing" target="_blank" rel="noopener">Prolific</a>, <a href="https://www.pickfu.com/pricing" target="_blank" rel="noopener">PickFu</a>, <a href="https://help.lyssna.com/en/articles/4953377-lyssna-pricing" target="_blank" rel="noopener">Lyssna</a>, <a href="https://www.alomaliye.com/2025/12/23/2026-yili-asgari-ucreti-2026-yili-asgari-ucret-bilgilendirme/" target="_blank" rel="noopener">2026 asgari ücreti</a></li>
+      <li>Ödeme: <a href="https://www.pluxee.com.tr/urunler/pluxee-hediye/" target="_blank" rel="noopener">Pluxee Hediye</a>, <a href="https://dev.paytr.com/en/platform-transfer-talebi/geri-donen-odemeleri-hesaptan-gonder" target="_blank" rel="noopener">PayTR transfer API'si</a>, <a href="https://docs.iyzico.com/urunler/pazaryeri" target="_blank" rel="noopener">iyzico Pazaryeri</a>, <a href="https://osome.com/uk/blog/stripe-account-turkey-guide" target="_blank" rel="noopener">Stripe ve Türkiye (Osome)</a></li>
+      <li>Vergi: <a href="https://www.parasut.com/blog/gider-pusulasi-nedir-ne-zaman-kullanilir" target="_blank" rel="noopener">gider pusulası (Paraşüt)</a>, <a href="https://www.musavirrotasi.com/blog/2026-yili-gelir-vergisi-tarifesi-ve-guncellenen-istisna-tutarlari" target="_blank" rel="noopener">2026 istisna tutarları</a>, <a href="https://ismmmo.org.tr/dosya/5158/Mevzuat-Dosya/02122024-vuk-575-gn-tb.pdf" target="_blank" rel="noopener">575 sıra no.lu VUK tebliği</a>, <a href="https://sovos.com/tr/blog/kdv/2026-e-fatura-zorunlulugu-ve-gecis-rehberi/" target="_blank" rel="noopener">2026 e-belge zorunluluğu (Sovos)</a></li>
+      <li>6493: <a href="https://halilbakirci.av.tr/ticari-temsilci-tahsilat-odeme-hizmeti-6493-madde-12-2-b-2026/" target="_blank" rel="noopener">ticari temsilci istisnası üzerine bir yorum</a>, <a href="https://www.emirhankeskin.av.tr/pazaryeri-odeme-kurulusu-lisansi/" target="_blank" rel="noopener">pazaryeri ve ödeme kuruluşu lisansı üzerine bir yorum</a></li>
+      <li>Form türleri: <a href="https://docs.argilla.io/latest/reference/argilla/settings/questions" target="_blank" rel="noopener">Argilla</a>, <a href="https://labelstud.io/templates/llm_side_by_side" target="_blank" rel="noopener">Label Studio</a>, <a href="https://docs.rapidata.ai/latest/job_definition_parameters/" target="_blank" rel="noopener">Rapidata</a>, <a href="https://docs.langchain.com/langsmith/annotation-queues.md" target="_blank" rel="noopener">LangSmith</a>, <a href="https://langfuse.com/docs/evaluation/evaluation-methods/annotation-queues" target="_blank" rel="noopener">Langfuse</a>, <a href="https://news.lmarena.ai/opendata-july2025" target="_blank" rel="noopener">LMArena</a>, <a href="https://www.itu.int/dms_pubrec/itu-t/rec/p/T-REC-P.910-202310-I!!TOC-HTM-E.htm" target="_blank" rel="noopener">ITU-T P.910</a>, <a href="https://arxiv.org/pdf/2312.10240" target="_blank" rel="noopener">RichHF</a>, <a href="https://arxiv.org/pdf/2405.15604" target="_blank" rel="noopener">metin üretimi değerlendirme taraması</a></li>
+      <li>Ajanlar: <a href="https://codex.danielvaughan.com/2026/05/05/agent-skills-open-standard-portable-skills-codex-cli-cross-agent/" target="_blank" rel="noopener">SKILL.md'nin araçlar arası kullanımı üzerine bir yazı</a></li>
+      <li>İnceleme ve ek özellikler: <a href="https://www.rapidata.ai/pricing" target="_blank" rel="noopener">Rapidata fiyat</a>, <a href="https://rapidata.ai/blog/rapidata-vs-prolific" target="_blank" rel="noopener">Rapidata ile Prolific karşılaştırması</a>, <a href="https://rapidata.ai/model-rank-insights" target="_blank" rel="noopener">Rapidata model sıralaması</a>, <a href="https://researcher-help.prolific.com/en/articles/445144-what-are-authenticity-checks" target="_blank" rel="noopener">Prolific authenticity checks</a>, <a href="https://www.prolific.com/humaine" target="_blank" rel="noopener">HUMAINE</a>, <a href="https://toloka.ai/docs/guide/dynamic-overlap" target="_blank" rel="noopener">Toloka dynamic overlap</a>, <a href="https://toloka.ai/docs/guide/quality-control-overview" target="_blank" rel="noopener">Toloka kalite kontrolü</a>, <a href="https://www.pickfu.com/help/how-to-use-pickfu-s-built-in-ai-tools" target="_blank" rel="noopener">PickFu AI araçları</a>, <a href="https://arena.ai/blog/ai-evaluations" target="_blank" rel="noopener">Arena AI Evaluations</a>, <a href="https://tooldirectory.ai/tools/yupp-ai" target="_blank" rel="noopener">Yupp'un kapanışı</a>, <a href="https://www.alomaliye.com/2026/05/17/hizmet-ihracati-kazanc-ve-kurumlar-vergisi-indirimi-asgari-kurumlar-vergisi-ve-kdv-istisnasi/" target="_blank" rel="noopener">hizmet ihracatı indirimi</a>, <a href="https://www.bloomberght.com/dolar-ve-euro-kuru-bugun-ne-kadar-oldu-11-kasim-2026-doviz-fiyatlari-pkh2-3794153" target="_blank" rel="noopener">dolar kuru</a></li>
+      <li>İsim: <a href="https://www.tmdn.org/tmview/" target="_blank" rel="noopener">TMview marka araması</a>, <a href="https://multinet.com.tr/blog/inovasyon-girisimcilik/marka-tescili-nedir-nasil-yapilir.md" target="_blank" rel="noopener">marka tescili üzerine bir rehber</a></li>
+      <li>KVKK: <a href="https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim" target="_blank" rel="noopener">yurt dışına aktarım</a>, <a href="https://www.kvkk.gov.tr/Icerik/7929/Standart-Sozlesmeler" target="_blank" rel="noopener">standart sözleşmeler</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+</body>
+</html>

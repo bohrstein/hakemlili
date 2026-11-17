@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "tools/*"
+
+# Install scripts of dependencies do not run. Both of these work without theirs.
+ignoredBuiltDependencies:
+  - esbuild
+  - sharp

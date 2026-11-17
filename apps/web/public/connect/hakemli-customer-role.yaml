@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Hakemli reader role. Gives Hakemli read-only access to one prefix of one bucket, through a role that only Hakemli's
+  broker role can assume, and only with your external id. It creates no bucket, key or CORS rule
+  (see docs/architecture/bucket-access.md for the CORS command).
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Name of the bucket that holds the files.
+    AllowedPattern: '^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$'
+    ConstraintDescription: A valid S3 bucket name.
+  Prefix:
+    Type: String
+    Description: Folder that Hakemli may read, without a leading or trailing slash, for example exports/2026.
+    AllowedPattern: '^[A-Za-z0-9][A-Za-z0-9._/-]*[A-Za-z0-9._-]$|^[A-Za-z0-9]$'
+    ConstraintDescription: A relative folder path with no leading or trailing slash. It is required; whole-bucket access is not offered.
+  ExternalId:
+    Type: String
+    Description: The external id shown in Hakemli for this connection.
+    MinLength: 16
+    MaxLength: 128
+    AllowedPattern: '^[A-Za-z0-9_+=,.@:/-]{16,128}$'
+  BrokerRoleArn:
+    Type: String
+    Description: Hakemli's broker role, as given in the connection screen.
+    AllowedPattern: '^arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]{1,512}$'
+  KmsKeyArn:
+    Type: String
+    Default: ''
+    Description: Only if the files are encrypted with your own KMS key. Adds kms:Decrypt on that key.
+    AllowedPattern: '^$|^arn:aws:kms:[a-z0-9-]+:[0-9]{12}:key/[A-Za-z0-9-]+$'
+  RoleSuffix:
+    Type: String
+    Default: ''
+    Description: Optional, so one account can hold several readers (the role becomes hakemli-reader-<suffix>).
+    AllowedPattern: '^[A-Za-z0-9_+=,.@-]{0,40}$'
+
+Conditions:
+  HasKmsKey: !Not [!Equals [!Ref KmsKeyArn, '']]
+  HasSuffix: !Not [!Equals [!Ref RoleSuffix, '']]
+
+Resources:
+  ReaderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !If [HasSuffix, !Sub 'hakemli-reader-${RoleSuffix}', 'hakemli-reader']
+      Description: Read-only access to one prefix for Hakemli.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref BrokerRoleArn
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+      Policies:
+        - PolicyName: read-prefix
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub 'arn:aws:s3:::${BucketName}/${Prefix}/*'
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub 'arn:aws:s3:::${BucketName}'
+                Condition:
+                  StringLike:
+                    's3:prefix': !Sub '${Prefix}/*'
+              - !If
+                - HasKmsKey
+                - Effect: Allow
+                  Action: kms:Decrypt
+                  Resource: !Ref KmsKeyArn
+                - !Ref AWS::NoValue
+
+Outputs:
+  RoleArn:
+    Description: Paste this into the Hakemli connection screen.
+    Value: !GetAtt ReaderRole.Arn

@@ -1,0 +1,1460 @@
+{
+  "meta": {
+    "description": "Üretken model çıktıları için insan değerlendirmesi."
+  },
+  "common": {
+    "cancel": "Vazgeç",
+    "close": "Kapat"
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Viewer"
+  },
+  "errors": {
+    "forbidden": "Bu işlem için yetkiniz yok.",
+    "invalid": "Bilgiler geçerli görünmüyor. Adresi kontrol edin.",
+    "conflict": "Bu kişi zaten üye.",
+    "not_found": "Kayıt artık yok. Sayfayı yenileyin.",
+    "last_owner": "Şirkette en az bir owner kalmalı.",
+    "signed_out": "Oturumunuz kapanmış. Yeniden giriş yapın.",
+    "unexpected": "İşlem tamamlanamadı. Tekrar deneyin.",
+    "unavailable": "İşlem tamamlanamadı. Tekrar deneyin.",
+    "in_use": "Bu kayıt kullanımda. Önce ona bağlı olanı bitirin.",
+    "over_budget": "Bu anahtarın bugünkü çağrı sınırı doldu."
+  },
+  "login": {
+    "title": "Giriş yap",
+    "lead": "E-posta adresinize tek kullanımlık bir kod gönderiyoruz.",
+    "email": "E-posta",
+    "send": "Kod gönder",
+    "invitedOnly": "Hesap yalnızca davetle açılır.",
+    "codeTitle": "Kodu girin",
+    "codeLead": "{email} davetliyse altı haneli kod birkaç dakika içinde gelir.",
+    "code": "Kod",
+    "verify": "Giriş yap",
+    "resend": "Yeni kod gönder",
+    "resendIn": "Yeni kod için {seconds} sn",
+    "changeEmail": "Adresi değiştir",
+    "captchaWaiting": "Güvenlik doğrulaması sürüyor.",
+    "problems": {
+      "invalidEmail": "Geçerli bir e-posta adresi yazın.",
+      "badCode": "Kod yanlış ya da süresi dolmuş. Yeni bir kod isteyin.",
+      "rate": "Çok sık denendi. Bir dakika sonra tekrar deneyin.",
+      "captcha": "Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar deneyin.",
+      "unavailable": "Giriş servisi yanıt vermedi. Bir dakika sonra tekrar deneyin.",
+      "notConfigured": "Giriş servisi bu ortamda ayarlı değil."
+    }
+  },
+  "noAccess": {
+    "title": "Bu hesap bir şirkete bağlı değil",
+    "body": "{email} adresiyle giriş yaptınız. Sizi davet eden kişiden daveti bu adrese yazmasını isteyin.",
+    "signOut": "Çıkış yap"
+  },
+  "console": {
+    "skip": "İçeriğe geç",
+    "nav": {
+      "label": "Bölümler",
+      "settings": "Ayarlar",
+      "data": "Veri",
+      "studies": "Çalışmalar",
+      "reports": "Raporlar"
+    },
+    "org": {
+      "label": "Şirket"
+    },
+    "user": {
+      "menu": "Hesap",
+      "signOut": "Çıkış yap"
+    },
+    "toast": {
+      "region": "Bildirimler",
+      "dismiss": "Bildirimi kapat"
+    }
+  },
+  "members": {
+    "title": "Üyeler",
+    "lead": "{org} console'una kimlerin girebildiği ve ne yapabildiği.",
+    "invite": "Üye davet et",
+    "table": {
+      "label": "Üyeler",
+      "email": "E-posta",
+      "role": "Rol",
+      "joined": "Katılım",
+      "actions": "İşlemler",
+      "you": "siz",
+      "roleOf": "{email} için rol"
+    },
+    "remove": "Çıkar",
+    "leave": "Ayrıl",
+    "invites": {
+      "title": "Bekleyen davetler",
+      "lead": "Davet edilen kişi bu adresle giriş yaptığında katılır. Ayrıca e-posta gönderilmez; giriş adresini siz iletin.",
+      "label": "Bekleyen davetler",
+      "empty": "Bekleyen davet yok.",
+      "expires": "Son gün",
+      "expired": "Süresi doldu",
+      "renew": "Yenile",
+      "revoke": "Geri al",
+      "signInAddress": "Giriş adresi",
+      "copy": "Kopyala"
+    },
+    "inviteDialog": {
+      "title": "Üye davet et",
+      "description": "Davet bu adrese yazılır. Kişi bu adresle giriş yaptığında şirkete katılır.",
+      "email": "E-posta",
+      "role": "Rol",
+      "submit": "Davet et"
+    },
+    "removeDialog": {
+      "title": "{email} çıkarılsın mı?",
+      "body": "Bu kişi şirketin verilerine artık erişemez. Yeniden katılması için davet edilmesi gerekir.",
+      "confirm": "Çıkar"
+    },
+    "leaveDialog": {
+      "title": "Şirketten ayrılmak istiyor musunuz?",
+      "body": "Şirketin verilerine artık erişemezsiniz. Yeniden katılmak için davet edilmeniz gerekir.",
+      "confirm": "Ayrıl"
+    },
+    "done": {
+      "invited": "Davet yazıldı",
+      "invitedBody": "{email} giriş yaptığında şirkete katılır.",
+      "renewed": "Davet yenilendi",
+      "revoked": "Davet geri alındı",
+      "role": "Rol değişti",
+      "removed": "{email} çıkarıldı",
+      "copied": "Giriş adresi kopyalandı"
+    }
+  },
+  "settingsNav": {
+    "label": "Ayarlar",
+    "members": "Üyeler",
+    "keys": "API anahtarları"
+  },
+  "keys": {
+    "title": "API anahtarları",
+    "lead": "Komut satırı ve kodlama ajanları {org} adına bu anahtarlarla çalışır. Her anahtar verdiğiniz rolle, günlük çağrı sınırı içinde iş görür.",
+    "create": "Anahtar oluştur",
+    "revoke": "Geri al",
+    "copy": "Kopyala",
+    "empty": {
+      "title": "Henüz anahtar yok",
+      "body": "Veri yüklemeyi ve çalışma kurmayı komut satırından ya da bir ajandan yapmak için bir anahtar oluşturun."
+    },
+    "table": {
+      "label": "API anahtarları",
+      "name": "Ad",
+      "role": "Rol",
+      "today": "Bugün",
+      "lastUsed": "Son kullanım",
+      "createdBy": "Oluşturan",
+      "actions": "İşlemler",
+      "used": "{used} / {limit}",
+      "never": "Hiç kullanılmadı",
+      "unknown": "Bilinmiyor",
+      "revokedOn": "Geri alındı · {date}"
+    },
+    "use": {
+      "title": "Nasıl kullanılır",
+      "body": "Anahtarı HAKEMLI_KEY ortam değişkenine koyun; komut satırı ve ajanlar oradan okur. Her istek anahtarı Authorization başlığında taşır.",
+      "example": "Örnek istek"
+    },
+    "createDialog": {
+      "title": "Anahtar oluştur",
+      "description": "Anahtar yalnızca oluşturulduğunda, bir kez gösterilir.",
+      "name": "Ad",
+      "nameHint": "Nerede kullanılacağını söyleyen bir ad: “CI”, “Veri ekibinin ajanı”.",
+      "nameWrong": "1 ile 80 karakter arasında bir ad yazın.",
+      "role": "Rol",
+      "roleHint": "Viewer yalnızca okur. Veri yükleyip çalışma kuracaksa Editor seçin.",
+      "limit": "Günlük çağrı sınırı",
+      "limitHint": "Bir günde en fazla bu kadar çağrı; 1 ile {max, number} arası.",
+      "limitWrong": "1 ile {max, number} arasında bir tam sayı yazın.",
+      "submit": "Oluştur"
+    },
+    "madeDialog": {
+      "title": "“{name}” hazır",
+      "description": "Bu anahtar bir daha gösterilmez. Şimdi kopyalayıp bir parola yöneticisine ya da ortam değişkenine koyun.",
+      "key": "Anahtar",
+      "done": "Kopyaladım, kapat"
+    },
+    "revokeDialog": {
+      "title": "“{name}” geri alınsın mı?",
+      "body": "Bu anahtarla yapılan çağrılar hemen durur. Geri alınan anahtar yeniden açılamaz.",
+      "confirm": "Geri al"
+    },
+    "done": {
+      "revoked": "“{name}” geri alındı",
+      "copied": "Örnek kopyalandı",
+      "keyCopied": "Anahtar kopyalandı"
+    }
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Adres yanlış olabilir ya da bu sayfayı görme yetkiniz yok.",
+    "home": "Ana sayfaya dön"
+  },
+  "error": {
+    "title": "Sayfa yüklenemedi",
+    "body": "Bağlantıda ya da bizde bir sorun var. Tekrar deneyin.",
+    "retry": "Tekrar dene"
+  },
+  "connections": {
+    "title": "Bağlantılar",
+    "lead": "{org} verilerinin durduğu bucket'lar. Dosyalar sizin hesabınızda kalır; Hakemli yalnızca kısa süreli okuma linkleri imzalar.",
+    "add": "Bağlantı ekle",
+    "empty": {
+      "title": "Henüz bağlantı yok",
+      "body": "Bir bucket ve klasör ekleyin. Geliştiricinize verilecek kurulum komutları bağlantının sayfasında hazır olur."
+    },
+    "table": {
+      "label": "Bağlantılar",
+      "name": "Ad",
+      "place": "Konum",
+      "status": "Durum",
+      "checked": "Son kontrol"
+    },
+    "status": {
+      "unchecked": "Kontrol edilmedi",
+      "ok": "Çalışıyor",
+      "failed": "Sorun var"
+    },
+    "form": {
+      "createTitle": "Bağlantı ekle",
+      "editTitle": "Bağlantıyı düzenle",
+      "description": "Hakemli bu bucket'ta yalnızca belirttiğiniz klasörün altını okuyabilir.",
+      "cloud": "Bulut",
+      "clouds": {
+        "s3": "Amazon S3",
+        "gcs": "Google Cloud Storage"
+      },
+      "cloudFixed": "Bir bağlantı bulutunu değiştirmez; başka bir bulut için yeni bir bağlantı ekleyin.",
+      "name": "Ad",
+      "bucket": "Bucket",
+      "region": "Bölge",
+      "prefix": "Klasör",
+      "prefixHint": "Örneğin exports/2026. Bucket'ın tamamı bağlanamaz.",
+      "create": "Ekle",
+      "save": "Kaydet",
+      "problems": {
+        "name": "Bir ad yazın (en çok 80 karakter).",
+        "bucket": "Geçerli bir S3 bucket adı yazın: küçük harf, rakam, nokta ve tire.",
+        "bucketGcs": "Geçerli bir Cloud Storage bucket adı yazın: küçük harf, rakam, nokta, tire ve alt çizgi.",
+        "region": "Bir bölge seçin.",
+        "prefix": "Klasörü bucket içindeki yoluyla yazın; baştaki eğik çizgi ve .. olmadan.",
+        "roleArn": "Rol adresi {example} biçiminde olmalı; rol adı hakemli- ile başlar.",
+        "taken": "Bu adla bir bağlantı zaten var."
+      }
+    },
+    "detail": {
+      "back": "Bağlantılar",
+      "edit": "Düzenle",
+      "check": {
+        "title": "Kontrol",
+        "lead": "Rolü üstlenmeyi, klasörü listelemeyi, bir dosyayı okumayı, imzalı linki, CORS'u, dosya türünü ve aralık isteğini sırayla dener.",
+        "leadGcs": "Okuyucu hesabı, işaret dosyasını, klasörü listelemeyi, bir dosyayı okumayı, imzalı linki, CORS'u, dosya türünü ve aralık isteğini sırayla dener.",
+        "run": "Bağlantıyı kontrol et",
+        "never": "Henüz kontrol edilmedi.",
+        "at": "Son kontrol {when}",
+        "ok": "Bağlantı çalışıyor.",
+        "steps": {
+          "credentials": "Rolü üstlenme",
+          "ownership": "İşaret dosyası",
+          "list": "Klasörü listeleme",
+          "get_object": "Dosya okuma",
+          "signed_link": "İmzalı link",
+          "cors": "CORS",
+          "content_type": "Dosya türü",
+          "range": "Aralık isteği"
+        },
+        "stepsGcs": {
+          "credentials": "Okuyucu hesap"
+        },
+        "state": {
+          "passed": "geçti",
+          "failed": "başarısız",
+          "skipped": "atlandı",
+          "notReached": "denenmedi"
+        },
+        "problems": {
+          "rate": "Çok sık kontrol edildi. Bir dakika sonra tekrar deneyin.",
+          "unavailable": "Kontrol çalıştırılamadı. Tekrar deneyin.",
+          "forbidden": "Kontrol için editor ya da üstü bir rol gerekir."
+        }
+      },
+      "failures": {
+        "trust_or_external_id": {
+          "title": "Rol üstlenilemedi",
+          "fix": "Rolün güven politikası Hakemli'nin rolünü ve bu sayfadaki harici kimliği tam olarak içermeli."
+        },
+        "credentials_unavailable": {
+          "title": "Kimlik bilgisi alınamadı",
+          "fix": "Rol adresi girilmemiş ya da yanlış olabilir. Adresi kontrol edip tekrar deneyin."
+        },
+        "ownership_missing": {
+          "title": "İşaret dosyası yok",
+          "fix": "Aşağıdaki ikinci komutla işaret dosyasını klasöre koyun. Bu dosya, bağlantıyı bucket'ın sahibinin kurduğunu gösterir."
+        },
+        "wrong_region": {
+          "title": "Bucket başka bölgede",
+          "fix": "Bağlantıyı düzenleyip bucket'ın bulunduğu bölgeyi seçin."
+        },
+        "list_denied": {
+          "title": "Klasör listelenemedi",
+          "fix": "Rolde bu klasör için s3:ListBucket izni olmalı. Klasör adını da kontrol edin."
+        },
+        "prefix_empty": {
+          "title": "Klasör boş",
+          "fix": "Klasörde en az bir dosya olmalı. Klasör adını kontrol edin."
+        },
+        "get_denied": {
+          "title": "Dosya okunamadı",
+          "fix": "Rolde s3:GetObject izni olmalı. Dosyalar kendi KMS anahtarınızla şifreliyse şablonun KMS parametresini doldurun."
+        },
+        "link_blocked": {
+          "title": "İmzalı link açılmadı",
+          "fix": "Bir bucket politikası, ağ kuralı ya da şifreleme dışarıdan okumayı engelliyor."
+        },
+        "cors_missing": {
+          "title": "CORS kuralı eksik",
+          "fix": "Aşağıdaki CORS komutunu çalıştırın. Görüntü ve video yine açılır; metin ve dalga formu için gerekir."
+        },
+        "content_type_wrong": {
+          "title": "Dosya türü yanlış",
+          "fix": "Dosyalar genel bir türle kaydedilmiş. Yüklenirken doğru Content-Type verilmeli."
+        },
+        "range_unsupported": {
+          "title": "Aralık isteği desteklenmiyor",
+          "fix": "Videoda ileri atlamak için gerekir. Bucket'ın önündeki bir ara sunucu Range başlığını siliyor olabilir."
+        },
+        "upstream_failed": {
+          "title": "Depolama servisi yanıt vermedi",
+          "fix": "Biraz sonra tekrar deneyin."
+        },
+        "not_configured": {
+          "title": "Hakemli tarafında erişim ayarı eksik",
+          "fix": "Bu sizin yapacağınız bir şey değil. Ayar tamamlanınca kontrolü tekrarlayın."
+        }
+      },
+      "failuresGcs": {
+        "credentials_unavailable": "Hakemli'nin okuyucu hesabına ulaşılamadı. Biraz sonra tekrar deneyin; sürerse Hakemli tarafının bakması gerekir.",
+        "list_denied": "Okuyucu hesabımızın bucket'ta Storage Object Viewer rolü olmalı (storage.objects.list). Klasör adını da kontrol edin.",
+        "get_denied": "Okuyucu hesabımızın bucket'ta Storage Object Viewer rolü olmalı. Dosyalar kendi anahtarınızla şifreliyse hesabın o anahtarı kullanabilmesi de gerekir.",
+        "link_blocked": "Bir bucket kuralı, VPC Service Controls ya da şifreleme dışarıdan okumayı engelliyor."
+      },
+      "preview": {
+        "title": "Dosya önizle",
+        "lead": "Klasördeki bir dosyanın tam yolunu yazın.",
+        "key": "Dosya yolu",
+        "show": "Göster",
+        "unsupported": "Bu dosya türü burada gösterilemiyor.",
+        "open": "Yeni sekmede aç",
+        "failed": "Dosya açılamadı. Yol yanlış olabilir ya da bağlantı çalışmıyor olabilir.",
+        "outside": "Yol bu bağlantının klasörüyle başlamalı."
+      },
+      "setup": {
+        "title": "Müşteri tarafında kurulum",
+        "lead": "Bu adımları bucket'ın bulunduğu AWS hesabında, IAM yetkisi olan bir geliştirici yapar.",
+        "externalId": "Harici kimlik",
+        "copy": "Kopyala",
+        "role": {
+          "title": "Okuma rolünü oluşturun",
+          "body": "Şablonu indirip bu komutla kurun. Rol yalnızca bu klasörü okuyabilir ve onu yalnızca Hakemli, bu harici kimlikle üstlenebilir.",
+          "download": "Şablonu indir",
+          "brokerMissing": "Hakemli'nin rol adresi bu ortamda tanımlı değil; komuttaki yer tutucu kurulumdan önce doldurulmalı."
+        },
+        "cors": {
+          "title": "CORS kuralını ekleyin",
+          "body": "Kuralı {file} adıyla kaydedip komutu çalıştırın. Komut bucket'taki mevcut CORS kurallarının yerine geçer; varsa önce birleştirin."
+        },
+        "roleArn": {
+          "title": "Rol adresini girin",
+          "body": "Kurulum bitince bu komutun verdiği adresi buraya yapıştırın.",
+          "label": "Rol ARN'si",
+          "save": "Kaydet"
+        }
+      },
+      "setupGcs": {
+        "lead": "Bu adımları bucket'ın bulunduğu Google Cloud projesinde, bucket üzerinde yetkisi olan bir geliştirici yapar.",
+        "grant": {
+          "title": "Hakemli'nin okuyucu hesabına okuma izni verin",
+          "body": "Bu komut okuyucu hesabımıza bucket'ta Storage Object Viewer rolünü verir: nesneleri listeleyip okuyabilir, başka bir şey yapamaz.",
+          "readerMissing": "Hakemli'nin okuyucu hesabı bu ortamda tanımlı değil; komuttaki yer tutucu çalıştırmadan önce doldurulmalı."
+        },
+        "marker": {
+          "title": "İşaret dosyasını oluşturun",
+          "body": "Bu bağlantının harici kimliğiyle adlandırılmış boş bir dosya, klasörünün içinde. Dosya orada olmadan Hakemli bucket'tan hiçbir şey okumaz; böylece başka biri bucket'ınızın adını yazarak onu bağlayamaz."
+        },
+        "cors": {
+          "title": "CORS kuralını ekleyin",
+          "body": "Kuralı {file} adıyla kaydedip komutu çalıştırın. Komut bucket'taki mevcut CORS kurallarının yerine geçer; varsa önce birleştirin."
+        }
+      },
+      "remove": {
+        "button": "Bağlantıyı kaldır",
+        "title": "{name} kaldırılsın mı?",
+        "body": "Hakemli bu bucket'ı artık okumaz. Müşterinin hesabındaki rol ve CORS kuralı kalır; onları müşteri kaldırır.",
+        "confirm": "Kaldır"
+      },
+      "done": {
+        "created": "Bağlantı eklendi",
+        "saved": "Bağlantı kaydedildi",
+        "removed": "{name} kaldırıldı",
+        "copied": "Kopyalandı",
+        "checked": "Kontrol tamamlandı"
+      }
+    },
+    "inUse": "Bu bağlantıyı bir veri seti ya da bir veri setinin dosyası kullanıyor. Adı ve rolü değişebilir; bucket'ı, bölgesi ve klasörü değişemez, bağlantı kaldırılamaz."
+  },
+  "dataNav": {
+    "label": "Veri",
+    "datasets": "Veri setleri",
+    "connections": "Bağlantılar"
+  },
+  "datasets": {
+    "title": "Veri setleri",
+    "lead": "{org} için değerlendirilecek çıktılar. Bir veri seti, bir bağlantının klasöründeki dosyaları bir manifestle tarif eder.",
+    "add": "Veri seti oluştur",
+    "empty": {
+      "title": "Henüz veri seti yok",
+      "body": "Bir veri seti oluşturun ve manifestinizi içe aktarın. Öğeler burada önizlenir."
+    },
+    "noConnection": {
+      "title": "Önce bir bağlantı ekleyin",
+      "body": "Bir veri setinin dosyaları, bağlı bir bucket'ın klasöründe durur.",
+      "action": "Bağlantılara git"
+    },
+    "table": {
+      "label": "Veri setleri",
+      "name": "Ad",
+      "connection": "Bağlantı",
+      "items": "Öğe",
+      "lastImport": "Son içe aktarma",
+      "never": "Henüz yok"
+    },
+    "status": {
+      "running": "Sürüyor",
+      "done": "Tamamlandı",
+      "failed": "Yarıda kaldı"
+    },
+    "create": {
+      "title": "Yeni veri seti",
+      "description": "Dosyalar seçtiğiniz bağlantının klasöründen okunur. Bağlantı sonradan değiştirilemez.",
+      "name": "Ad",
+      "connection": "Bağlantı",
+      "submit": "Oluştur",
+      "done": "Veri seti oluşturuldu"
+    },
+    "detail": {
+      "back": "Veri setleri",
+      "items": "{count, plural, =0 {Öğe yok} other {# öğe}}",
+      "tabs": {
+        "label": "Veri seti",
+        "items": "Öğeler",
+        "fields": "Alanlar",
+        "slices": "Dilimler",
+        "imports": "İçe aktarmalar",
+        "variants": "Varyantlar"
+      }
+    },
+    "import": {
+      "title": "İçe aktar",
+      "lead": "Manifest, her satırı bir öğe olan bir JSON Lines dosyasıdır. Aynı kimlikle yeniden gelen öğe güncellenir, ikinci kez eklenmez.",
+      "source": "Manifestin yeri",
+      "upload": "Bilgisayarımda",
+      "bucket": "Bucket'ta",
+      "label": "Etiket",
+      "labelHint": "Listede tanımak için, ör. Kasım çıktıları.",
+      "file": "Manifest dosyası",
+      "fileHint": "JSON Lines, en çok 256 MB. Dosya bu sekmeden okunur; içe aktarma bitene kadar sekmeyi açık tutun.",
+      "choose": "Dosya seç",
+      "none": "Dosya seçilmedi",
+      "path": "Manifestin yolu",
+      "pathHint": "{prefix}/ klasörüne göre, manifestteki dosya yolları gibi.",
+      "pathPlaceholder": "manifests/2026-11.jsonl",
+      "start": "İçe aktar",
+      "running": "İçe aktarılıyor",
+      "progress": "İlerleme",
+      "read": "{lines, plural, other {# satır okundu}}",
+      "finished": "İçe aktarma tamamlandı",
+      "cancel": "Durdur",
+      "problems": {
+        "noFile": "Bir manifest dosyası seçin.",
+        "noLabel": "Bir etiket yazın, en çok 80 karakter.",
+        "in_use": "Bu veri setinde süren bir içe aktarma var. Kapanmış bir sekmede kalan içe aktarma 15 dakika sonra kendiliğinden kapanır.",
+        "bad_path": "Bu yol bağlantının klasöründe geçerli bir dosya yolu değil.",
+        "manifest_missing": "Bu yolda bir dosya yok.",
+        "too_large": "Manifest 256 MB'tan büyük. Birkaç dosyaya bölün.",
+        "not_configured": "Bu sunucuda bucket erişimi kurulu değil. Dosyayı bilgisayarınızdan yükleyin.",
+        "access_denied": "Bucket bu dosyayı okumamıza izin vermedi. Bağlantı kontrolünü çalıştırın.",
+        "unreadable": "Manifest okunamadı. Tekrar deneyin.",
+        "stopped": "İçe aktarma yarıda kaldı. Yeniden başlatabilirsiniz: gelen öğeler güncellenir, çoğalmaz."
+      }
+    },
+    "counts": {
+      "lines": "Satır",
+      "imported": "Eklendi",
+      "updated": "Güncellendi",
+      "rejected": "Reddedildi",
+      "mismatched": "Tür uyuşmazlığı"
+    },
+    "blind": {
+      "title": "Kör çalışma uyarısı",
+      "short": "{count, plural, other {# yolda varyant adı geçiyor}}",
+      "body": "{count, plural, other {# dosya yolunda}} bir varyant adı geçiyor. Değerlendirici bağlantıda bu adı görebilir; dosyaları kendi bucket'ınızda nötr adlara kopyalayıp manifesti oraya yönlendirin.",
+      "watermark": "Çıktılarda modeli ele veren bir filigran ya da logo da kör çalışmayı bozar."
+    },
+    "imports": {
+      "label": "İçe aktarmalar",
+      "name": "Etiket",
+      "source": "Kaynak",
+      "status": "Durum",
+      "started": "Başladı",
+      "upload": "Yükleme",
+      "bucket": "Bucket",
+      "showProblems": "Sorunlu satırlar",
+      "empty": "Henüz içe aktarma yok."
+    },
+    "problems": {
+      "title": "Sorunlu satırlar: {label}",
+      "description": "Satır numarası manifestteki satırdır. İlk 1.000 sorun saklanır.",
+      "label": "Sorunlar",
+      "line": "Satır",
+      "problem": "Sorun",
+      "at": "Yer",
+      "empty": "Bu içe aktarmada sorun yok.",
+      "codes": {
+        "encoding": "UTF-8 değil",
+        "json": "Geçerli JSON değil",
+        "not_an_object": "Satır bir nesne değil",
+        "line_too_long": "Satır 512 KB'tan uzun",
+        "unknown_key": "Tanınmayan anahtar",
+        "missing": "Zorunlu değer eksik",
+        "wrong_type": "Değerin türü yanlış",
+        "bad_path": "Yol geçerli değil",
+        "too_long": "Değer çok uzun",
+        "bad_value": "Değer kabul edilmiyor",
+        "duplicate_id": "Bu kimlik aynı içe aktarmada daha önce geldi",
+        "type_mismatch": "Değer alanın türüne uymuyor; öğe yine de alındı",
+        "no_source": "Kuruluşun hiçbir bağlantısı bu adresi kapsamıyor; bu bucket ve klasör için bir bağlantı ekleyin"
+      }
+    },
+    "fields": {
+      "lead": "Alanlar manifestteki fields nesnesinden çıkarılır. Türü bir kez onaylayın; sonraki içe aktarmalar uymazsa bildirilir. Görünür alanlar değerlendiriciye gösterilir.",
+      "label": "Alanlar",
+      "key": "Alan",
+      "type": "Tür",
+      "typeOf": "{key} alanının türü",
+      "visibility": "Değerlendirici",
+      "visibilityOf": "{key} alanı değerlendiriciye",
+      "values": "Farklı değer",
+      "state": "Durum",
+      "dimension": "Kırılım",
+      "confirmed": "Onaylı",
+      "guessed": "Tahmin",
+      "save": "Alanları onayla",
+      "saved": "Alanlar onaylandı",
+      "empty": "Henüz alan yok. fields taşıyan öğeler içe aktarıldığında burada görünür.",
+      "types": {
+        "text": "Metin",
+        "number": "Sayı",
+        "boolean": "Evet/Hayır",
+        "category": "Kategori",
+        "list": "Liste",
+        "date": "Tarih"
+      },
+      "visibilities": {
+        "hidden": "Gizli",
+        "shown": "Görünür"
+      }
+    },
+    "items": {
+      "label": "Öğeler",
+      "empty": {
+        "title": "Henüz öğe yok",
+        "body": "Manifestinizi içe aktarın; öğeler çıktıları ve girdileriyle burada önizlenir."
+      },
+      "case": "Vaka",
+      "variant": "Varyant",
+      "output": "Çıktı",
+      "inputs": "Girdiler",
+      "noOutput": "Çıktı yok",
+      "more": "Daha fazla göster",
+      "shown": "{shown} / {total} öğe gösteriliyor",
+      "open": "Dosyayı aç",
+      "failed": "Dosya açılamadı. Bağlantı kontrolünü çalıştırın.",
+      "textFile": "Metin dosyası"
+    },
+    "slices": {
+      "lead": "Dilim, veri setinin süzülmüş ya da örneklenmiş bir parçasıdır. Taslakken tanımı değişebilir; dondurulunca öğe listesi kalıcı olur ve çalışmalar o listeyi kullanır.",
+      "add": "Dilim oluştur",
+      "empty": {
+        "title": "Henüz dilim yok",
+        "body": "Bir çalışma için veri setinin bir parçasını seçin: alanlara, varyantlara ya da partilere göre süzün, isterseniz örnekleyin."
+      },
+      "table": {
+        "label": "Dilimler",
+        "name": "Ad",
+        "state": "Durum",
+        "items": "Öğe",
+        "created": "Oluşturuldu",
+        "actions": "İşlemler"
+      },
+      "draft": "Taslak",
+      "frozen": "Donduruldu",
+      "edit": "Düzenle",
+      "freeze": "Dondur",
+      "remove": "Sil",
+      "showItems": "Öğeler",
+      "freezeDialog": {
+        "title": "{name} dondurulsun mu?",
+        "body": "Şu an seçtiği {count, plural, other {# öğe}} dilimin kalıcı listesi olur. Sonra gelen öğeler eklenmez, tanım değiştirilemez.",
+        "confirm": "Dondur"
+      },
+      "removeDialog": {
+        "title": "{name} silinsin mi?",
+        "body": "Dilim ve öğe listesi silinir; öğelerin kendisi veri setinde kalır.",
+        "confirm": "Sil"
+      },
+      "itemsDialog": {
+        "title": "{name}: öğeler",
+        "description": "Dilimdeki sırasıyla, ilk 200 öğe."
+      },
+      "dialog": {
+        "titleNew": "Yeni dilim",
+        "titleEdit": "Dilimi düzenle",
+        "name": "Ad",
+        "filters": "Alanlar",
+        "filtersHint": "Bir alanda seçilen değerlerden biri yeterli; birden çok alan seçilirse hepsi uymalı.",
+        "variants": "Varyantlar",
+        "imports": "Partiler",
+        "sample": "Örneklem al",
+        "sampleSize": "Örneklem büyüklüğü",
+        "seed": "Tohum",
+        "seedHint": "Aynı tohum aynı örneklemi verir. Vakalar birlikte seçilir.",
+        "perVariant": "Her varyanttan bu kadar",
+        "ids": "Kimlik listesi",
+        "idsHint": "Her satıra bir öğe kimliği. Verilirse diğer süzgeçler yok sayılır.",
+        "preview": "{count, plural, =0 {Hiçbir öğe seçilmiyor} other {# öğe seçiliyor}}",
+        "previewMissing": "{count, plural, other {# kimlik}} veri setinde yok",
+        "previewFirst": "İlk öğeler",
+        "checking": "Sayılıyor",
+        "saveDraft": "Taslak olarak kaydet",
+        "saveFreeze": "Kaydet ve dondur",
+        "none": "Seçilecek değer yok"
+      },
+      "problems": {
+        "invalid": "Tanım geçerli değil; süzgeçleri kontrol edin.",
+        "frozen": "Dondurulmuş dilim değiştirilemez.",
+        "empty": "Dilim hiçbir öğe seçmiyor; dondurulamaz.",
+        "taken": "Bu veri setinde bu adda bir dilim var.",
+        "name": "Bir ad yazın, en çok 80 karakter."
+      },
+      "done": {
+        "saved": "Dilim kaydedildi",
+        "frozen": "Dilim donduruldu: {count, plural, other {# öğe}}",
+        "removed": "Dilim silindi"
+      }
+    },
+    "variants": {
+      "title": "Çalışmalara göre varyantlar",
+      "lead": "Bu veri setinin yayınlanmış son çalışmaları yan yana: her çalışma ilk sorusunun ölçüsüyle okunur, her sütunun en iyisi koyu yazılır. Boş hücre, o çalışmanın göstermediği varyanttır.",
+      "none": "Bu veri setinin yayınlanmış bir çalışması yok.",
+      "loading": "Çalışmalar okunuyor…",
+      "variant": "Varyant",
+      "n": "{n} yanıt",
+      "measures": {
+        "win_rate": "kazanma oranı",
+        "share": "seçilme payı",
+        "frequency": "seçilme payı",
+        "mean": "ortalama",
+        "rank": "ortalama sıra (düşük iyi)",
+        "best_worst": "en iyi–en kötü puanı",
+        "scores": "ortalama puan",
+        "of": "“{option}” payı"
+      }
+    }
+  },
+  "desk": {
+    "media": {
+      "a": "A",
+      "b": "B",
+      "reference": "Referans",
+      "inputs": "Girdiler",
+      "loading": "Yükleniyor",
+      "textFailed": "Metin okunamadı",
+      "mediaFailed": "Dosya açılamadı",
+      "noWaveform": "Dalga biçimi gösterilemiyor",
+      "open": "Dosyayı aç",
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "close": "Kapat",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "audible": "Sesi duyulan taraf",
+      "onlyHere": "Yalnızca bu tarafta",
+      "position": "{index} / {total}"
+    },
+    "progress": "{index} / {total}",
+    "preview": "Önizleme: hiçbir şey kaydedilmez",
+    "help": "Kısayollar",
+    "submit": "Gönder",
+    "undo": "Geri al",
+    "locked": "Cevaplar birazdan açılır; önce izleyin.",
+    "optional": "İsteğe bağlı",
+    "missing": "Cevap bekliyor",
+    "tagPlaceholder": "Etiket yazıp Enter'a basın",
+    "textPlaceholder": "Yorumunuz",
+    "removeTag": "{tag} etiketini kaldır",
+    "done": "Bu bölüm bitti",
+    "doneBody": "Hepsini gönderdiniz. Bir cevabı değiştirmek için geri alın.",
+    "keys": {
+      "answer": "Cevaplar",
+      "toggle": "Etiketi seç",
+      "slide": "Puanı kaydır (Shift ile onar onar)",
+      "nextTask": "Sonraki görev",
+      "prevTask": "Önceki görev",
+      "nextOpen": "Sıradaki cevapsız görev",
+      "togglePlay": "Oynat, duraklat",
+      "restart": "Baştan oynat",
+      "mute": "Sesi kapat, aç",
+      "zoom": "Yakınlaş",
+      "undo": "Son cevabı geri al",
+      "help": "Bu yardım",
+      "escape": "Kapat, alandan çık",
+      "inputs": "Girdileri aç",
+      "inputPrev": "Önceki girdi",
+      "inputNext": "Sonraki girdi",
+      "board": "Gruplar",
+      "switch": "Öbür tarafa geç",
+      "frameBack": "Bir kare geri",
+      "frameForward": "Bir kare ileri",
+      "slower": "Yavaşlat",
+      "faster": "Hızlandır",
+      "enter": "Yazmaya başla",
+      "submit": "Gönder",
+      "rank": "Öğeleri en iyiden başlayarak sırala; sonuncusu kendiliğinden yerleşir",
+      "ends": "İlk basılan en iyi, ikincisi en kötü",
+      "items": "Numaralı öğeye geç",
+      "nextItem": "Sonraki öğe; sonuncudan sonra devam"
+    },
+    "place": "{place}.",
+    "nextNamed": "Sıradaki: {what}",
+    "startOver": "Baştan başla",
+    "itemScore": "{place}. öğenin puanı",
+    "item": "{place}. öğe"
+  },
+  "deskBoard": {
+    "lead": "Bir grup al, bitir, sonrakine geç. Kaldığın yer saklanır.",
+    "mode": {
+      "independent": "Herkes ayrı yanıtlar",
+      "shared": "Ortak karar"
+    },
+    "status": {
+      "paused": "Çalışma duraklatıldı: yeni görev verilmiyor, elindekileri bitirebilirsin.",
+      "closed": "Çalışma kapandı: yanıt alınmıyor."
+    },
+    "progress": "İlerlemen",
+    "answered": "{done} görev yanıtladın",
+    "continue": "Devam et",
+    "groups": "Gruplar",
+    "keys": "Harf grubu açar · oklar seçer · Enter açar",
+    "group": "Grup {name}",
+    "size": "{count} görev",
+    "decided": "{done} / {total} karar",
+    "doneByMe": "{done} / {total} sende",
+    "strip": "{decided} / {total} görevde karar var",
+    "you": "sen",
+    "free": "Boş",
+    "full": "Dolu",
+    "open": "Aç",
+    "release": "Bırak",
+    "released": "Grup {name} bırakıldı.",
+    "noneFree": "Alınabilecek grup kalmadı.",
+    "queue": {
+      "title": "Görevler",
+      "body": "Görevler sırayla gelir; her görevi çalışmanın istediği kadar kişi yanıtlar.",
+      "start": "Başla",
+      "continue": "Devam et"
+    },
+    "run": {
+      "board": "Pano",
+      "loading": "Görevler yükleniyor",
+      "next": "Sonraki grup",
+      "more": "Sonraki görevler",
+      "empty": "Şimdilik sana verilecek görev yok.",
+      "taken": "Bu grup başkasında ya da dolu.",
+      "closed": "Çalışma kapandı.",
+      "notFound": "Bu grup yok.",
+      "saveFailed": "Yanıt kaydedilemedi",
+      "undoFailed": "Yanıt geri alınamadı"
+    },
+    "errors": {
+      "in_use": "Çalışma buna kapalı ya da bu karar başkasının.",
+      "invalid": "Yanıt formla uyuşmuyor.",
+      "forbidden": "Bu görev sana verilmemiş.",
+      "not_found": "Bulunamadı.",
+      "unavailable": "Bağlantı kurulamadı; biraz sonra yeniden dene."
+    }
+  },
+  "studies": {
+    "title": "Çalışmalar",
+    "lead": "Bir dilim, bir form ve bir kitle birlikte yayınlanır.",
+    "add": "Yeni çalışma",
+    "empty": {
+      "title": "Henüz çalışma yok",
+      "body": "Bir veri setinden öğeleri seçin, reviewer'ın ne yapacağını belirleyin ve görevleri yayınlayın.",
+      "bodyViewer": "Çalışmaları owner, admin ya da editor rolündeki üyeler kurar. Kurulduklarında burada görünürler."
+    },
+    "noData": {
+      "title": "Önce veri gerekiyor",
+      "body": "Bir çalışma, bir veri setinin öğeleri üzerine kurulur. Veri setine öğe aktarınca buradan devam edin.",
+      "action": "Veri setlerine git"
+    },
+    "filter": {
+      "label": "Duruma göre",
+      "all": "Tümü",
+      "draft": "Taslak",
+      "published": "Yayında",
+      "paused": "Duraklatıldı",
+      "closed": "Kapandı",
+      "none": "Bu durumda çalışma yok."
+    },
+    "table": {
+      "label": "Çalışmalar",
+      "name": "Çalışma",
+      "form": "Form",
+      "dataset": "Veri seti",
+      "tasks": "Görev",
+      "status": "Durum",
+      "created": "Oluşturuldu",
+      "notYet": "Yayında değil"
+    },
+    "status": {
+      "draft": "Taslak",
+      "published": "Yayında",
+      "paused": "Duraklatıldı",
+      "closed": "Kapandı"
+    },
+    "duration": {
+      "minutes": "{minutes} dk",
+      "hours": "{hours} sa {minutes} dk"
+    },
+    "presets": {
+      "binary": {
+        "name": "İkili karar",
+        "hint": "İyi mi, kötü mü"
+      },
+      "classify": {
+        "name": "Sınıflandırma",
+        "hint": "Seçeneklerden biri"
+      },
+      "tags": {
+        "name": "Etiketler",
+        "hint": "Dikkat çekenleri işaretle"
+      },
+      "rating": {
+        "name": "Puanlama",
+        "hint": "1-5 ya da 1-7 arası bir puan"
+      },
+      "rubric": {
+        "name": "Ölçütlerle puan",
+        "hint": "Her ölçüte ayrı puan"
+      },
+      "checklist": {
+        "name": "Kontrol listesi",
+        "hint": "Her madde için evet ya da hayır"
+      },
+      "comment": {
+        "name": "Serbest yorum",
+        "hint": "Reviewer yazar"
+      },
+      "real_or_generated": {
+        "name": "Gerçek mi, üretilmiş mi",
+        "hint": "Hangisinin gerçek olduğunu bul"
+      },
+      "ab": {
+        "name": "A/B",
+        "hint": "İki çıktıdan hangisi daha iyi"
+      },
+      "ab_tie": {
+        "name": "A/B, eşit ve ikisi de kötü",
+        "hint": "Karar vermek zorunda bırakmaz"
+      },
+      "ab_graded": {
+        "name": "Dereceli A/B",
+        "hint": "Ne kadar daha iyi, 1-7"
+      },
+      "ab_criteria": {
+        "name": "Ölçüt başına A/B",
+        "hint": "Her ölçütte ayrı seçim"
+      },
+      "ref_rating": {
+        "name": "Referansa göre puan",
+        "hint": "Referansla karşılaştırarak puanla"
+      },
+      "ref_closer": {
+        "name": "Referansa yakınlık",
+        "hint": "Hangisi referansa daha yakın"
+      },
+      "slider": {
+        "name": "Sürekli puan",
+        "hint": "0 ile 100 arasında bir puan"
+      },
+      "best_of_n": {
+        "name": "En iyisini seç",
+        "hint": "Birkaç çıktıdan en iyisi hangisi"
+      },
+      "ranking": {
+        "name": "Sıralama",
+        "hint": "Çıktıları en iyiden en kötüye sırala"
+      },
+      "best_worst": {
+        "name": "En iyi ve en kötü",
+        "hint": "Birkaç çıktıdan en iyisi ve en kötüsü"
+      },
+      "multi_ref": {
+        "name": "Referansa göre çoklu puan",
+        "hint": "Her çıktıyı referansla karşılaştırıp 0-100 puanla"
+      }
+    },
+    "problems": {
+      "codes": {
+        "missing": "Boş bırakılamaz.",
+        "wrong_type": "Türü yanlış.",
+        "unknown_key": "Bu anahtar tanınmıyor.",
+        "bad_value": "Geçerli bir değer değil.",
+        "too_long": "Çok uzun.",
+        "too_few": "Çok az.",
+        "too_many": "Çok fazla.",
+        "duplicate": "İki kez yazılmış.",
+        "duplicate_key": "Bu anahtar başka bir yerde de var.",
+        "reserved_key": "Bu anahtar ayrılmış.",
+        "fixed_by_preset": "Hazır form bunun değişmesine izin vermiyor.",
+        "key_conflict": "Bu etikete boş bir tuş harfi kalmadı. Adını değiştirin.",
+        "not_found": "Bulunamadı.",
+        "not_frozen": "Dilim henüz dondurulmamış. Önce veri setinin sayfasında dondurun."
+      },
+      "places": {
+        "name": "Ad",
+        "language": "Form dili",
+        "dataset": "Veri seti",
+        "slice": "Dilim",
+        "form": "Form",
+        "pairing": "Eşleştirme",
+        "audience": "Kitle",
+        "responses_per_task": "Görev başına yanıt",
+        "response_mode": "Karar modu",
+        "grouping": "Gruplar",
+        "seed": "Tohum",
+        "question": "Soru {number}"
+      }
+    },
+    "editor": {
+      "titleNew": "Yeni çalışma",
+      "lead": "Veriyi, formu ve kitleyi seçin. Özet ne çıkacağını, önizleme reviewer'ın göreceği ekranı gösterir.",
+      "draftLead": "Taslak. Yayınlanana kadar her şey değişebilir.",
+      "back": "Çalışmalar",
+      "copyName": "{name} (kopya)",
+      "duplicate": "Çoğalt",
+      "save": "Taslağı kaydet",
+      "savedState": "Kaydedildi",
+      "saved": "Taslak kaydedildi.",
+      "published": "Yayınlandı: {tasks, plural, other {# görev}} hazır.",
+      "name": {
+        "label": "Çalışmanın adı",
+        "follows": "Veri setine ve forma göre öneriliyor. Yazarsanız sizinki kalır."
+      },
+      "data": {
+        "title": "Veri",
+        "counts": "{items, plural, =0 {Öğe yok} other {# öğe}} · {variants, plural, =0 {varyant yok} other {# varyant}}",
+        "dataset": "Veri seti",
+        "slice": "Dilim",
+        "items": "{count, plural, =0 {öğe yok} other {# öğe}}",
+        "all": "Tüm öğeler",
+        "allHint": "Yayınlarken o anki öğeler çalışmanın adıyla bir dilim olarak dondurulur.",
+        "definition": "Tanımdaki seçim",
+        "definitionHint": "Yapıştırılan tanımın kendi seçimi. Yayınlarken dondurulur."
+      },
+      "form": {
+        "title": "Form",
+        "language": "Form dili",
+        "languages": {
+          "tr": "Türkçe",
+          "en": "English"
+        },
+        "layouts": {
+          "pair": "İki öğe yan yana",
+          "set": "Birkaç öğe yan yana",
+          "single": "Tek öğe"
+        },
+        "suggestedNote": "Öneri",
+        "suggested": {
+          "shared": "{a} ile {b} {cases, plural, other {# vakayı}} paylaşıyor: {form} önerildi.",
+          "reference": "Öğelerde referans girdisi var: {form} önerildi.",
+          "plain": "Öğeler eşleşmiyor: {form} önerildi."
+        },
+        "cost": "Görev başına {keys, plural, other {# tuş}} · yaklaşık {seconds} sn",
+        "unreadable": "Tanımdaki form okunamadı. Yukarıdan bir hazır form seçin."
+      },
+      "questions": {
+        "number": "Soru {number}",
+        "types": {
+          "choice": "Seçim",
+          "multi": "Etiketler",
+          "scale": "Puan",
+          "text": "Metin",
+          "slider": "Kaydırıcı",
+          "rank": "Sıralama",
+          "best_worst": "En iyi ve en kötü",
+          "multi_slider": "Öğe başına puan"
+        },
+        "companions": {
+          "tags": "Ek etiket sorusu",
+          "comment": "Ek yorum sorusu"
+        },
+        "label": "Soru metni",
+        "options": "Seçenekler",
+        "optionLabel": "Seçenek {number}",
+        "newOption": "Seçenek {number}",
+        "addOption": "Seçenek ekle",
+        "newCriterion": "Ölçüt {number}",
+        "addCriterion": "Ölçüt ekle",
+        "addTags": "Etiket sorusu ekle",
+        "addComment": "Yorum sorusu ekle",
+        "remove": "Kaldır",
+        "required": "Zorunlu",
+        "optional": "İsteğe bağlı",
+        "allowCustom": "Reviewer kendi etiketini yazabilir",
+        "scaleMax": "Ölçek",
+        "scaleRange": "1-{max}",
+        "sliderRange": "{min}-{max}",
+        "minLabel": "En düşük puanın adı",
+        "maxLabel": "En yüksek puanın adı",
+        "reference": "Referans girdisinin rolü",
+        "referenceHint": "Öğelerin bu roldeki girdisi, çıktıların yanında sabit durur.",
+        "fields": "Görev ekranında gösterilecek alanlar",
+        "fieldsHint": "Gizli alanlar görev ekranında hiçbir zaman gösterilmez.",
+        "hidden": "gizli",
+        "minView": "Cevaptan önce en az izleme (sn)",
+        "minViewHint": "Görev ilk açıldığında cevaplar bu kadar kilitli kalır.",
+        "autoAdvance": "Cevaptan sonra sonraki göreve geç",
+        "itemsNote": "Seçenekler görevdeki {count} öğenin kendisi: reviewer öğeyi numarasıyla seçer.",
+        "bestLabel": "En iyinin adı",
+        "worstLabel": "En kötünün adı",
+        "rankNote": "Reviewer görevdeki öğeleri numaralarına basarak sıralar: ilk basılan en iyisidir, sonuncusu kendiliğinden yerleşir.",
+        "endsNote": "Reviewer önce en iyi öğenin, sonra en kötü öğenin numarasına basar.",
+        "scoresNote": "Reviewer görevdeki her öğeye 0 ile 100 arasında ayrı bir puan verir; referans yanlarında sabit durur."
+      },
+      "pairing": {
+        "title": "Eşleştirme",
+        "compare": "İki varyant",
+        "all": "Tüm çiftler",
+        "a": "A tarafı",
+        "b": "B tarafı",
+        "choose": "Varyant seçin",
+        "compareHint": "Aynı vakanın bu iki varyanttaki çıktıları karşılaşır. Reviewer hangisinin hangi varyant olduğunu görmez; sağ ve sol her görevde rastgele.",
+        "allHint": "Bir vakanın her iki varyantı birbiriyle karşılaşır.",
+        "setTitle": "Karşılaştırılan varyantlar",
+        "place": "{place}. varyant",
+        "add": "Varyant ekle",
+        "remove": "Kaldır",
+        "setTooFew": "Bu veri setinde en az {min} varyant olmalı.",
+        "setHint": "Aynı vakanın bu varyantlardaki çıktıları tek görevde yan yana gösterilir ({min} ile {max} arası). Reviewer hangisinin hangi varyant olduğunu görmez; sıra her reviewer için rastgele.",
+        "hidden": "Gizli referans",
+        "hiddenNone": "Yok",
+        "hiddenHint": "Referansın kendisi de varyantlardan biri olarak öğelerin arasına gizlenebilir. Sonuçlar diğer varyantları ona göre okur; ona 90 ve üstü verilmeyen yanıtlar dikkat ister."
+      },
+      "preview": {
+        "title": "Önizleme",
+        "aside": "Hiçbir şey kaydedilmez",
+        "open": "Reviewer olarak önizle"
+      },
+      "audience": {
+        "title": "Kitle",
+        "internal": "İç ekip",
+        "internalHint": "Şirketin üyeleri görevleri kendi hesaplarıyla alır.",
+        "mode": "Karar modu",
+        "independent": "Bağımsız",
+        "shared": "Ortak",
+        "independentHint": "Her reviewer her göreve bir kez, başkalarının cevabını görmeden cevap verir.",
+        "sharedHint": "Her görevin tek bir kararı olur; herkes görür ve değiştirebilir, geçmişi saklanır.",
+        "responses": "Görev başına yanıt",
+        "responsesHint": "Her görevi kaç farklı kişinin cevaplayacağı, 1 ile 20 arası.",
+        "responsesShared": "Ortak modda her görevin tek kararı olur."
+      },
+      "advanced": {
+        "title": "Gruplar ve sıra",
+        "grouping": "Görevleri gruplara böl",
+        "groupSize": "Grup başına görev",
+        "groupSizeHint": "Bir reviewer bir grubu baştan sona alır. Gruplar en çok bir görev farkla eşit dağıtılır.",
+        "seed": "Tohum",
+        "seedHint": "Görev sırasını ve grupları belirler. Aynı tohum aynı sırayı verir."
+      },
+      "summary": {
+        "title": "Özet",
+        "items": "Öğe",
+        "tasks": "Görev",
+        "groups": "Grup",
+        "time": "Tahmini süre",
+        "audience": "Kitle",
+        "none": "–",
+        "problems": "{count, plural, other {# sorun}} var",
+        "warnings": "Bilmeniz gerekenler"
+      },
+      "warnings": {
+        "noTasks": "Bu seçim hiç görev üretmiyor. Veriyi, eşleştirmeyi ya da formu değiştirin.",
+        "noCase": "{count, plural, other {# öğenin}} vakası yok; eşleşemediği için görev olmadı.",
+        "otherVariant": "{count, plural, other {# öğe}} karşılaştırılan varyantlardan değil ya da varyantı yok.",
+        "missingPartner": "{count, plural, other {# vakada}} eş eksik; o vakalardan görev olmadı.",
+        "ambiguous": "{count, plural, other {# vakada}} bir varyantın birden çok öğesi var; o vakalar dışarıda kaldı.",
+        "noReference": "{count, plural, other {# görevin}} referans girdisi yok; o görevler yapılmadı.",
+        "hiddenFields": "Form gizli alanları göstermek istiyor: {fields}. Görev ekranı onları göstermez.",
+        "unknownFields": "Veri setinde olmayan alanlar: {fields}.",
+        "blindPaths": "{count, plural, other {# öğenin}} dosya yolunda bir varyant adı geçiyor. Reviewer modeli dosya adından tahmin edebilir.",
+        "mixedSources": "Karşılaştırılan varyantların dosyaları farklı bağlantılarda ({variants}). Reviewer tarafları dosyanın adresinden ayırt edebilir.",
+        "many_questions": "Beşten fazla soru var. Reviewer yavaşlar; soruları azaltmayı düşünün.",
+        "nothing_required": "Hiçbir soru zorunlu değil. Boş bir yanıt da gönderilebilir."
+      },
+      "publish": {
+        "open": "Yayınla",
+        "title": "Çalışma yayınlansın mı?",
+        "body": "{items, plural, other {# öğeden}} {tasks, plural, other {# görev}} yapılacak ve iç ekip görevleri alabilecek. Yayınlandıktan sonra öğeler ve form değişmez; değiştirmek için çalışmayı çoğaltırsınız.",
+        "confirm": "Yayınla"
+      },
+      "copy": {
+        "open": "Tanımı kopyala"
+      },
+      "paste": {
+        "open": "Tanım yapıştır",
+        "done": "Tanım yüklendi. Sorunları özetten kontrol edin."
+      },
+      "errors": {
+        "invalid": "Tanım kurallara uymuyor ya da yapılacak görev yok. Özetteki sorunlara bakın.",
+        "not_found": "Veri seti ya da dilim artık yok. Sayfayı yenileyin.",
+        "in_use": "Bu çalışma yayınlanmış; artık değişmez. Değiştirmek için çoğaltın.",
+        "conflict": "Aynı anda aynı adla bir çalışma daha kaydedildi. Tekrar deneyin."
+      }
+    },
+    "spec": {
+      "copyTitle": "Çalışma tanımı",
+      "copyBody": "Bu metni yeni bir çalışmaya yapıştırınca aynı çalışma kurulur: aynı öğeler, form, eşleştirme, kitle ve tohum.",
+      "copy": "Kopyala",
+      "copied": "Tanım kopyalandı.",
+      "pasteTitle": "Tanım yapıştır",
+      "pasteBody": "Başka bir çalışmadan kopyalanan tanımı yapıştırın. Sayfa onunla dolar; kaydetmeden önce değiştirebilirsiniz.",
+      "pasteLabel": "Tanım (JSON)",
+      "load": "Yükle",
+      "problems": {
+        "empty": "Bir tanım yapıştırın.",
+        "not_json": "Bu metin JSON değil. Tanımı olduğu gibi yapıştırın.",
+        "not_object": "Tanım tek bir JSON nesnesi olmalı."
+      }
+    },
+    "preview": {
+      "label": "Reviewer önizlemesi",
+      "needsForm": "Form ve veri geçerli olunca önizleme burada görünür.",
+      "failed": "Önizleme şu an açılamadı. Biraz sonra tekrar deneyin.",
+      "noData": "Veri seti ya da dilim bulunamadı.",
+      "noTasks": "Bu seçim görev üretmiyor; önizlenecek bir şey yok.",
+      "count": "İlk {count, plural, other {# görev}}.",
+      "clickToTry": "Tuşları denemek için önizlemeye tıklayın.",
+      "listening": "Klavye önizlemede. Çıkmak için dışarı tıklayın.",
+      "fullScreen": "Tam ekran",
+      "close": "Kapat"
+    },
+    "overview": {
+      "back": "Çalışmalar",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "close": "Kapat",
+      "duplicate": "Çoğalt",
+      "desk": "Masayı aç",
+      "preview": "Reviewer olarak önizle",
+      "form": "Form",
+      "fields": "Görev ekranında gösterilen alanlar: {fields}",
+      "spec": "Çalışma tanımı",
+      "figures": "Çalışma",
+      "tasks": "Görev",
+      "groups": "Grup",
+      "responses": "Görev başına yanıt",
+      "time": "Tahmini süre",
+      "mode": "Karar modu",
+      "independent": "Bağımsız",
+      "shared": "Ortak",
+      "audience": "Kitle",
+      "internal": "İç ekip",
+      "pairing": "Eşleştirme",
+      "allPairs": "Tüm çiftler",
+      "publishedAt": "Yayınlandı",
+      "closedAt": "Kapandı",
+      "none": "–",
+      "draftNote": "Taslak. Düzenlemek için editor rolü gerekir.",
+      "frozenNote": "Yayınlanmış bir çalışmanın öğeleri ve formu değişmez. Değiştirmek için çoğaltın; kopya aynı tanımla bir taslak olur.",
+      "done": {
+        "paused": "Çalışma duraklatıldı. Yeni görev verilmez; gönderilen yanıtlar kalır.",
+        "published": "Çalışma sürüyor.",
+        "closed": "Çalışma kapandı. Sonuçlar artık değişmez."
+      },
+      "errors": {
+        "in_use": "Bu çalışma bu duruma geçemez. Sayfayı yenileyin."
+      },
+      "closeDialog": {
+        "title": "{name} kapatılsın mı?",
+        "body": "Kapanan çalışma yeni yanıt almaz ve geri açılmaz. Sonuçlar olduğu gibi kalır.",
+        "confirm": "Kapat"
+      },
+      "hiddenReference": "Gizli referans"
+    },
+    "tabs": {
+      "label": "Çalışma",
+      "overview": "Özet",
+      "results": "Sonuçlar"
+    }
+  },
+  "results": {
+    "title": "Sonuçlar",
+    "lead": "Her soru, formdaki sırasıyla. Kırılım ve süzgeçler adreste durur; bağlantıyı paylaşan aynı görünümü açar.",
+    "breakdown": "Kırılım",
+    "none": "Kırılım yok",
+    "dimensions": {
+      "variant": "Varyant",
+      "import": "Parti",
+      "reviewer": "Reviewer"
+    },
+    "filters": "Süzgeçler",
+    "removeFilter": "{name} süzgecini kaldır",
+    "clearFilters": "Süzgeçleri temizle",
+    "noAnswers": "Henüz yanıt yok. Yanıtlar geldikçe burada görünür.",
+    "directional": "yön gösterir",
+    "directionalNote": "{n, plural, other {# yanıt}}: kesin sonuç için az, yalnızca yön gösterir.",
+    "measure": {
+      "win_rate": "{variant} tercih edildi",
+      "share": "{option}",
+      "frequency": "{label}",
+      "mean": "ortalama, {max} üzerinden",
+      "list": "yanıt",
+      "rank": "{variant} · ortalama sıra",
+      "best_worst": "{variant} · en iyi–en kötü puanı",
+      "scores": "{variant} · ortalama puan"
+    },
+    "median": "medyan {value}",
+    "detail": {
+      "win_rate": "±{half} puan · {n, plural, other {# karşılaştırma}} · %95 güven",
+      "share": "±{half} puan · {n, plural, other {# yanıt}} · %95 güven",
+      "frequency": "{n, plural, other {# yanıtın}} içinde · ±{half} puan",
+      "mean": "±{half} · {n, plural, other {# yanıt}} · %95 güven",
+      "list": "{n, plural, other {# yanıt}}",
+      "rank": "±{half} · {n, plural, other {# sıralama}} · %95 güven",
+      "best_worst": "±{half} · {n, plural, other {# yanıt}} · %95 güven · −1 ile +1 arası",
+      "scores": "±{half} · {n, plural, other {# yanıt}} · %95 güven · 100 üzerinden"
+    },
+    "draw": "Berabere",
+    "ranking": "Sıralama (Bradley-Terry)",
+    "strength": "Güç",
+    "labels": "Etiketler",
+    "distribution": "Dağılım",
+    "table": {
+      "group": "Grup",
+      "n": "Yanıt",
+      "value": "Değer",
+      "difference": "Fark",
+      "actions": "İşlemler",
+      "empty": "boş",
+      "mean": "Ortalama"
+    },
+    "narrow": "Süz",
+    "answers": "Yanıtları gör",
+    "export": {
+      "csv": "CSV indir",
+      "json": "JSON indir"
+    },
+    "drill": {
+      "title": "Yanıtlar",
+      "lead": "Bu sayının arkasındaki yanıtlar, görev sırasıyla; kimin verdiği iç çalışmalarda görünür.",
+      "limit": "İlk {shown} / {total} yanıt gösteriliyor.",
+      "reviewer": "Reviewer",
+      "answer": "Yanıt",
+      "empty": "Bu grupta yanıt yok.",
+      "only": "Yalnızca “{name}” yanıtları."
+    },
+    "error": "Sonuçlar okunamadı. Sayfayı yenileyin.",
+    "pick": "{name} yanıtlarını gör",
+    "winRate": "Kazanma oranı",
+    "byDimension": "{name} kırılımı",
+    "narrowTo": "Yalnızca {name}",
+    "answersOf": "{name} yanıtlarını gör",
+    "range": "{low}–{high}",
+    "freeze": {
+      "action": "Görünümü dondur",
+      "title": "Görünümü dondur",
+      "lead": "Bu görünümün şu anki sayıları bir rapor olarak saklanır; sonradan gelen yanıtlar onu değiştirmez. Raporu linkle şirket dışına gösterebilirsiniz: içinde kimin yanıt verdiği ve metin yanıtlar yer almaz.",
+      "name": "Rapor başlığı",
+      "defaultTitle": "{name} · sonuçlar",
+      "viewBy": "Kırılım: {name}",
+      "viewWhole": "Kırılım yok",
+      "submit": "Dondur",
+      "madeTitle": "Görünüm donduruldu",
+      "madeLead": "“{title}” artık Raporlar'da. Bir alıcı için hemen link oluşturabilirsiniz.",
+      "link": "Link oluştur",
+      "reports": "Raporlara git",
+      "problems": {
+        "title": "Bir başlık yazın (en fazla 120 karakter).",
+        "personal": "Reviewer kırılımı ya da süzgeci dondurulamaz: kimin ne yanıt verdiği şirket dışına çıkmaz. Kırılımı değiştirip tekrar deneyin.",
+        "forbidden": "Dondurmak için düzenleyici rolü gerekir.",
+        "not_configured": "Sunucu rapor saklamaya hazır değil: şifreleme anahtarı ayarlanmamış.",
+        "invalid": "Bu görünüm dondurulamıyor.",
+        "unavailable": "Dondurulamadı. Tekrar deneyin."
+      }
+    },
+    "places": "Ortalama sıraya göre",
+    "meanPlace": "Ortalama sıra",
+    "firstPlace": "Birinci seçilme",
+    "duels": "İkili karşılaşmada kazanma",
+    "scores": "En iyi–en kötü puanına göre",
+    "score": "Puan",
+    "pickFirst": "{variant} birinci",
+    "pickEnd": "{end}: {variant}",
+    "span": "{low} … {high}",
+    "scoresTable": "Ortalama puana göre",
+    "meanScore": "Ortalama puan",
+    "medianScore": "Medyan",
+    "againstReference": "Referansa göre fark",
+    "hiddenReference": "gizli referans",
+    "referenceHigh": "Gizli referansa {n, plural, other {# yanıtın}} {high} tanesinde 90 ve üstü verildi ({share}).",
+    "notEnough": "yeterli veri yok",
+    "notEnoughNote": "{n, plural, other {# yanıt}}: bir sayı göstermek için en az 5 yanıt gerekir.",
+    "notSignificant": "fark anlamlı değil",
+    "notSignificantNote": "Önde olanın güven aralığı yarıyı da içeriyor: bu fark tesadüf olabilir.",
+    "together": "Birlikte seçilenler",
+    "agreement": {
+      "title": "Reviewer uyumu:",
+      "level": "α {alpha} · {level} · {units} görevde iki ve üstü yanıt",
+      "few": "α {alpha} · {units} görevde iki ve üstü yanıt; bir değerlendirme için en az {min} görev gerekir",
+      "same": "{units} görevde bütün yanıtlar aynı; uyum ölçülemez",
+      "levels": {
+        "high": "yüksek",
+        "tentative": "kabul edilebilir",
+        "low": "düşük"
+      },
+      "note": "Krippendorff alfa: 1 tam uyum, 0 tesadüfün vereceği kadar. 0,8 ve üstüne güvenilir, 0,667 ile 0,8 arası ihtiyatlı sonuç verir."
+    },
+    "leads": {
+      "title": "Öne çıkan farklar",
+      "lead": "Her grubun yanıtları geri kalanla karşılaştırılır; iki tarafta da en az 30 yanıt olan ve güven aralığı sıfırı dışarıda bırakan farklar, en büyüğü önce. Bunlar bakılacak yerlerdir, sonuç değil.",
+      "none": "Henüz öne çıkan bir fark yok.",
+      "loading": "Farklar hesaplanıyor…",
+      "line": "{question}: {what} {value}, geri kalanında {rest}",
+      "difference": "fark {difference} ({low} … {high})",
+      "counts": "{n} ve {rest} yanıt",
+      "look": "Bu gruba bak"
+    }
+  },
+  "reports": {
+    "title": "Raporlar",
+    "lead": "Sonuç sayfasında dondurduğunuz görünümler ve yüklediğiniz HTML raporları. Her alıcıya ayrı bir link verin; linklerin süresi, kaç kez açıldıkları ve iptalleri burada.",
+    "add": "Rapor yükle",
+    "empty": {
+      "title": "Henüz rapor yok",
+      "body": "Bir değerlendirme raporunu HTML olarak yükleyin; şirket dışındaki kişilere hesap açmadan, süreli linklerle gösterin.",
+      "bodyViewer": "Raporları düzenleyiciler yükler. Yüklenen raporlar ve linkleri burada görünür."
+    },
+    "published": "Rapor yayımlandı: {media, plural, =0 {medya yok} other {# medya}}, {scripts, plural, =0 {script yok} other {# script}}.",
+    "revoked": "Link iptal edildi; artık açılmıyor.",
+    "removed": "Rapor kaldırıldı; linkleri de artık açılmıyor.",
+    "publishedAt": "Yayımlandı: {date}",
+    "publishedBy": "Yayımlandı: {date}, {by}",
+    "media": "{count, plural, =0 {medya bulunmadı} other {# medya}} ({connection})",
+    "noMedia": "Medyasız",
+    "scripts": "{count, plural, =0 {script yok} other {# script}}",
+    "remove": "Kaldır",
+    "newLink": "Link oluştur",
+    "noLinks": "Henüz link yok. Her alıcıya ayrı bir link oluşturun.",
+    "noLinksViewer": "Henüz link yok.",
+    "links": "{title} linkleri",
+    "table": {
+      "recipient": "Alıcı",
+      "state": "Durum",
+      "opens": "Açılma",
+      "lastOpened": "Son açılma",
+      "actions": "İşlemler"
+    },
+    "state": {
+      "live": "{date} tarihine kadar geçerli",
+      "expired": "{date} tarihinde sona erdi",
+      "revoked": "{date} tarihinde iptal edildi"
+    },
+    "never": "Açılmadı",
+    "createdBy": "Oluşturuldu: {date}, {by}",
+    "revoke": "İptal et",
+    "revokeFor": "{recipient} linkini iptal et",
+    "revokeDialog": {
+      "title": "{recipient} linki iptal edilsin mi?",
+      "body": "Link hemen çalışmaz olur; açan kişi geçersiz link sayfasını görür. Geri alınamaz; gerekirse yeni bir link oluşturun.",
+      "confirm": "İptal et"
+    },
+    "removeDialog": {
+      "title": "“{title}” kaldırılsın mı?",
+      "body": "Rapor {links, plural, =0 {silinir} other {ve # linki silinir; linkler hemen çalışmaz olur}}. Geri alınamaz.",
+      "confirm": "Kaldır"
+    },
+    "upload": {
+      "title": "Rapor yükle",
+      "lead": "Rapor şifreli saklanır ve yalnızca bir linkle, korumalı bir sayfada açılır. Medyası seçtiğiniz bağlantının klasöründen gelir.",
+      "submit": "Yükle ve yayımla",
+      "name": "Başlık",
+      "slug": "Kısa ad",
+      "slugHint": "Linklerde görünmez; raporu ayırt etmek içindir. Aynı kısa adla yeniden yüklerseniz rapor değişir, linkleri çalışmaya devam eder.",
+      "connection": "Medya bağlantısı",
+      "connectionHint": "Raporun gösterdiği video ve görseller bu bağlantının klasöründen imzalanır; raporda adı geçmeyen hiçbir dosya açılmaz.",
+      "noConnection": "Medya yok",
+      "connectionOption": "{name} · {prefix}/",
+      "file": "HTML dosyası",
+      "fileHint": "Tek dosya, en fazla {max} MB.",
+      "choose": "Dosya seç",
+      "none": "Dosya seçilmedi",
+      "problems": {
+        "title": "Bir başlık yazın (en fazla 120 karakter).",
+        "slug": "Kısa ad 3-40 küçük harf, rakam ya da tire olmalı.",
+        "file": "Bir HTML dosyası seçin.",
+        "too_large": "Dosya çok büyük.",
+        "not_html": "Bu dosya bir HTML belgesi değil.",
+        "too_many": "Raporda çok fazla script ya da medya var.",
+        "forbidden": "Rapor yüklemek için düzenleyici rolü gerekir.",
+        "not_configured": "Sunucu rapor saklamaya hazır değil: şifreleme anahtarı ayarlanmamış.",
+        "unavailable": "Yüklenemedi. Tekrar deneyin.",
+        "invalid": "Bilgilerden biri kurallara uymuyor.",
+        "not_found": "Bağlantı bulunamadı."
+      }
+    },
+    "link": {
+      "title": "Yeni link: {report}",
+      "lead": "Her alıcıya ayrı bir link verin: kimin açtığını görürsünüz, gerekirse yalnızca onunkini iptal edersiniz.",
+      "madeTitle": "Link hazır",
+      "madeLead": "{date} tarihine kadar geçerli. Adres yalnızca şimdi gösterilir: kopyalayıp alıcıya gönderin.",
+      "done": "Tamam",
+      "submit": "Link oluştur",
+      "address": "Link adresi",
+      "copy": "Kopyala",
+      "copied": "Adres kopyalandı.",
+      "recipient": "Alıcı",
+      "recipientHint": "Kime gönderdiğinizi hatırlamanız için; örneğin Ayşe, Pazarlama.",
+      "days": "Geçerlilik (gün)",
+      "daysHint": "1 ile {max} gün arası.",
+      "problems": {
+        "recipient": "Alıcıyı yazın (en fazla 120 karakter).",
+        "days": "1 ile {max} arasında bir gün sayısı yazın.",
+        "forbidden": "Link oluşturmak için düzenleyici rolü gerekir.",
+        "not_configured": "Paylaşım adresi ayarlanmamış.",
+        "unavailable": "Link oluşturulamadı. Tekrar deneyin."
+      }
+    },
+    "created": "Oluşturuldu: {date}",
+    "kind": {
+      "snapshot": "Dondurulmuş sonuç",
+      "html": "Yüklenen rapor"
+    },
+    "snapshotOf": "{study} çalışmasından"
+  }
+}

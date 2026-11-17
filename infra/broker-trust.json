@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::<OUR_ACCOUNT_ID>:oidc-provider/oidc.vercel.com/<VERCEL_TEAM_SLUG>"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.vercel.com/<VERCEL_TEAM_SLUG>:aud": "https://vercel.com/<VERCEL_TEAM_SLUG>",
+          "oidc.vercel.com/<VERCEL_TEAM_SLUG>:sub": [
+            "owner:<VERCEL_TEAM_SLUG>:project:<VERCEL_WEB_PROJECT>:environment:production",
+            "owner:<VERCEL_TEAM_SLUG>:project:<VERCEL_SHARE_PROJECT>:environment:production"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "export PATH=\"$HOME/.nvm/versions/node/v22.13.1/bin:$PATH\"; exec pnpm --filter @hakemli/web dev"],
+      "port": 3030
+    },
+    {
+      "name": "share",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "export PATH=\"$HOME/.nvm/versions/node/v22.13.1/bin:$PATH\"; exec pnpm --filter @hakemli/share dev"],
+      "port": 3031
+    }
+  ]
+}

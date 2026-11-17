@@ -1,0 +1,15 @@
+{
+  "name": "@hakemli/timing-baseline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reads exports of the old Review Desk and writes docs/plan/timing-baseline.md. Read-only; never touches a database.",
+  "dependencies": {
+    "@hakemli/core": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "baseline": "tsx src/cli.ts"
+  }
+}

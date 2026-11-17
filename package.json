@@ -1,0 +1,33 @@
+{
+  "name": "hakemli",
+  "private": true,
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm --filter \"./apps/*\" build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "pnpm -r test",
+    "test:local": "pnpm -r --if-present test:local",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "local:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,storage-api,realtime,postgres-meta",
+    "local:stop": "supabase stop",
+    "local:migrate": "pnpm --filter @hakemli/db local:migrate",
+    "local:org": "pnpm --filter @hakemli/db local:org",
+    "local:env": "bash scripts/local-env.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "15.5.18",
+    "@types/node": "^22",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.0",
+    "tsx": "^4.23.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.72.0",
+    "vitest": "^3.2.4"
+  }
+}

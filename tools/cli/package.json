@@ -1,0 +1,20 @@
+{
+  "name": "@hakemli/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The hakemli command line: datasets, imports, studies and results through the API with an organization key (D-044), and the helper that copies files to neutral names in the customer's own bucket.",
+  "bin": {
+    "hakemli": "./bin/hakemli.mjs"
+  },
+  "dependencies": {
+    "@hakemli/core": "workspace:*",
+    "@hakemli/db": "workspace:*",
+    "zod": "^3.25.76"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "hakemli": "tsx src/main.ts"
+  }
+}

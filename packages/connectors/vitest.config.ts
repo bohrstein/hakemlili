@@ -1,0 +1,7 @@
+import { fileURLToPath } from 'node:url';
+import { testConfig } from '../../vitest.shared';
+
+// `server-only` throws when it is loaded outside a server bundle; tests replace it with an empty module.
+export default testConfig({
+  alias: { 'server-only': fileURLToPath(new URL('./test/server-only.ts', import.meta.url)) },
+});

@@ -1,0 +1,20 @@
+{
+  "name": "@hakemli/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure, tested logic: forms, keymaps, dealing, sampling, stats, manifest, study spec. No I/O, no React.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:local": "HAKEMLI_LOCAL_TESTS=1 vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  }
+}

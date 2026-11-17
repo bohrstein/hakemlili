@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@hakemli/ui/theme.css";
+
+/* Tailwind does not look into node_modules, which is where workspace packages are linked from: name their source. */
+@source "../../../packages/ui/src";
+@source "../../../packages/forms/src";
