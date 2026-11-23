@@ -45,7 +45,8 @@
       "captcha": "The security check could not finish. Reload the page and try again.",
       "unavailable": "The sign-in service did not answer. Try again in a minute.",
       "notConfigured": "The sign-in service is not set up in this environment."
-    }
+    },
+    "reviewerDoor": "To join as a reviewer, start here"
   },
   "noAccess": {
     "title": "This account belongs to no organization",
@@ -72,7 +73,8 @@
         "system": "System",
         "light": "Light",
         "dark": "Dark"
-      }
+      },
+      "toReviewer": "Reviewer app"
     },
     "toast": {
       "region": "Notifications",
@@ -1462,5 +1464,42 @@
       "html": "Uploaded report"
     },
     "snapshotOf": "From the study {study}"
+  },
+  "reviewer": {
+    "frame": {
+      "skip": "Skip to content",
+      "nav": {
+        "label": "Reviewer app",
+        "tasks": "Tasks",
+        "earnings": "Earnings",
+        "profile": "Profile"
+      },
+      "toConsole": "Company console"
+    },
+    "signIn": {
+      "title": "Join as a reviewer",
+      "lead": "We send a one-time code to your e-mail address. If you have no account, it is opened at your first sign-in.",
+      "note": "Joining is free. Paid studies are open to people in a panel.",
+      "codeLead": "We sent a six-digit code to {email}. It arrives within a few minutes."
+    },
+    "tasks": {
+      "title": "Tasks",
+      "lead": "Open tasks of the panels you joined and the links you were sent.",
+      "emptyTitle": "No open tasks right now",
+      "emptyBody": "When you join a panel or are sent a study link, its tasks are listed here."
+    },
+    "earnings": {
+      "title": "Earnings",
+      "lead": "What each answer in a paid study earns you.",
+      "emptyTitle": "No earnings yet",
+      "emptyBody": "Every answer in a paid study appears here and becomes payable seven days later."
+    },
+    "profile": {
+      "title": "Profile",
+      "lead": "Your account and what belongs to you.",
+      "account": "Account",
+      "email": "E-mail",
+      "signOut": "Sign out"
+    }
   }
 }

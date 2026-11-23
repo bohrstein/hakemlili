@@ -8,7 +8,7 @@ Four places, one desk. The company sees in preview exactly what a reviewer sees,
 |---|---|---|---|---|---|
 | Path | `apps/web`, `/c/[org]/...` | `apps/web`, `/d/[study]/...` | `apps/web`, `/r/...` | `apps/share` | `apps/web`, `/ops/...` |
 | Who | Company members | Whoever holds an assignment | Panel reviewers | Link holders | Us |
-| Phase | 0 | 1a | 1b | 1a (reports), 2 (public tests) | 1b |
+| Phase | 0 | 1a | 1b (built early, D-046) | 1a (reports); public tests are on the app origin, `/t/...` (D-046) | 1b |
 | Device | Desktop first | Desktop and keyboard in 1a; phone first in 2 | Phone first | Both | Desktop |
 | Language | Turkish; English with the second company | Language of the study | Turkish | Language of the study | Turkish |
 | Sees | Data, forms, results, budget | Only the assigned task | Own tasks and earnings | Only that report or test | Payouts, quality queue |
@@ -82,3 +82,14 @@ submits; the keymap is generated from the form and shown on screen.
 - A user can sign in only if invited to an organization or matched by an organization's email domain.
 - Turnstile on the sign-in form from Phase 0.
 - Panel reviewers register with an invite code (Phase 1b); open registration with phone verification comes in Phase 2.
+
+## Reviewer app (D-046)
+
+As built (`P1B-01`): `/r/giris` is the reviewer door, public, the same code sign-in as the console's with the reviewer
+door asked for; anyone may open an account there while `reviewer_signup` is open. Every other page of `/r` needs an
+account (an anonymous session of a public test is sent to the door) and sits in the reviewer frame: phone first, with
+Görevler (`/r`), Kazanç (`/r/kazanc`) and Profil (`/r/profil`) at the bottom on a phone and as pills in the header from a
+tablet up. A visitor without a session who asks for a page of `/r` is sent to its door, not the console's. The home page
+sends a member to their organization and anyone else to `/r`. The account menu is the one switch between the two modes:
+"Reviewer uygulaması" in the console, "Şirket konsolu" in the reviewer app for a member. Signing out from the reviewer
+app lands on its door. The reviewer app reads through `reviewer_*` functions only (`app/__tests__/routes.test.ts`).

@@ -54,11 +54,14 @@ pnpm install
 pnpm local:start
 pnpm local:migrate
 pnpm local:org deneme "Deneme Şirketi" owner@example.com
+pnpm local:switches open
 pnpm local:env
 pnpm dev
 ```
 
 1. Open <http://localhost:3030>, enter `owner@example.com`, read the code at <http://127.0.0.1:55424>, enter it.
+   A reviewer joins at <http://localhost:3030/r/giris> with any address while the switches are open
+   (`pnpm local:switches open`; D-046). The hosted project keeps them closed.
 2. **Veri → Bağlantılar:** add a connection (any bucket name, region and folder: nothing is read from it for text).
 3. **Veri → Veri setleri:** create a dataset on it, then **İçe aktar → Bilgisayarımda** and pick
    `samples/destek-yanitlari.jsonl`. Confirm the fields on the **Alanlar** tab.

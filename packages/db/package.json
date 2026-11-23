@@ -17,7 +17,8 @@
     "db:reset": "tsx scripts/db.ts reset",
     "db:url": "tsx scripts/db.ts url",
     "local:migrate": "tsx scripts/local.ts migrate",
-    "local:org": "tsx scripts/local.ts org"
+    "local:org": "tsx scripts/local.ts org",
+    "local:switches": "tsx scripts/local.ts switches"
   },
   "dependencies": {
     "@hakemli/core": "workspace:*",

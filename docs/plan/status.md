@@ -9,7 +9,7 @@ States: `todo`, `doing`, `blocked`, `done`.
 
 - **Phase:** 0, reviewed but not closed. Everything an agent can build is built and tried against a local Supabase;
   two exit criteria wait on people ("Phase 0 review", below).
-- **Next task:** `P1B-01`. The reviewer side of Phase 1b is built before the company (D-046, 2026-11-24): reviewer
+- **Next task:** `P1B-02`. The reviewer side of Phase 1b is built before the company (D-046, 2026-11-24): reviewer
   accounts, consent, panels, earnings, segments in results and answering through a public link, in the order of
   `implementation-plan.md`, on branch `feat/reviewer-side`. Going live with it waits on the company and the lawyer's
   texts (D-046, "Not live until"). The part of Phase 2 that needs no company is done (`P2-01` to `P2-08`). Phase 1a is
@@ -136,7 +136,7 @@ hosted settings exist; payouts are not built (the user's choice: the earnings re
 
 | Task | Title | State | Updated | Note |
 |---|---|---|---|---|
-| P1B-01 | Reviewer accounts and the reviewer frame | todo | 2026-11-24 | |
+| P1B-01 | Reviewer accounts and the reviewer frame | done | 2026-11-24 | Migration `0020_reviewers.sql`: our switches (`private.settings`, `ops_setting_set`, `pnpm local:switches`), the sign-up gate's reviewer door and anonymous session (each behind its switch) and its check on the step out of anonymity, `reviewer_whoami`. The web app: `/r/giris`, the reviewer frame (phone first, three places), the home page and the middleware sending non-members and signed-out visitors of `/r` to the reviewer app's door, the account menu's switch between console and reviewer app, sign-out by door. In the browser on the local stack: a new address opened an account at `/r/giris` (door recorded), landed in the frame at 1280 and 375 wide; against the local Auth service, the reviewer door refused while closed and opened while open, the console's door refused the same address. 21 tests added (db 18, web 3 suites extended); 2 mutations of the gate, both caught |
 | P1B-02 | Profile, privacy notice, consent | todo | 2026-11-24 | |
 | P1B-03 | Panels and the `panel` audience | todo | 2026-11-24 | |
 | P1B-05 | Earnings and reward | todo | 2026-11-24 | |
@@ -300,6 +300,7 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-11-24: `P1B-01` done. Reviewer accounts at `/r/giris` behind a switch, the reviewer frame; migration `0020`.
 - 2026-11-24: D-046: the reviewer side of Phase 1b is built before the company: open reviewer accounts, consent,
   panels, earnings (record only), segments of five or more in results, public links answered without an account.
   Phase 1b detailed in `implementation-plan.md` (`P1B-01` to `P1B-13`).

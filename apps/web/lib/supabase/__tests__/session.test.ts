@@ -80,6 +80,20 @@ describe('updateSession', () => {
     }
   });
 
+  it('sends a visitor of the reviewer app to its own door, and lets the door through (D-046)', async () => {
+    const updateSession = await load();
+    for (const path of ['/r', '/r/kazanc']) {
+      const res = await updateSession(request(path));
+      expect(res.status).toBe(307);
+      expect(location(res).pathname).toBe('/r/giris');
+      expect(location(res).searchParams.get('next')).toBe(path);
+    }
+    // A path that only begins with the same letter is the console's.
+    expect(location(await updateSession(request('/rx'))).pathname).toBe('/login');
+    expect((await updateSession(request('/r/giris'))).headers.get('location')).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it('adds no `next` when the visitor asked for the home page', async () => {
     const updateSession = await load();
     expect(location(await updateSession(request('/'))).search).toBe('');

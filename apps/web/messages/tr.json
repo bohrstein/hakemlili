@@ -45,7 +45,8 @@
       "captcha": "Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar deneyin.",
       "unavailable": "Giriş servisi yanıt vermedi. Bir dakika sonra tekrar deneyin.",
       "notConfigured": "Giriş servisi bu ortamda ayarlı değil."
-    }
+    },
+    "reviewerDoor": "Reviewer olarak katılmak için buradan başlayın"
   },
   "noAccess": {
     "title": "Bu hesap bir şirkete bağlı değil",
@@ -72,7 +73,8 @@
         "system": "Sistem",
         "light": "Açık",
         "dark": "Koyu"
-      }
+      },
+      "toReviewer": "Reviewer uygulaması"
     },
     "toast": {
       "region": "Bildirimler",
@@ -1462,5 +1464,42 @@
       "html": "Yüklenen rapor"
     },
     "snapshotOf": "{study} çalışmasından"
+  },
+  "reviewer": {
+    "frame": {
+      "skip": "İçeriğe geç",
+      "nav": {
+        "label": "Reviewer uygulaması",
+        "tasks": "Görevler",
+        "earnings": "Kazanç",
+        "profile": "Profil"
+      },
+      "toConsole": "Şirket konsolu"
+    },
+    "signIn": {
+      "title": "Reviewer olarak katıl",
+      "lead": "E-posta adresine tek kullanımlık bir kod gönderiyoruz. Hesabın yoksa ilk girişte açılır.",
+      "note": "Katılmak ücretsiz. Ücretli çalışmalar bir panele katılanlara açılır.",
+      "codeLead": "{email} adresine altı haneli bir kod gönderdik. Birkaç dakika içinde gelir."
+    },
+    "tasks": {
+      "title": "Görevler",
+      "lead": "Katıldığın panellerin ve sana gönderilen bağlantıların açık görevleri.",
+      "emptyTitle": "Şu an açık görev yok",
+      "emptyBody": "Bir panele katıldığında ya da sana bir çalışma bağlantısı gönderildiğinde görevler burada listelenir."
+    },
+    "earnings": {
+      "title": "Kazanç",
+      "lead": "Ücretli çalışmalarda verdiğin her cevabın karşılığı.",
+      "emptyTitle": "Henüz kazancın yok",
+      "emptyBody": "Ücretli bir çalışmada verdiğin her cevap burada görünür; yedi gün sonra ödenebilir olur."
+    },
+    "profile": {
+      "title": "Profil",
+      "lead": "Hesabın ve sana ait bilgiler.",
+      "account": "Hesap",
+      "email": "E-posta",
+      "signOut": "Çıkış yap"
+    }
   }
 }

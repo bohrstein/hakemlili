@@ -131,6 +131,23 @@ export class Tx {
     return { id, email: email ?? '' };
   }
 
+  /** A first sign-in at the reviewer door (0020): Auth inserts the account with the form's metadata. */
+  async signUpReviewer(email: string): Promise<Person> {
+    const id = await this.value<string>(`insert into auth.users (email, raw_user_meta_data) values ($1, '{"door": "reviewer"}') returning id`, [email]);
+    return { id, email };
+  }
+
+  /** What Supabase Auth does for an anonymous sign-in: a row without an address (0020). */
+  async signUpAnonymous(): Promise<Person> {
+    const id = await this.value<string>(`insert into auth.users (email, is_anonymous) values (null, true) returning id`);
+    return { id, email: '' };
+  }
+
+  /** Sets one of our switches (0020), as the database owner. */
+  async setting(key: 'reviewer_signup' | 'public_tests', value: 'open' | 'closed'): Promise<void> {
+    await this.client.query(`select public.ops_setting_set($1, $2)`, [key, value]);
+  }
+
   async org(slug: string): Promise<string> {
     return this.value<string>(`insert into public.organizations (slug, name) values ($1, $1) returning id`, [slug]);
   }

@@ -2,8 +2,11 @@
  * Paths of the web app and the two questions asked about them: may a visitor without a session see this, and is this
  * a safe place to send someone after sign-in. Routes: docs/product/surfaces.md.
  */
-/** The key API carries its own credential, a key in the authorization header, and is never asked for a session (D-044). */
-const PUBLIC = ['/login', '/auth/', '/api/v1/'];
+/**
+ * The key API carries its own credential, a key in the authorization header, and is never asked for a session (D-044).
+ * `/r/giris` is the reviewer door: anyone may open an account there (D-046).
+ */
+const PUBLIC = ['/login', '/auth/', '/api/v1/', '/r/giris'];
 /** Tools for building the interface. They hold no data, and a production build answers 404 for them. */
 const DEVELOPMENT_ONLY = ['/dev/'];
 
@@ -30,6 +33,10 @@ export function safeNext(next: string | null | undefined): string | null {
 }
 
 export const orgPath = (slug: string, ...rest: string[]): string => ['/c', encodeURIComponent(slug), ...rest].join('/');
+
+/** The reviewer app (D-046): its home is the list of tasks; `giris` is its door. */
+export const reviewerPath = (...rest: string[]): string => ['/r', ...rest.map(encodeURIComponent)].join('/');
+export const REVIEWER_SIGN_IN = '/r/giris';
 
 /** A study's desk: its board, a group run (`g/<n>`), or the queue of a study without groups (`q`). */
 export const deskPath = (study: string, ...rest: string[]): string => ['/d', encodeURIComponent(study), ...rest].join('/');

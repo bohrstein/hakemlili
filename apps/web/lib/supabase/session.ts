@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { AUTH_CONFIGURED, SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/env';
-import { isPublicPath } from '@/lib/paths';
+import { REVIEWER_SIGN_IN, isPublicPath, reviewerPath } from '@/lib/paths';
 
 /** How long a sign-in check may take. The client retries a failing auth server for much longer than the platform allows a middleware to run. */
 const AUTH_BUDGET_MS = 6000;
@@ -14,7 +14,8 @@ function deny(request: NextRequest, reason: 'signin' | 'unavailable'): NextRespo
     return NextResponse.json({ error: reason === 'signin' ? 'not signed in' : 'sign-in service unavailable' }, { status: reason === 'signin' ? 401 : 503 });
   }
   const url = request.nextUrl.clone();
-  url.pathname = '/login';
+  // The reviewer app has its own door (D-046); everything else signs in at the console's.
+  url.pathname = path === reviewerPath() || path.startsWith(`${reviewerPath()}/`) ? REVIEWER_SIGN_IN : '/login';
   const next = path === '/' ? '' : `next=${encodeURIComponent(path + request.nextUrl.search)}`;
   url.search = [next, reason === 'unavailable' ? 'error=unavailable' : ''].filter(Boolean).join('&').replace(/^/, '?').replace(/^\?$/, '');
   return NextResponse.redirect(url);

@@ -160,3 +160,39 @@ describe('the desk pages', () => {
     }
   });
 });
+
+/**
+ * Every page of the reviewer app (D-046, docs/product/surfaces.md: `/r/...`). Its door is public; every other page asks
+ * for a person with an account itself, so a page moved out of the layout stays closed. A reviewer is no member: the
+ * reviewer app reads through the `reviewer_*` wrappers only, never a console function.
+ */
+const REVIEWER_PAGES: Record<string, 'door' | 'account'> = {
+  'r/giris': 'door',
+  'r/(app)': 'account',
+  'r/(app)/kazanc': 'account',
+  'r/(app)/profil': 'account',
+};
+const REVIEWER_READS = ['DbError', 'reviewerWhoami', 'ReviewerMe'];
+
+const reviewerPages = pageFiles(join(APP, 'r')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));
+const reviewerSources = [join(APP, 'r'), join(APP, '..', 'components', 'reviewer')].flatMap(sourceFiles);
+
+describe('the reviewer pages', () => {
+  it('are the ones listed here; the door needs no session and every other page asks for an account', () => {
+    expect(reviewerPages.map(({ page }) => page).sort()).toEqual(Object.keys(REVIEWER_PAGES).sort());
+    for (const { page, source } of reviewerPages) {
+      if (REVIEWER_PAGES[page] === 'door') expect(source, page).not.toMatch(/require(User|Reviewer|Org)\(/);
+      else expect(source, page).toMatch(/requireReviewer\(/);
+    }
+  });
+
+  it('read through the reviewer functions only', () => {
+    for (const { file, source } of reviewerSources) {
+      expect(source, file).not.toMatch(/requireOrg\(|serverSupabase\(\)\.rpc\('console_/);
+      for (const match of source.matchAll(/import (?:type )?\{([^}]*)\} from '@hakemli\/db'/g)) {
+        const names = (match[1] ?? '').split(',').map((name) => name.trim().replace(/^type /, '')).filter(Boolean);
+        for (const name of names) expect(REVIEWER_READS, `${file}: ${name}`).toContain(name);
+      }
+    }
+  });
+});

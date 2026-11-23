@@ -89,6 +89,8 @@ const DEFINER: Record<string, string> = {
   'public.ops_migrate_counts': 'ours, service role only: counts a migrated study for the report',
   'public.ops_migrate_study': 'ours, service role only: writes a migrated study, its responses and their authors and times',
   'public.ops_org_create': 'ours, service role only',
+  'public.ops_setting_set': 'ours, service role only: writes a switch of the private schema (D-046)',
+  'public.reviewer_whoami': 'reads the caller\'s own account row in auth.users: whether it is anonymous, its confirmed address',
   'public.share_media_ok': 'reads a link\'s report media and connection for a visitor holding a live link',
   'public.share_open': 'reads a sealed report and counts the opening for a visitor holding a live link',
 };
@@ -99,8 +101,11 @@ const PRIVATE_FOR_MEMBERS = ['has_role', 'is_member', 'is_storage_key', 'is_unde
 /** Public tables without `org_id`, and why. */
 const NOT_TENANT: Record<string, string> = { organizations: 'its own id is the organization' };
 
-/** `api` is a caller holding an organization key and nothing else (D-044). */
-const AUDIENCES = /^(console|desk|share|ops|api)_[a-z0-9_]+$/;
+/**
+ * `api` is a caller holding an organization key and nothing else (D-044); `reviewer` is the reviewer app and `staff` is
+ * Hakemli's own people (D-046).
+ */
+const AUDIENCES = /^(console|desk|share|ops|api|reviewer|staff)_[a-z0-9_]+$/;
 
 describe('the schema as a whole (docs/architecture/security.md, "Checklist for a change")', () => {
   it('turns row-level security on for every public table, and every tenant table has org_id', () =>

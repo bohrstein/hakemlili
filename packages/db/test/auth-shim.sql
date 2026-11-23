@@ -17,6 +17,11 @@ create table if not exists auth.users (
   created_at timestamptz not null default now()
 );
 
+-- Columns of Supabase's own table that the sign-up gate reads (0020): what the sign-in form asked for, and whether the
+-- row is an anonymous session. A local stack has them already.
+alter table auth.users add column if not exists raw_user_meta_data jsonb;
+alter table auth.users add column if not exists is_anonymous boolean not null default false;
+
 -- Only where Supabase's own are absent: a local Supabase stack already has the real ones.
 do $$
 begin

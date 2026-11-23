@@ -55,6 +55,7 @@ With Docker running:
 pnpm local:start                                         # the local Supabase stack (first run downloads images)
 pnpm local:migrate                                       # applies packages/db/migrations
 pnpm local:org deneme "Deneme Şirketi" owner@example.com  # an organization and its owner
+pnpm local:switches open                                 # reviewer sign-up and public tests (D-046)
 pnpm local:env                                           # writes apps/web/.env.local and apps/share/.env.local
 pnpm dev                                                 # web on :3030, share on :3031
 ```
@@ -86,6 +87,7 @@ To go from there to a study shared by link with the made-up data in `samples/`, 
 | `pnpm local:start`, `pnpm local:stop` | The local Supabase stack |
 | `pnpm local:migrate` | Applies every migration to the local stack (safe to repeat) |
 | `pnpm local:org <slug> "<name>" <owner e-mail>` | An organization with its owner, on the local stack |
+| `pnpm local:switches open\|closed` | Reviewer sign-up and public tests on the local stack (closed unless set, D-046) |
 | `pnpm local:env` | Writes the apps' `.env.local` from the local stack; leaves set values alone |
 | `tools/cli/bin/hakemli.mjs <command>` | The command line, with an organization key (`docs/engineering/cli.md`) |
 

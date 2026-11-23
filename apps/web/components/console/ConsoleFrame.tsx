@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import type { Membership } from '@hakemli/db';
 import { Brand, cn } from '@hakemli/ui';
-import { orgPath } from '@/lib/paths';
+import { orgPath, reviewerPath } from '@/lib/paths';
 import { OrgSwitcher } from './OrgSwitcher';
 import { UserMenu } from './UserMenu';
 
@@ -72,7 +72,7 @@ export function ConsoleFrame({ org, orgs, email, children }: { org: Membership; 
             {sections}
           </nav>
           <div className="ml-auto">
-            <UserMenu email={email} />
+            <UserMenu email={email} mode={{ href: reviewerPath(), label: t('user.toReviewer') }} />
           </div>
         </div>
         {/* On a phone the sections get a line of their own, which scrolls sideways when they outgrow it. */}

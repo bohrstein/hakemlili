@@ -70,12 +70,17 @@ As built (`0019_org_keys.sql`): owners and admins read both tables; only the fun
 
 ## Phase 1b: the reviewer side (D-046)
 
-Tables of a person, not of an organization, have no `org_id`; the schema test lists each with its reason. A reviewer
+Tables of a person, not of an organization, have no `org_id`; the schema test lists each with its reason. As built
+(`0020_reviewers.sql`): the sign-up gate also admits an account asking for the reviewer door
+(`raw_user_meta_data.door = 'reviewer'`) while `reviewer_signup` is open and an anonymous session while `public_tests` is
+open, and runs again when an anonymous session takes an address (only through the reviewer door);
+`reviewer_whoami()` gives the caller's confirmed address, whether the session is anonymous (from the account row, not the
+token) and whether they belong to an organization; `ops_setting_set(key, value)` is ours. A reviewer
 reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
 
 | Table | Key columns | Notes | Task |
 |---|---|---|---|
-| `hakemli_settings` | pk `key`; `value`, `updated_at` | Switches of ours: `reviewer_signup`, `public_tests` (`open` or `closed`, closed unless set). Not tenant data | `P1B-01` |
+| `private.settings` | pk `key`; `value`, `updated_at` | Switches of ours: `reviewer_signup`, `public_tests` (`open` or `closed`, closed unless set). In the private schema: no client reaches it. Set by `ops_setting_set` | `P1B-01` |
 | `reviewer_profiles` | pk `user_id`; `birth_year`, `gender`, `city`, `education`, `occupation`, `updated_at` | Self-declared; the person's own row | `P1B-02` |
 | `consents` | `user_id`, `kind` (`terms`,`privacy`,`demographics`), `version`, `accepted_at`, `withdrawn_at` | One row per acceptance; a withdrawal is stamped, never deleted | `P1B-02` |
 | `panels` | `org_id`, `slug`, `name`, `join_mode` (`code`,`request`), `created_by` | An organization's own panel | `P1B-03` |
