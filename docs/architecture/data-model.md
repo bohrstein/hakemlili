@@ -75,13 +75,21 @@ Tables of a person, not of an organization, have no `org_id`; the schema test li
 (`raw_user_meta_data.door = 'reviewer'`) while `reviewer_signup` is open and an anonymous session while `public_tests` is
 open, and runs again when an anonymous session takes an address (only through the reviewer door);
 `reviewer_whoami()` gives the caller's confirmed address, whether the session is anonymous (from the account row, not the
-token) and whether they belong to an organization; `ops_setting_set(key, value)` is ours. A reviewer
+token) and whether they belong to an organization; `ops_setting_set(key, value)` is ours. As built (`0021_profiles.sql`):
+`reviewer_profiles`, `consents` and `reviewer_requests` (a delete request, for ops once retention rules exist), each read
+only by its person; `private.current_consents()` names the current version of each text (core's `CURRENT_CONSENTS`, a
+test keeps them equal); `private.reviewer_ready(user)` is an account, a whole profile and a live acceptance of each
+current text; `reviewer_profile()`, `reviewer_profile_save(...)` (refused until the consent to the profile is live; an
+adult of at most a hundred), `reviewer_consent_accept(kind, version)` (the current version only),
+`reviewer_consent_withdraw(kind)` (the consent to the profile deletes the profile with it), `reviewer_request_delete()`;
+`reviewer_whoami()` gains `ready`. A reviewer
 reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
 
 | Table | Key columns | Notes | Task |
 |---|---|---|---|
 | `private.settings` | pk `key`; `value`, `updated_at` | Switches of ours: `reviewer_signup`, `public_tests` (`open` or `closed`, closed unless set). In the private schema: no client reaches it. Set by `ops_setting_set` | `P1B-01` |
-| `reviewer_profiles` | pk `user_id`; `birth_year`, `gender`, `city`, `education`, `occupation`, `updated_at` | Self-declared; the person's own row | `P1B-02` |
+| `reviewer_profiles` | pk `user_id`; `birth_year`, `gender`, `city` (plate code), `education`, `occupation`, `created_at`, `updated_at` | Self-declared; the person's own row | `P1B-02` |
+| `reviewer_requests` | `user_id`, `kind` (`delete`), `created_at`, `done_at` | What a person asked of us about their data | `P1B-02` |
 | `consents` | `user_id`, `kind` (`terms`,`privacy`,`demographics`), `version`, `accepted_at`, `withdrawn_at` | One row per acceptance; a withdrawal is stamped, never deleted | `P1B-02` |
 | `panels` | `org_id`, `slug`, `name`, `join_mode` (`code`,`request`), `created_by` | An organization's own panel | `P1B-03` |
 | `panel_members` | `org_id`, `panel_id`, `user_id`, `code` (`R-` and four characters, unique per panel), `state` (`requested`,`active`,`removed`), `joined_at` | The company sees the code, never the address | `P1B-03` |

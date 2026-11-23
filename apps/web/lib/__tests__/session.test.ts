@@ -90,7 +90,7 @@ describe('requireUser', () => {
 });
 
 describe('requireReviewer', () => {
-  const REVIEWER: ReviewerMe = { userId: '44444444-4444-4444-8444-444444444444', email: 'me@example.com', anonymous: false, member: false };
+  const REVIEWER: ReviewerMe = { userId: '44444444-4444-4444-8444-444444444444', email: 'me@example.com', anonymous: false, member: false, ready: false };
 
   it('sends a visitor without a session to the reviewer door, and back to the page they asked for', async () => {
     reviewerMock.mockResolvedValue(null);

@@ -132,6 +132,7 @@ describe('ops_setting_set', () => {
 });
 
 describe('reviewer_whoami', () => {
+  // `ready` joined in 0021 (a profile and the current texts); none of these has them.
   it('tells a reviewer, a member and an anonymous session apart', () =>
     inTx(async (t) => {
       const org = await t.org('acme');
@@ -143,11 +144,11 @@ describe('reviewer_whoami', () => {
       const visitor = await t.signUpAnonymous();
 
       await t.as(reviewer);
-      expect(await t.value(`select public.reviewer_whoami()`)).toEqual({ user_id: reviewer.id, email: 'reviewer@example.com', anonymous: false, member: false });
+      expect(await t.value(`select public.reviewer_whoami()`)).toEqual({ user_id: reviewer.id, email: 'reviewer@example.com', anonymous: false, member: false, ready: false });
       await t.as(member);
-      expect(await t.value(`select public.reviewer_whoami()`)).toEqual({ user_id: member.id, email: 'member@example.com', anonymous: false, member: true });
+      expect(await t.value(`select public.reviewer_whoami()`)).toEqual({ user_id: member.id, email: 'member@example.com', anonymous: false, member: true, ready: false });
       await t.as(visitor);
-      expect(await t.value(`select public.reviewer_whoami()`)).toEqual({ user_id: visitor.id, email: null, anonymous: true, member: false });
+      expect(await t.value(`select public.reviewer_whoami()`)).toEqual({ user_id: visitor.id, email: null, anonymous: true, member: false, ready: false });
     }));
 
   it('gives no address before it is confirmed, and refuses a visitor without a session', () =>

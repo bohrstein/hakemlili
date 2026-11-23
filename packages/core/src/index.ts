@@ -32,3 +32,4 @@ export * from './studies';
 export * from './stats';
 export * from './insights';
 export * from './reports';
+export * from './reviewer';

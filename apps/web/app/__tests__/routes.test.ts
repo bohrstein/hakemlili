@@ -169,10 +169,11 @@ describe('the desk pages', () => {
 const REVIEWER_PAGES: Record<string, 'door' | 'account'> = {
   'r/giris': 'door',
   'r/(app)': 'account',
+  'r/(app)/basla': 'account',
   'r/(app)/kazanc': 'account',
   'r/(app)/profil': 'account',
 };
-const REVIEWER_READS = ['DbError', 'reviewerWhoami', 'ReviewerMe'];
+const REVIEWER_READS = ['DbError', 'reviewerWhoami', 'ReviewerMe', 'reviewerProfile', 'ReviewerProfile', 'saveProfile', 'acceptConsent', 'withdrawConsent', 'requestDeletion'];
 
 const reviewerPages = pageFiles(join(APP, 'r')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));
 const reviewerSources = [join(APP, 'r'), join(APP, '..', 'components', 'reviewer')].flatMap(sourceFiles);

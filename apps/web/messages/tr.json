@@ -1486,7 +1486,10 @@
       "title": "Görevler",
       "lead": "Katıldığın panellerin ve sana gönderilen bağlantıların açık görevleri.",
       "emptyTitle": "Şu an açık görev yok",
-      "emptyBody": "Bir panele katıldığında ya da sana bir çalışma bağlantısı gönderildiğinde görevler burada listelenir."
+      "emptyBody": "Bir panele katıldığında ya da sana bir çalışma bağlantısı gönderildiğinde görevler burada listelenir.",
+      "notReadyTitle": "Önce profilini tamamla",
+      "notReadyBody": "Görev alabilmek için üç metni onaylaman ve profilini doldurman gerekiyor. Birkaç dakika sürer.",
+      "notReadyAction": "Profilini tamamla"
     },
     "earnings": {
       "title": "Kazanç",
@@ -1499,7 +1502,106 @@
       "lead": "Hesabın ve sana ait bilgiler.",
       "account": "Hesap",
       "email": "E-posta",
-      "signOut": "Çıkış yap"
+      "signOut": "Çıkış yap",
+      "details": "Profil bilgileri",
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "saved": "Profilin güncellendi.",
+      "notGiven": "Profilini henüz doldurmadın.",
+      "complete": "Profilini tamamla",
+      "ready": "Görev almaya hazırsın.",
+      "notReady": "Görev alabilmek için profilini ve onaylarını tamamla.",
+      "consentsTitle": "Onaylar",
+      "acceptedOn": "{date} tarihinde kabul edildi",
+      "missing": "Onaylanmadı",
+      "withdraw": "Geri çek",
+      "acceptAgain": "Onayla",
+      "withdrawTitle": "{title} geri çekilsin mi?",
+      "withdrawBody": "Yeniden onaylayana kadar görev alamazsın.",
+      "withdrawBodyDemographics": "Profil bilgilerin silinir ve yeniden verene kadar görev alamazsın.",
+      "withdrawn": "Onay geri çekildi.",
+      "dataTitle": "Verilerin",
+      "dataLead": "Hakemli’nin sende tuttuğu bilgileri indirebilir ya da hesabının silinmesini isteyebilirsin.",
+      "download": "Verilerimi indir",
+      "deleteAsk": "Hesabımın silinmesini iste",
+      "deleteTitle": "Hesabının silinmesini istiyor musun?",
+      "deleteBody": "Talebin kaydedilir ve ekibimiz hesabını ve profilini siler. Verdiğin cevaplar istatistiklerde adsız olarak kalır.",
+      "deleteConfirm": "Silinmesini iste",
+      "deleteRequested": "Silme talebin alındı."
+    },
+    "genders": {
+      "female": "Kadın",
+      "male": "Erkek",
+      "other": "Diğer",
+      "undisclosed": "Belirtmek istemiyorum"
+    },
+    "education": {
+      "primary": "İlkokul",
+      "middle": "Ortaokul",
+      "high_school": "Lise",
+      "associate": "Ön lisans",
+      "bachelor": "Lisans",
+      "master": "Yüksek lisans",
+      "doctorate": "Doktora"
+    },
+    "occupations": {
+      "student": "Öğrenci",
+      "technology": "Yazılım ve teknoloji",
+      "design": "Tasarım ve yaratıcı işler",
+      "marketing_media": "Pazarlama ve medya",
+      "education": "Eğitim",
+      "health": "Sağlık",
+      "finance": "Finans",
+      "public_sector": "Kamu",
+      "sales_service": "Satış ve hizmet",
+      "manufacturing": "Üretim ve sanayi",
+      "self_employed": "Serbest çalışıyorum",
+      "retired": "Emekli",
+      "not_working": "Çalışmıyorum",
+      "other": "Diğer"
+    },
+    "profileForm": {
+      "birthYear": "Doğum yılı",
+      "birthYearHint": "Yalnızca yıl. 18 yaşından büyük olmalısın.",
+      "gender": "Cinsiyet",
+      "city": "İl",
+      "education": "Eğitim durumu",
+      "occupation": "Meslek",
+      "choose": "Seç",
+      "problems": {
+        "birthYear": "{min} ile {max} arasında bir yıl yazın.",
+        "required": "Bunu seçin."
+      }
+    },
+    "consent": {
+      "draft": "Taslak",
+      "readFull": "Metnin tamamı",
+      "accept": "Okudum, kabul ediyorum",
+      "terms": {
+        "title": "Reviewer sözleşmesi",
+        "summary": "Gönüllü katılım, 18 yaş beyanı, gördüğün içeriklerin gizliliği ve kazanç kuralları.",
+        "body": "Hakemli'de reviewer olarak verdiğin cevaplar, şirketlerin ürettiği görsel, video, ses ve metinleri değerlendirmek için kullanılır.\n\n18 yaşından büyük olduğunu beyan edersin. Katılım gönüllüdür; istediğin zaman görev almayı bırakabilirsin.\n\nGörevlerde gördüğün içerikler yayımlanmamış olabilir. Bunları kaydetmez, paylaşmaz ve başka bir amaçla kullanmazsın.\n\nÜcretli çalışmalarda her görevin ödülü görevden önce gösterilir. Kazanç, cevaptan yedi gün sonra ve kalite kontrollerinden geçerse ödenebilir olur. Dikkatsiz ya da otomatik verilmiş cevaplar kazanç doğurmaz.\n\nBu metin taslaktır. Hukuk metni geldiğinde yeniden onayın istenir."
+      },
+      "privacy": {
+        "title": "Aydınlatma metni",
+        "summary": "Hangi bilgilerini, neden ve nerede işlediğimiz; hakların.",
+        "body": "Veri sorumlusu: şirket kurulunca adı ve adresi buraya yazılacak.\n\nİşlenen bilgiler: e-posta adresin; doğum yılın, cinsiyetin, ilin, eğitim durumun ve mesleğin; verdiğin cevaplar ve bunlara harcanan süre.\n\nAmaç: hesabını açmak, sana uygun görevleri göstermek, cevapların kalitesini denetlemek, kazancını hesaplamak ve şirketlere yalnızca en az beş kişilik gruplar hâlinde istatistik sunmak. Şirketler seni tek başına hiçbir zaman göremez.\n\nVeriler Frankfurt'taki (Almanya) sunucularda saklanır; bu, yurt dışına aktarım sayılır.\n\nHakların: bilgilerini görebilir, düzeltebilir, onayını geri çekebilir ve hesabının silinmesini isteyebilirsin. Bunları Profil sayfasından yaparsın.\n\nSaklama süreleri henüz belirlenmedi. Bu metin taslaktır. Hukuk metni geldiğinde yeniden onayın istenir."
+      },
+      "demographics": {
+        "title": "Profil bilgilerine açık rıza",
+        "summary": "Yaş, cinsiyet, il, eğitim ve meslek bilgilerinin istatistik için işlenmesi.",
+        "body": "Doğum yılın, cinsiyetin, ilin, eğitim durumun ve mesleğin, sonuçların yaş, cinsiyet ve benzeri gruplara göre incelenebilmesi için işlenir.\n\nBu bilgiler şirketlere yalnızca en az beş kişilik gruplar hâlinde gösterilir.\n\nRızanı istediğin zaman geri çekebilirsin. O anda profil bilgilerin silinir ve yeniden verene kadar görev alamazsın.\n\nBu metin taslaktır. Hukuk metni geldiğinde yeniden onayın istenir."
+      },
+      "acceptOf": "{title}: okudum, kabul ediyorum"
+    },
+    "onboarding": {
+      "title": "Başlamadan önce",
+      "lead": "Görev alabilmek için üç metni onayla ve profilini doldur. Profilin yalnızca en az beş kişilik gruplar hâlinde kullanılır.",
+      "textsTitle": "Metinler",
+      "profileTitle": "Profil",
+      "submit": "Kaydet ve başla",
+      "mustAccept": "Devam etmek için üç metni de onaylayın.",
+      "saved": "Profilin kaydedildi. Görev almaya hazırsın."
     }
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reviewerWhoami } from '../reviewer';
+import { acceptConsent, requestDeletion, reviewerProfile, reviewerWhoami, saveProfile, withdrawConsent } from '../reviewer';
 import { DbError, type RpcClient } from '../rpc';
 
 const USER = '22222222-2222-4222-8222-222222222222';
@@ -16,8 +16,8 @@ function client(answer: { data?: unknown; code?: string }) {
 
 describe('reviewerWhoami', () => {
   it('returns the caller in the names the app uses', async () => {
-    const c = client({ data: { user_id: USER, email: 'me@example.com', anonymous: false, member: true } });
-    expect(await reviewerWhoami(c)).toEqual({ userId: USER, email: 'me@example.com', anonymous: false, member: true });
+    const c = client({ data: { user_id: USER, email: 'me@example.com', anonymous: false, member: true, ready: true } });
+    expect(await reviewerWhoami(c)).toEqual({ userId: USER, email: 'me@example.com', anonymous: false, member: true, ready: true });
     expect(c.calls).toEqual([{ fn: 'reviewer_whoami', args: undefined }]);
   });
 
@@ -28,7 +28,63 @@ describe('reviewerWhoami', () => {
 
   it('passes on any other failure, and refuses an answer of the wrong shape', async () => {
     await expect(reviewerWhoami(client({ code: '08006' }))).rejects.toBeInstanceOf(DbError);
-    await expect(reviewerWhoami(client({ data: { user_id: USER, email: null, anonymous: 'no', member: false } }))).rejects.toMatchObject({ code: 'unexpected' });
-    await expect(reviewerWhoami(client({ data: { user_id: USER, email: null, anonymous: false, member: false, extra: 1 } }))).rejects.toMatchObject({ code: 'unexpected' });
+    await expect(reviewerWhoami(client({ data: { user_id: USER, email: null, anonymous: 'no', member: false, ready: false } }))).rejects.toMatchObject({ code: 'unexpected' });
+    await expect(reviewerWhoami(client({ data: { user_id: USER, email: null, anonymous: false, member: false, ready: false, extra: 1 } }))).rejects.toMatchObject({ code: 'unexpected' });
+  });
+});
+
+const PROFILE_ROW = { birth_year: 1990, gender: 'female', city: '35', education: 'bachelor', occupation: 'design', updated_at: '2026-11-24T10:00:00+00:00' };
+const CURRENT = { terms: 'draft-1', privacy: 'draft-1', demographics: 'draft-1' };
+
+describe('reviewerProfile', () => {
+  it('returns the profile, the acceptances and the current texts in the names the app uses', async () => {
+    const c = client({
+      data: {
+        profile: PROFILE_ROW,
+        consents: [{ kind: 'terms', version: 'draft-1', accepted_at: '2026-11-24T10:00:00+00:00', withdrawn_at: null }],
+        current: CURRENT,
+        delete_requested: false,
+        ready: false,
+      },
+    });
+    expect(await reviewerProfile(c)).toEqual({
+      profile: { birthYear: 1990, gender: 'female', city: '35', education: 'bachelor', occupation: 'design', updatedAt: '2026-11-24T10:00:00+00:00' },
+      consents: [{ kind: 'terms', version: 'draft-1', acceptedAt: '2026-11-24T10:00:00+00:00', withdrawnAt: null }],
+      current: CURRENT,
+      deleteRequested: false,
+      ready: false,
+    });
+    expect(c.calls).toEqual([{ fn: 'reviewer_profile', args: undefined }]);
+  });
+
+  it('has no profile until one is given, and refuses an unknown code or text', async () => {
+    expect((await reviewerProfile(client({ data: { profile: null, consents: [], current: CURRENT, delete_requested: false, ready: false } }))).profile).toBeNull();
+    await expect(reviewerProfile(client({ data: { profile: { ...PROFILE_ROW, gender: 'x' }, consents: [], current: CURRENT, delete_requested: false, ready: false } }))).rejects.toMatchObject({ code: 'unexpected' });
+    await expect(reviewerProfile(client({ data: { profile: null, consents: [{ kind: 'marketing', version: 'v', accepted_at: '2026-11-24T10:00:00+00:00', withdrawn_at: null }], current: CURRENT, delete_requested: false, ready: false } }))).rejects.toMatchObject({ code: 'unexpected' });
+  });
+
+  it('is refused to an anonymous session', async () => {
+    await expect(reviewerProfile(client({ code: '42501' }))).rejects.toMatchObject({ code: 'forbidden' });
+  });
+});
+
+describe('writing a profile and the texts', () => {
+  it('sends each call with the database\'s argument names', async () => {
+    const c = client({ data: null });
+    await saveProfile(c, { birthYear: 1990, gender: 'male', city: '06', education: 'master', occupation: 'technology' });
+    await acceptConsent(c, 'privacy', 'draft-1');
+    await withdrawConsent(c, 'demographics');
+    await requestDeletion(c);
+    expect(c.calls).toEqual([
+      { fn: 'reviewer_profile_save', args: { p_birth_year: 1990, p_gender: 'male', p_city: '06', p_education: 'master', p_occupation: 'technology' } },
+      { fn: 'reviewer_consent_accept', args: { p_kind: 'privacy', p_version: 'draft-1' } },
+      { fn: 'reviewer_consent_withdraw', args: { p_kind: 'demographics' } },
+      { fn: 'reviewer_request_delete', args: undefined },
+    ]);
+  });
+
+  it('turns the database\'s refusals into closed codes', async () => {
+    await expect(saveProfile(client({ code: '42501' }), { birthYear: 1990, gender: 'male', city: '06', education: 'master', occupation: 'technology' })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(acceptConsent(client({ code: '22023' }), 'terms', 'draft-0')).rejects.toMatchObject({ code: 'invalid' });
   });
 });

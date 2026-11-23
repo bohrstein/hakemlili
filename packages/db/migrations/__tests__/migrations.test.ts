@@ -43,8 +43,10 @@ const DEFINER: Record<string, string> = {
   'private.audit': 'writes the append-only audit log, which no member may write',
   'private.dataset_org': 'reads a dataset\'s organization for a membership check, whatever the caller may see',
   'private.email_may_join': 'reads invitations and domains across organizations for the sign-up gate',
+  'private.has_account': 'reads auth.users: whether a person has an account rather than an anonymous session (D-046)',
   'private.has_role': 'reads memberships inside the policies that protect memberships',
   'private.is_member': 'same as has_role',
+  'private.reviewer_ready': 'reads a person\'s profile and consents, which only they may read, for the desk\'s checks (D-046)',
   'private.live_link': 'reads a link by the hash of a secret for a visitor, who can read no table',
   'private.signup_gate': 'a trigger on auth.users, run by Supabase Auth',
   'private.verified_email': 'reads the confirmed address from auth.users',
@@ -90,6 +92,11 @@ const DEFINER: Record<string, string> = {
   'public.ops_migrate_study': 'ours, service role only: writes a migrated study, its responses and their authors and times',
   'public.ops_org_create': 'ours, service role only',
   'public.ops_setting_set': 'ours, service role only: writes a switch of the private schema (D-046)',
+  'public.reviewer_consent_accept': 'writes the caller\'s consent, which no client may write',
+  'public.reviewer_consent_withdraw': 'same; and deletes the caller\'s profile with the consent to it',
+  'public.reviewer_profile': 'reads the caller\'s account kind from auth.users with their profile and consents',
+  'public.reviewer_profile_save': 'writes the caller\'s profile, which no client may write',
+  'public.reviewer_request_delete': 'writes the caller\'s request',
   'public.reviewer_whoami': 'reads the caller\'s own account row in auth.users: whether it is anonymous, its confirmed address',
   'public.share_media_ok': 'reads a link\'s report media and connection for a visitor holding a live link',
   'public.share_open': 'reads a sealed report and counts the opening for a visitor holding a live link',
@@ -99,7 +106,13 @@ const DEFINER: Record<string, string> = {
 const PRIVATE_FOR_MEMBERS = ['has_role', 'is_member', 'is_storage_key', 'is_under_prefix', 'verified_email'];
 
 /** Public tables without `org_id`, and why. */
-const NOT_TENANT: Record<string, string> = { organizations: 'its own id is the organization' };
+const NOT_TENANT: Record<string, string> = {
+  organizations: 'its own id is the organization',
+  // A reviewer's own rows (D-046): a person's, not an organization's; each reads only their own.
+  consents: 'a person\'s acceptances of our texts',
+  reviewer_profiles: 'a person\'s self-declared profile',
+  reviewer_requests: 'a person\'s requests about their data',
+};
 
 /**
  * `api` is a caller holding an organization key and nothing else (D-044); `reviewer` is the reviewer app and `staff` is
@@ -116,7 +129,7 @@ describe('the schema as a whole (docs/architecture/security.md, "Checklist for a
         from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'`);
       expect(tables.length).toBeGreaterThan(10);
       expect(tables.filter((table) => !table.rls).map((table) => table.name)).toEqual([]);
-      expect(tables.filter((table) => !table.tenant).map((table) => table.name)).toEqual(Object.keys(NOT_TENANT));
+      expect(tables.filter((table) => !table.tenant).map((table) => table.name).sort()).toEqual(Object.keys(NOT_TENANT).sort());
     }));
 
   it('gives the API roles nothing on a table but select, and a visitor not even that', () =>
