@@ -114,7 +114,8 @@ describe('a study\'s audience', () => {
         expect(validateSpec(spec).ok).toBe(false);
         expect(await t.value(`select private.study_spec_problem($1::jsonb, 'single')`, [JSON.stringify(spec)])).toBe('audience');
       }
-      expect(await t.value(`select private.study_spec_problem($1::jsonb, 'single')`, [JSON.stringify({ ...SINGLE, audience: { kind: 'link' } })])).toBe('audience');
+      // An audience nobody defined (a public link became one in 0025).
+      expect(await t.value(`select private.study_spec_problem($1::jsonb, 'single')`, [JSON.stringify({ ...SINGLE, audience: { kind: 'everyone' } })])).toBe('audience');
       // A panel study carries its reward (0023).
       expect(await t.value(`select private.study_spec_problem($1::jsonb, 'single')`, [JSON.stringify({ ...SINGLE, audience, reward: { per_task_minor: 25, currency: 'TRY' } })])).toBeNull();
       // The column holds nothing else either.

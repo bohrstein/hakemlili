@@ -24,17 +24,20 @@ export function panelTerms(form: FormDefinition): PanelTerms {
   return { estimate: { seconds_per_task: seconds }, reward: { per_task_minor: rewardPerTask(seconds), currency: REVIEWER_RATE.currency } };
 }
 
-const isPanel = (spec: Record<string, unknown>): boolean =>
-  typeof spec.audience === 'object' && spec.audience !== null && (spec.audience as { kind?: unknown }).kind === 'panel';
+const audienceOf = (spec: Record<string, unknown>): unknown =>
+  typeof spec.audience === 'object' && spec.audience !== null ? (spec.audience as { kind?: unknown }).kind : 'internal';
 
 /**
- * The spec as it is saved: a panel study carries the estimate and reward of its form, always the current ones; any
- * other study carries neither. The console and the command line both save through this, so a study never pays by an
- * estimate its form has outgrown.
+ * The spec as it is saved: a panel study carries the estimate and reward of its form, always the current ones; a study
+ * open to a public link carries the estimate only (it pays nothing); the team's own study carries neither. The console
+ * and the command line both save through this, so a study never pays by an estimate its form has outgrown.
  */
 export function withPanelTerms(spec: Record<string, unknown>, form: FormDefinition): Record<string, unknown> {
   const { estimate: _estimate, reward: _reward, ...rest } = spec;
   void _estimate;
   void _reward;
-  return isPanel(spec) ? { ...rest, ...panelTerms(form) } : rest;
+  const kind = audienceOf(spec);
+  if (kind === 'panel') return { ...rest, ...panelTerms(form) };
+  if (kind === 'link') return { ...rest, estimate: panelTerms(form).estimate };
+  return rest;
 }

@@ -61,7 +61,9 @@ pnpm dev
 
 1. Open <http://localhost:3030>, enter `owner@example.com`, read the code at <http://127.0.0.1:55424>, enter it.
    A reviewer joins at <http://localhost:3030/r/giris> with any address while the switches are open
-   (`pnpm local:switches open`; D-046). The hosted project keeps them closed.
+   (`pnpm local:switches open`; D-046), and a study's public link (`/t/<token>`) is answered without an account (the
+   local Auth service allows anonymous sign-in, `supabase/config.toml`; after changing that file, `pnpm local:stop` and
+   `pnpm local:start`). The hosted project keeps both switches closed.
 2. **Veri → Bağlantılar:** add a connection (any bucket name, region and folder: nothing is read from it for text).
 3. **Veri → Veri setleri:** create a dataset on it, then **İçe aktar → Bilgisayarımda** and pick
    `samples/destek-yanitlari.jsonl`. Confirm the fields on the **Alanlar** tab.

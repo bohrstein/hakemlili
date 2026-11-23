@@ -21,6 +21,8 @@ create table if not exists auth.users (
 -- row is an anonymous session. A local stack has them already.
 alter table auth.users add column if not exists raw_user_meta_data jsonb;
 alter table auth.users add column if not exists is_anonymous boolean not null default false;
+-- An address waiting to be confirmed, as Auth keeps it while an anonymous session takes one (0025).
+alter table auth.users add column if not exists email_change text;
 
 -- Only where Supabase's own are absent: a local Supabase stack already has the real ones.
 do $$

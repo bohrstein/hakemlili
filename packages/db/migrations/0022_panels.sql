@@ -25,8 +25,11 @@ as $$
       and (p_audience ->> 'panel') ~ '^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$'), false)
 $$;
 
+-- `not valid`: every new or changed row is checked, by the function as it is then; rows already there are not checked
+-- again here. Applying the migrations once more over a database that later migrations widened (a public link, 0025)
+-- would otherwise judge those rows by this file's narrower function. Every row before this file was `internal`.
 alter table public.studies drop constraint if exists studies_audience_check;
-alter table public.studies add constraint studies_audience_check check (private.audience_ok(audience));
+alter table public.studies add constraint studies_audience_check check (private.audience_ok(audience)) not valid;
 
 create or replace function private.study_spec_problem(p_spec jsonb, p_layout text) returns text
 language plpgsql immutable set search_path = ''

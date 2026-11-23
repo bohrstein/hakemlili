@@ -11,6 +11,7 @@ import { deskPath, orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
 import { PreviewPanel } from './PreviewPanel';
+import { StudyLinks } from './StudyLinks';
 import { StudyStatus } from './StudyStatus';
 import { StudyTabs } from './StudyTabs';
 import { useDuration, usePresetName } from './words';
@@ -23,7 +24,7 @@ const PREVIEW_KEY = 'P';
  * its spec, the desk as a reviewer sees it, and the moves left in its life (docs/product/studies.md, "Lifecycle").
  * Changing a published study means duplicating it: the copy is a draft with the same spec.
  */
-export function StudyOverview({ org, viewer, initial, spend = null }: { org: Membership; viewer: string; initial: StudyRecord; spend?: StudySpend | null }) {
+export function StudyOverview({ org, viewer, initial, spend = null, origin = '' }: { org: Membership; viewer: string; initial: StudyRecord; spend?: StudySpend | null; origin?: string }) {
   const t = useTranslations('studies.overview');
   const tStudies = useTranslations('studies');
   const tCommon = useTranslations('common');
@@ -64,6 +65,7 @@ export function StudyOverview({ org, viewer, initial, spend = null }: { org: Mem
   const responsesPerTask = typeof spec.responses_per_task === 'number' ? spec.responses_per_task : 1;
   const shared = spec.response_mode === 'shared';
   const panelSlug = (study.spec as { audience?: { kind?: string; panel?: string } }).audience?.kind === 'panel' ? ((study.spec as { audience: { panel?: string } }).audience.panel ?? '') : null;
+  const linked = (study.spec as { audience?: { kind?: string } }).audience?.kind === 'link';
   const locale = useLocale();
   const moneyLocale = isLocale(locale) ? locale : 'tr';
   const pairing = spec.pairing as { compare?: string[]; all_pairs?: true; hidden_reference?: string } | undefined;
@@ -111,7 +113,7 @@ export function StudyOverview({ org, viewer, initial, spend = null }: { org: Mem
             )}
             {/* Every member takes internal studies (surfaces.md, "Roles in a company"): the way to the desk, while it takes answers.
                 A panel's study is its panel's to take, not the team's (D-046). */}
-            {(study.status === 'published' || study.status === 'paused') && panelSlug === null && (
+            {(study.status === 'published' || study.status === 'paused') && panelSlug === null && !linked && (
               <Link href={deskPath(study.id)} className={buttonClass({ variant: 'secondary' })}>
                 {t('desk')}
               </Link>
@@ -126,6 +128,11 @@ export function StudyOverview({ org, viewer, initial, spend = null }: { org: Mem
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
+          {linked && study.status !== 'draft' && (
+            <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
+              <StudyLinks studyId={study.id} edits={hasRole(org.role, 'editor') && study.status !== 'closed'} origin={origin} />
+            </div>
+          )}
           <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 sm:p-6">
             <h2 className="type-heading text-ink">{t('form')}</h2>
             <ol className="flex flex-col gap-3">
@@ -156,7 +163,7 @@ export function StudyOverview({ org, viewer, initial, spend = null }: { org: Mem
               {shared ? t('shared') : t('independent')}
             </Figure>
             <Figure label={t('audience')} text>
-              {panelSlug === null ? t('internal') : t('panelAudience', { name: panelSlug })}
+              {linked ? t('linkAudience') : panelSlug === null ? t('internal') : t('panelAudience', { name: panelSlug })}
             </Figure>
             {spend && spend.rewardMinor !== null && spend.currency !== null && (
               <>

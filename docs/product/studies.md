@@ -78,7 +78,7 @@ grouping: { size: 100, seed: nov-1, balance_by: [family] }
 | `dataset`, `slice` | Which items. `dataset` is the dataset's slug. `slice` may be a definition (frozen at publish) or the name of a frozen slice |
 | `form` | A preset key with overrides, or a full form definition |
 | `pairing` | For `pair` and `set` layouts: which variants meet. A pair: `compare: [x, y]`, or `all_pairs: true`. A set: `compare` with as many variants as the form shows (3 to 8), each once; a set whose items are each scored (`multi_ref`) may add `hidden_reference`, one of the compared variants that is the reference itself |
-| `audience` | `{ kind: internal }`, or `{ kind: panel, panel: <slug> }`, one of the organization's panels (built, `P1B-03`, D-046): a panel study is a queue of independent answers, with no `grouping` and no `shared` mode; `{ kind: link }` comes with `P1B-12` |
+| `audience` | `{ kind: internal }`, or `{ kind: panel, panel: <slug> }`, one of the organization's panels (built, `P1B-03`, D-046): a panel study is a queue of independent answers, with no `grouping` and no `shared` mode; or `{ kind: link }`, whoever holds one of the study's public links, with or without an account (built, `P1B-12`): also a queue, freezing its estimate, paying nothing |
 | `responses_per_task` | How many different reviewers answer each task (independent mode) |
 | `response_mode` | `independent` or `shared`, see below |
 | `grouping` | Optional. Deal tasks into fixed groups a reviewer takes whole: `{ size, seed?, balance_by? }` |

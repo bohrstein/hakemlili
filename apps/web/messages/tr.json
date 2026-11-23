@@ -1097,7 +1097,9 @@
         "whichPanel": "Hangi panel",
         "panelOption": "{name} ({active} aktif kişi)",
         "panelSummary": "Panel · {name}",
-        "noPanel": "Bir panele açmak için önce <link>bir panel oluşturun</link>."
+        "noPanel": "Bir panele açmak için önce <link>bir panel oluşturun</link>.",
+        "link": "Bağlantı",
+        "linkHint": "Bağlantıyı alan herkes çözer, hesapla ya da hesapsız. Ödeme yok; hesapsız cevaplar ayrı sayılır."
       },
       "advanced": {
         "title": "Gruplar ve sıra",
@@ -1226,12 +1228,37 @@
       "panelAudience": "Panel · {name}",
       "reward": "Görev başına ödül",
       "spent": "Ödenen",
-      "spentOf": "{spent} / {planned}"
+      "spentOf": "{spent} / {planned}",
+      "linkAudience": "Bağlantı"
     },
     "tabs": {
       "label": "Çalışma",
       "overview": "Özet",
       "results": "Sonuçlar"
+    },
+    "links": {
+      "title": "Bağlantılar",
+      "lead": "Bağlantıyı alan herkes bu çalışmayı çözer; hesabı olmayan da. Bir bağlantı yalnızca oluşturulduğunda görünür.",
+      "create": "Bağlantı oluştur",
+      "createLead": "İstersen bir kişinin en fazla kaç görev alacağını sınırla.",
+      "capLabel": "Kişi başına en fazla görev",
+      "capHint": "Boş bırakılırsa sınır yok.",
+      "madeTitle": "Bağlantı hazır",
+      "madeLead": "Bağlantı yalnızca şimdi görünür. Kopyalayıp paylaşın.",
+      "link": "Bağlantı",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı.",
+      "done": "Tamam",
+      "empty": "Henüz bağlantı yok.",
+      "visitors": "Açan kişi",
+      "cap": "Sınır",
+      "noCap": "Sınırsız",
+      "capOf": "Kişi başına {cap} görev",
+      "revoke": "İptal et",
+      "revoked": "Bağlantı iptal edildi.",
+      "revokedOn": "{date} tarihinde iptal edildi",
+      "actions": "İşlemler",
+      "prefix": "/t/{prefix}…"
     }
   },
   "results": {
@@ -1507,7 +1534,9 @@
       "title": "Reviewer olarak katıl",
       "lead": "E-posta adresine tek kullanımlık bir kod gönderiyoruz. Hesabın yoksa ilk girişte açılır.",
       "note": "Katılmak ücretsiz. Ücretli çalışmalar bir panele katılanlara açılır.",
-      "codeLead": "{email} adresine altı haneli bir kod gönderdik. Birkaç dakika içinde gelir."
+      "codeLead": "{email} adresine altı haneli bir kod gönderdik. Birkaç dakika içinde gelir.",
+      "keepTitle": "Cevaplarını koru",
+      "keepLead": "Bir e-posta adresi ver; hesabın açılır ve hesapsız verdiğin cevaplar seninle kalır."
     },
     "tasks": {
       "title": "Görevler",
@@ -1741,5 +1770,27 @@
       "copied": "Kopyalandı.",
       "done": "Tamam"
     }
+  },
+  "publicTest": {
+    "title": "Açık test",
+    "from": "{org} soruyor",
+    "lead": "Kısa bir değerlendirme. Her görevde bir çıktıya bakıp soruyu cevaplarsın.",
+    "leadTimed": "Kısa bir değerlendirme, yaklaşık {minutes} dakika. Her görevde bir çıktıya bakıp soruyu cevaplarsın.",
+    "adult": "Katılmak için 18 yaşından büyük olmalısın.",
+    "noAccountNote": "Hesap açmadan katılırsan yalnızca cevapların ve istersen yaş aralığın ile cinsiyetin saklanır. Hesapsız katılım ücretli değildir.",
+    "startWithout": "Hesap açmadan başla",
+    "start": "Başla",
+    "withAccount": "Hesabınla katıl",
+    "traitsTitle": "İstersen kendinden bahset",
+    "traitsLead": "Yaş aralığın ve cinsiyetin, sonuçların gruplara göre okunmasına yardım eder. İkisi de isteğe bağlı; şirket seni hiçbir zaman tek başına görmez.",
+    "age": "Yaş aralığı",
+    "gender": "Cinsiyet",
+    "preferNot": "Belirtmek istemiyorum",
+    "continue": "Devam",
+    "skip": "Geç",
+    "goneTitle": "Bu bağlantı açık değil",
+    "gone": "Bağlantı iptal edilmiş, çalışma kapanmış ya da adres yanlış olabilir. Bağlantıyı gönderen kişiye sorun.",
+    "keepTitle": "Hesap açmadan cevaplıyorsun.",
+    "keepBody": "Cevapların seninle kalsın istersen <link>bir e-posta adresiyle hesap aç</link>."
   }
 }

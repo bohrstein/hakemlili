@@ -22,10 +22,13 @@ const ENTER_KEY = 'Enter';
  * `door: 'reviewer'` is the reviewer app's door (D-046): the request asks the database for a reviewer account, which it
  * opens for any address while reviewer sign-up is open. The console's door stays by invitation.
  */
-export function LoginForm({ next, unavailable, door = 'console' }: { next: string | null; unavailable: boolean; door?: 'console' | 'reviewer' }) {
+export function LoginForm({ next, unavailable, door = 'console', keep = false }: { next: string | null; unavailable: boolean; door?: 'console' | 'reviewer'; keep?: boolean }) {
   const t = useTranslations('login');
   const r = useTranslations('reviewer.signIn');
   const reviewer = door === 'reviewer';
+  // `keep`: an anonymous session of a public test takes this address and stays the same person, with its answers
+  // (D-046). The code then confirms the address change instead of signing in.
+  const keeps = reviewer && keep;
   const locale = useLocale();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
@@ -50,10 +53,12 @@ export function LoginForm({ next, unavailable, door = 'console' }: { next: strin
   async function requestCode(address: string): Promise<boolean> {
     setBusy(true);
     setProblem(null);
-    const { error } = await browserSupabase().auth.signInWithOtp({
-      email: address,
-      options: { shouldCreateUser: true, ...(reviewer ? { data: { door: 'reviewer' } } : {}), ...(captcha ? { captchaToken: captcha } : {}) },
-    });
+    const { error } = keeps
+      ? await browserSupabase().auth.updateUser({ email: address })
+      : await browserSupabase().auth.signInWithOtp({
+          email: address,
+          options: { shouldCreateUser: true, ...(reviewer ? { data: { door: 'reviewer' } } : {}), ...(captcha ? { captchaToken: captcha } : {}) },
+        });
     turnstile.current?.reset();
     setBusy(false);
     const outcome = requestOutcome(error);
@@ -83,7 +88,7 @@ export function LoginForm({ next, unavailable, door = 'console' }: { next: strin
     if (digits.length !== CODE_LENGTH || busy) return;
     setBusy(true);
     setProblem(null);
-    const { error } = await browserSupabase().auth.verifyOtp({ email, token: digits, type: 'email' });
+    const { error } = await browserSupabase().auth.verifyOtp({ email, token: digits, type: keeps ? 'email_change' : 'email' });
     const outcome = verifyOutcome(error);
     if (outcome === 'ok') {
       // A full page load, so the server sees the new session and can turn invitations into memberships.
@@ -166,8 +171,8 @@ export function LoginForm({ next, unavailable, door = 'console' }: { next: strin
     // `post`: if the form is sent before the page has woken up, the address must not end up in the URL.
     <form key="email" method="post" className="flex flex-col gap-6" onSubmit={submitEmail} noValidate>
       <div className="flex flex-col gap-3">
-        <h1 className="type-title text-ink">{reviewer ? r('title') : t('title')}</h1>
-        <p className="text-base text-muted">{reviewer ? r('lead') : t('lead')}</p>
+        <h1 className="type-title text-ink">{keeps ? r('keepTitle') : reviewer ? r('title') : t('title')}</h1>
+        <p className="text-base text-muted">{keeps ? r('keepLead') : reviewer ? r('lead') : t('lead')}</p>
       </div>
       <Field label={t('email')} error={problem === 'invalidEmail' ? t('problems.invalidEmail') : undefined}>
         <Input type="email" name="email" autoComplete="email" autoFocus required value={email} disabled={busy} onChange={(event) => setEmail(event.target.value)} />

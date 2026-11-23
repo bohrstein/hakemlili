@@ -82,7 +82,10 @@ describe('parseSpec', () => {
     expect(problems({ ...queue, audience: { kind: 'panel', panel: 'Not A Slug' } })).toEqual(['bad_value@audience.panel']);
     expect(problems({ ...queue, audience: { kind: 'panel', panel: 'x', extra: 1 } })).toEqual(['unknown_key@audience.extra']);
     expect(problems({ ...queue, audience: { kind: 'internal', panel: 'x' } })).toEqual(['unknown_key@audience.panel']);
-    expect(problems({ ...queue, audience: { kind: 'link' } })).toEqual(['bad_value@audience.kind']);
+    expect(problems({ ...queue, audience: { kind: 'link' } })).toEqual([]);
+    expect(problems({ ...queue, audience: { kind: 'link', panel: 'x' } })).toEqual(['unknown_key@audience.panel']);
+    expect(problems({ ...queue, audience: { kind: 'everyone' } })).toEqual(['bad_value@audience.kind']);
+    expect(problems({ ...queue, audience: { kind: 'link' }, grouping: { size: 10 } })).toEqual(['bad_value@audience']);
     // No groups, no shared decision.
     expect(problems({ ...queue, audience: { kind: 'panel', panel: 'x' }, grouping: { size: 10 } })).toEqual(['bad_value@audience']);
     expect(problems({ ...queue, audience: { kind: 'panel', panel: 'x' }, response_mode: 'shared', responses_per_task: 1 })).toEqual(['bad_value@audience']);

@@ -98,3 +98,14 @@ As built (`P1B-03`): `/r` lists the published studies of the panels the person i
 the way into each one's desk (a person who is not ready sees them but cannot start); then their panels with their code
 and state, and a field for a code. `/r/katil/<code>` shows the code and joins its panel when asked; every code that
 opens nothing gets one answer. A panel study is taken on the same desk as an internal one.
+
+## Public link (D-046)
+
+As built (`P1B-12`): `/t/<token>` needs no session. It names the study, who asks and how long it takes, says that one
+must be over 18 and that answering without an account is not paid, and lets the visitor in with their account (the
+reviewer door, back to the link) or without one (an anonymous session, behind Turnstile where it is set up). An
+anonymous visitor may then give an age range and a gender, or skip; the desk is the same desk. On the study's board an
+anonymous visitor is offered to keep their answers by taking an address: the reviewer door then confirms the address
+with a code (`updateUser` and `email_change`), and they stay the same person. Every token that opens nothing gets one
+page. In the console a link study's overview lists its links (prefix, how many opened, the cap), makes one (shown
+once, as the full address) and revokes one; the editor offers "Bağlantı" as an audience.

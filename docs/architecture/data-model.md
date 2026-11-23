@@ -102,7 +102,16 @@ spent, planned; no reviewer named). As built (`0024_segments.sql`): `response_se
 read by no client; withdrawing the consent to the profile clears the bands of past answers. `console_insight` takes
 `segment:age|gender|city|education|occupation|participant` as dimensions and filters, leaves out every group with fewer
 than five people whenever a segment is used, says how many groups it left out (`hidden`), and refuses a breakdown or
-filter by reviewer, and names no reviewer in a list, for a study that is not the organization's own. A reviewer
+filter by reviewer, and names no reviewer in a list, for a study that is not the organization's own. As built
+(`0025_public_tests.sql`): the audience `{kind: link}` (a queue, with a frozen estimate and no reward); `study_links`
+(a 32-character token, 160 bits, shown once, kept as its sha256 and first six characters; an optional cap of tasks a
+person, kept by a trigger on `assignments`); `link_visitors` (who opened a link, with an anonymous visitor's optional
+age range and gender, which become their answers' segment); `desk_link_peek(token)` (the one function a visitor without
+a session may call besides the share and key functions), `desk_link_open(token)`, `desk_link_traits(...)`,
+`console_study_link_create`, `console_study_link_revoke`, `console_study_links`; `desk_study`'s link branch (a visitor,
+while a link is live). The sign-up gate also takes the address an anonymous session is confirming (`email_change`),
+which is how Auth does it. The audience check of 0022 is added `not valid`, so applying the migrations again over a
+database with link studies works. A reviewer
 reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
 
 | Table | Key columns | Notes | Task |

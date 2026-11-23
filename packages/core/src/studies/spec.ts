@@ -61,8 +61,9 @@ export type StudySpec = {
   form: Record<string, unknown>;
   pairing?: Pairing;
   /**
-   * Who answers: the organization's own members (`internal`), or the people of one of its panels (`panel`, by the
-   * panel's slug; D-046). A panel study is a queue: independent answers and no groups.
+   * Who answers: the organization's own members (`internal`), the people of one of its panels (`panel`, by the panel's
+   * slug), or whoever holds one of its public links (`link`), with or without an account (D-046). A panel or link study
+   * is a queue: independent answers and no groups.
    */
   audience: Audience;
   /** A panel study's estimate and reward, frozen with it (`panelTerms`, D-046); none on any other study. */
@@ -75,7 +76,7 @@ export type StudySpec = {
   seed: string;
 };
 
-export type Audience = { kind: 'internal' } | { kind: 'panel'; panel: string };
+export type Audience = { kind: 'internal' } | { kind: 'panel'; panel: string } | { kind: 'link' };
 
 export type StudyProblemCode =
   | SliceProblemCode
@@ -175,6 +176,7 @@ const schema = z
       .discriminatedUnion('kind', [
         z.object({ kind: z.literal('internal') }).strict(),
         z.object({ kind: z.literal('panel'), panel: z.string().regex(DATASET_SLUG) }).strict(),
+        z.object({ kind: z.literal('link') }).strict(),
       ])
       .default({ kind: 'internal' }),
     estimate: z.object({ seconds_per_task: z.number().int().min(1).max(SPEC_LIMITS.secondsPerTask) }).strict().optional(),
@@ -193,10 +195,11 @@ const schema = z
     if (spec.response_mode === 'shared' && spec.responses_per_task !== 1) custom(ctx, 'bad_value', ['responses_per_task']);
     // A panel study is a queue of independent answers: no groups to hold, no shared decision, so a panel's people never
     // meet each other on the board (D-046).
-    if (spec.audience.kind === 'panel' && (spec.grouping !== undefined || spec.response_mode === 'shared')) custom(ctx, 'bad_value', ['audience']);
-    // A reward is paid by a panel study only; the database asks a panel study for one (`withPanelTerms` writes it).
+    if (spec.audience.kind !== 'internal' && (spec.grouping !== undefined || spec.response_mode === 'shared')) custom(ctx, 'bad_value', ['audience']);
+    // A reward is paid by a panel study only; the database asks a panel study for one (`withPanelTerms` writes it). A
+    // study open to a link freezes its estimate too, to tell a visitor how long it takes.
     if (spec.audience.kind !== 'panel' && spec.reward !== undefined) custom(ctx, 'bad_value', ['reward']);
-    if (spec.audience.kind !== 'panel' && spec.estimate !== undefined) custom(ctx, 'bad_value', ['estimate']);
+    if (spec.audience.kind === 'internal' && spec.estimate !== undefined) custom(ctx, 'bad_value', ['estimate']);
   });
 
 function problemOf(issue: z.ZodIssue): StudyProblem {

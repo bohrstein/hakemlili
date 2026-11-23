@@ -32,6 +32,13 @@ describe('panelTerms and withPanelTerms', () => {
     expect(panelTerms(binary)).toEqual({ estimate: { seconds_per_task: seconds }, reward: { per_task_minor: rewardPerTask(seconds), currency: 'TRY' } });
   });
 
+  it('write only the estimate on a study open to a link: it pays nothing', () => {
+    const link = { ...BASE, audience: { kind: 'link' } };
+    expect(withPanelTerms({ ...link, reward: { per_task_minor: 1, currency: 'TRY' } }, binary)).toEqual({ ...link, estimate: panelTerms(binary).estimate });
+    expect(parseSpec(withPanelTerms(link, binary)).ok).toBe(true);
+    expect(parseSpec({ ...link, reward: { per_task_minor: 5, currency: 'TRY' } }).ok).toBe(false);
+  });
+
   it('write them on a panel study, replacing stale ones, and take them off any other study', () => {
     const filled = withPanelTerms({ ...PANEL, reward: { per_task_minor: 1, currency: 'TRY' } }, binary);
     expect(filled).toEqual({ ...PANEL, ...panelTerms(binary) });
@@ -51,6 +58,7 @@ describe('the spec', () => {
     expect(problems({ ...PANEL, estimate: { seconds_per_task: 30 }, reward: { per_task_minor: 150, currency: 'TRY' } })).toEqual([]);
     expect(problems({ ...BASE, reward: { per_task_minor: 150, currency: 'TRY' } })).toEqual(['bad_value@reward']);
     expect(problems({ ...BASE, estimate: { seconds_per_task: 30 } })).toEqual(['bad_value@estimate']);
+    expect(problems({ ...BASE, audience: { kind: 'link' }, estimate: { seconds_per_task: 30 } })).toEqual([]);
   });
 
   it('takes a reward of whole kuruş up to 1,000 TL, in lira only', () => {

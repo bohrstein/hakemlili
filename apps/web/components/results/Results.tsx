@@ -52,7 +52,8 @@ export function Results({ org, study }: { org: Membership; study: StudyRecord })
 
   // A person is named only among the organization's own members; a panel's answers break down by the people's bands
   // instead, in groups of five or more (D-046).
-  const internal = (study.spec.audience as { kind?: string } | undefined)?.kind !== 'panel';
+  const kind = (study.spec.audience as { kind?: string } | undefined)?.kind ?? 'internal';
+  const internal = kind === 'internal';
   const dimensions: InsightDimension[] = [
     ...(fields.data ?? []).filter((field) => field.isDimension).map((field) => `field:${field.key}` as const),
     ...(pair ? [] : (['variant'] as const)),

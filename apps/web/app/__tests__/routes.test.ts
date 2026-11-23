@@ -216,3 +216,27 @@ describe('the reviewer pages', () => {
     }
   });
 });
+
+/**
+ * A study's public link (D-046): `/t/<token>` needs no session and asks for none, so a visitor without an account gets
+ * in. It reads only what a link opens: the peek, the opening and an anonymous visitor's traits.
+ */
+const PUBLIC_TEST_PAGES = ['t/[token]'];
+const PUBLIC_TEST_READS = ['DbError', 'peekLink', 'openLink', 'setLinkTraits', 'LinkPeek'];
+
+describe('the public test pages', () => {
+  it('are the ones listed here, and none asks for a session or an organization', () => {
+    const pages = pageFiles(join(APP, 't')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));
+    expect(pages.map(({ page }) => page).sort()).toEqual([...PUBLIC_TEST_PAGES].sort());
+    for (const { page, source } of pages) expect(source, page).not.toMatch(/require(User|Reviewer|Org)\(/);
+  });
+
+  it('read through the link functions only', () => {
+    for (const { file, source } of [join(APP, 't'), join(APP, '..', 'components', 'public')].flatMap(sourceFiles)) {
+      for (const match of source.matchAll(/import (?:type )?\{([^}]*)\} from '@hakemli\/db'/g)) {
+        const names = (match[1] ?? '').split(',').map((name) => name.trim().replace(/^type /, '')).filter(Boolean);
+        for (const name of names) expect(PUBLIC_TEST_READS, `${file}: ${name}`).toContain(name);
+      }
+    }
+  });
+});

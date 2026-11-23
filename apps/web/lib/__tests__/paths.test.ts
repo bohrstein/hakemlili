@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REVIEWER_SIGN_IN, fromOurOwnPage, isPublicPath, orgPath, reviewerPath, safeNext } from '../paths';
+import { REVIEWER_SIGN_IN, fromOurOwnPage, isPublicPath, orgPath, publicTestPath, reviewerPath, safeNext } from '../paths';
 
 describe('isPublicPath', () => {
   it('opens the sign-in pages and the key API, and nothing else', () => {
@@ -79,5 +79,15 @@ describe('reviewerPath', () => {
     // The door is no place to come back to after signing in.
     expect(safeNext(REVIEWER_SIGN_IN)).toBeNull();
     expect(safeNext(reviewerPath('kazanc'))).toBe('/r/kazanc');
+  });
+});
+
+describe('a public link', () => {
+  it('needs no session, and is a place to come back to after signing in (D-046)', () => {
+    expect(publicTestPath('abc def')).toBe('/t/abc%20def');
+    expect(isPublicPath('/t/abc')).toBe(true);
+    expect(isPublicPath('/tx')).toBe(false);
+    expect(safeNext('/t/abc')).toBe('/t/abc');
+    for (const path of ['/login', '/auth/complete', '/r/giris', '/api/v1/whoami']) expect(safeNext(path)).toBeNull();
   });
 });

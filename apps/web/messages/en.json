@@ -1097,7 +1097,9 @@
         "whichPanel": "Which panel",
         "panelOption": "{name} ({active} active)",
         "panelSummary": "Panel · {name}",
-        "noPanel": "To open it to a panel, first <link>create a panel</link>."
+        "noPanel": "To open it to a panel, first <link>create a panel</link>.",
+        "link": "Link",
+        "linkHint": "Anyone with the link answers, with or without an account. Nobody is paid; answers without an account are counted apart."
       },
       "advanced": {
         "title": "Groups and order",
@@ -1226,12 +1228,37 @@
       "panelAudience": "Panel · {name}",
       "reward": "Reward per task",
       "spent": "Earned",
-      "spentOf": "{spent} of {planned}"
+      "spentOf": "{spent} of {planned}",
+      "linkAudience": "Link"
     },
     "tabs": {
       "label": "Study",
       "overview": "Overview",
       "results": "Results"
+    },
+    "links": {
+      "title": "Links",
+      "lead": "Anyone with a link takes this study, even without an account. A link is shown only when it is made.",
+      "create": "Create link",
+      "createLead": "If you like, limit how many tasks one person takes.",
+      "capLabel": "Most tasks a person",
+      "capHint": "Empty means no limit.",
+      "madeTitle": "Link ready",
+      "madeLead": "The link is shown only now. Copy it and share it.",
+      "link": "Link",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "done": "Done",
+      "empty": "No links yet.",
+      "visitors": "Opened by",
+      "cap": "Limit",
+      "noCap": "No limit",
+      "capOf": "{cap} tasks a person",
+      "revoke": "Revoke",
+      "revoked": "Link revoked.",
+      "revokedOn": "Revoked on {date}",
+      "actions": "Actions",
+      "prefix": "/t/{prefix}…"
     }
   },
   "results": {
@@ -1507,7 +1534,9 @@
       "title": "Join as a reviewer",
       "lead": "We send a one-time code to your e-mail address. If you have no account, it is opened at your first sign-in.",
       "note": "Joining is free. Paid studies are open to people in a panel.",
-      "codeLead": "We sent a six-digit code to {email}. It arrives within a few minutes."
+      "codeLead": "We sent a six-digit code to {email}. It arrives within a few minutes.",
+      "keepTitle": "Keep your answers",
+      "keepLead": "Give an e-mail address; your account opens and the answers you gave without one stay with you."
     },
     "tasks": {
       "title": "Tasks",
@@ -1741,5 +1770,27 @@
       "copied": "Copied.",
       "done": "Done"
     }
+  },
+  "publicTest": {
+    "title": "Open test",
+    "from": "{org} asks",
+    "lead": "A short evaluation. In each task you look at an output and answer the question.",
+    "leadTimed": "A short evaluation, about {minutes} minutes. In each task you look at an output and answer the question.",
+    "adult": "You must be over 18 to take part.",
+    "noAccountNote": "Without an account only your answers are kept, and your age range and gender if you give them. Taking part without an account is not paid.",
+    "startWithout": "Start without an account",
+    "start": "Start",
+    "withAccount": "Take part with your account",
+    "traitsTitle": "Tell us about yourself, if you like",
+    "traitsLead": "Your age range and gender help read the results by group. Both are optional; the company never sees you alone.",
+    "age": "Age range",
+    "gender": "Gender",
+    "preferNot": "Prefer not to say",
+    "continue": "Continue",
+    "skip": "Skip",
+    "goneTitle": "This link is not open",
+    "gone": "The link may be revoked, the study closed, or the address wrong. Ask whoever sent it.",
+    "keepTitle": "You are answering without an account.",
+    "keepBody": "To keep your answers, <link>open an account with an e-mail address</link>."
   }
 }

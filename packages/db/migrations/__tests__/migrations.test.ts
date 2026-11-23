@@ -47,6 +47,8 @@ const DEFINER: Record<string, string> = {
   'private.has_role': 'reads memberships inside the policies that protect memberships',
   'private.is_member': 'same as has_role',
   'private.reviewer_ready': 'reads a person\'s profile and consents, which only they may read, for the desk\'s checks (D-046)',
+  'private.link_cap': 'a trigger on assignments: reads a visitor\'s link to keep them under its cap',
+  'private.live_study_link': 'reads a study link by the hash of a token for a visitor, who can read no table',
   'private.live_link': 'reads a link by the hash of a secret for a visitor, who can read no table',
   'private.study_audience_from_spec': 'a trigger on studies: checks a panel of the study\'s organization, whatever the caller may read',
   'private.earn_for_response': 'a trigger on responses: writes the earning, which no client may write',
@@ -89,10 +91,16 @@ const DEFINER: Record<string, string> = {
   'public.console_study_publish': 'freezes a slice and writes a study\'s tasks and groups, which members cannot write',
   'public.console_study_save': 'writes a form and a study',
   'public.console_study_spend': 'sums a study\'s earnings, which members may not read, without naming anyone',
+  'public.console_study_link_create': 'writes a link token\'s hash, which members cannot write',
+  'public.console_study_link_revoke': 'same',
+  'public.console_study_links': 'counts a link\'s visitors, which members may not read',
   'public.console_study_set_status': 'writes a study\'s status',
   'public.console_study_validate': 'selects across items, parts and fields after its own membership check',
   'public.desk_board': 'reads groups, assignments and holders\' addresses for a taker of the study',
   'public.desk_claim': 'takes a group and writes the caller\'s assignments, which takers cannot write',
+  'public.desk_link_open': 'reads a link by its token\'s hash and records the caller as its visitor, for a person who holds only the token',
+  'public.desk_link_peek': 'reads a live link\'s study by its token\'s hash for a visitor, who can read no table',
+  'public.desk_link_traits': 'writes the caller\'s own visit, which no client may write',
   'public.desk_media_grant': 'reads the task\'s parts and its dataset\'s connection for a taker of the study',
   'public.desk_queue': 'issues assignments and reads the parts and shown fields of the caller\'s tasks, never more',
   'public.desk_release': 'gives a group back',
@@ -176,7 +184,8 @@ describe('the schema as a whole (docs/architecture/security.md, "Checklist for a
       expect(functions.filter((f) => f.callers.includes('-')).map((f) => f.name)).toEqual([]);
       // A visitor holding an organization key: the api functions check the key themselves, and run what it asks as the
       // key's member (D-044).
-      expect(functions.filter((f) => f.callers.includes('anon')).map((f) => f.name).sort()).toEqual(['api_call', 'api_functions', 'api_open', 'share_media_ok', 'share_open']);
+      // And a visitor holding a public link's token, who may peek at what it opens (D-046).
+      expect(functions.filter((f) => f.callers.includes('anon')).map((f) => f.name).sort()).toEqual(['api_call', 'api_functions', 'api_open', 'desk_link_peek', 'share_media_ok', 'share_open']);
       expect(functions.filter((f) => f.name.startsWith('share_') && !f.callers.includes('anon')).map((f) => f.name)).toEqual([]);
       expect(functions.filter((f) => f.name.startsWith('ops_') && f.callers.includes('authenticated')).map((f) => f.name)).toEqual([]);
     }));

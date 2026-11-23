@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasRole } from '@hakemli/core';
 import { getStudy, listDatasets, listPanels, studySpend } from '@hakemli/db';
 import { StudyEditor } from '@/components/studies/StudyEditor';
+import { appOrigin } from '@/lib/origin';
 import { StudyOverview } from '@/components/studies/StudyOverview';
 import { orgPath } from '@/lib/paths';
 import { requireOrg } from '@/lib/session';
@@ -34,5 +35,5 @@ export default async function StudyPage({ params }: { params: Promise<{ org: str
   }
   // What a panel study pays and has spent (D-046); a study that pays nothing shows no money.
   const spend = await studySpend(await serverSupabase(), study.id);
-  return <StudyOverview key={study.id} org={org} viewer={me.userId} initial={study} spend={spend.rewardMinor === null ? null : spend} />;
+  return <StudyOverview key={study.id} org={org} viewer={me.userId} initial={study} spend={spend.rewardMinor === null ? null : spend} origin={await appOrigin()} />;
 }

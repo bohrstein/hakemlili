@@ -394,6 +394,9 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
   const shared = spec.response_mode === 'shared';
   // Who answers: the team, or one of the organization's panels (D-046). A panel study is a queue of independent answers.
   const audience = object(spec.audience) && (spec.audience as { kind?: unknown }).kind === 'panel' ? (spec.audience as { kind: 'panel'; panel?: string }) : null;
+  // Anyone holding one of the study's public links, with or without an account; paid nothing (D-046).
+  const linked = object(spec.audience) && (spec.audience as { kind?: unknown }).kind === 'link';
+  const queue = audience !== null || linked;
   const audiencePanel = audience ? (panels.find((p) => p.slug === audience.panel) ?? null) : null;
   // What a panel study pays per task, from its form at the hypothesis rate (docs/product/money.md).
   const terms = audience && check.ok ? panelTerms(check.form) : null;
@@ -694,20 +697,22 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
           <Section title={t('audience.title')}>
             <Tiles
               label={t('audience.title')}
-              value={audience ? 'panel' : 'internal'}
+              value={audience ? 'panel' : linked ? 'link' : 'internal'}
               onChange={(value) =>
-                update((current) =>
-                  value === 'panel' && panels[0]
-                    ? // A panel study is a queue: independent answers, no groups.
-                      withKey(withKey(withKey(current, 'audience', { kind: 'panel', panel: panels[0].slug }), 'response_mode', undefined), 'grouping', undefined)
-                    : // The team is not paid: no reward, no frozen estimate.
-                      withKey(withKey(withKey(current, 'audience', undefined), 'estimate', undefined), 'reward', undefined),
-                )
+                update((current) => {
+                  // A panel or link study is a queue: independent answers, no groups. The team is not paid, and neither
+                  // is a link: the estimate and reward follow on saving (`withPanelTerms`).
+                  const bare = withKey(withKey(current, 'estimate', undefined), 'reward', undefined);
+                  if (value === 'panel' && panels[0]) return withKey(withKey(withKey(bare, 'audience', { kind: 'panel', panel: panels[0].slug }), 'response_mode', undefined), 'grouping', undefined);
+                  if (value === 'link') return withKey(withKey(withKey(bare, 'audience', { kind: 'link' }), 'response_mode', undefined), 'grouping', undefined);
+                  return withKey(bare, 'audience', undefined);
+                })
               }
-              className="lg:grid-cols-2"
+              className="lg:grid-cols-3"
               options={[
                 { value: 'internal', label: t('audience.internal'), hint: t('audience.internalHint') },
                 ...(panels.length > 0 ? [{ value: 'panel' as const, label: t('audience.panel'), hint: t('audience.panelHint') }] : []),
+                { value: 'link' as const, label: t('audience.link'), hint: t('audience.linkHint') },
               ]}
             />
             {panels.length === 0 && (
@@ -727,7 +732,7 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
               </Field>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className={cn('flex flex-col gap-2', audience && 'hidden')}>
+              <div className={cn('flex flex-col gap-2', queue && 'hidden')}>
                 <span className="text-[0.8125rem] leading-none font-medium text-ink">{t('audience.mode')}</span>
                 <Segmented
                   label={t('audience.mode')}
@@ -759,7 +764,7 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
                   <label className="flex items-center gap-2 text-[0.8125rem] font-medium text-ink">
                     <input
                       type="checkbox"
-                      disabled={audience !== null}
+                      disabled={queue}
                       checked={grouping !== null}
                       onChange={(event) => update((current) => withKey(current, 'grouping', event.target.checked ? { size: 100 } : undefined))}
                       className="size-4 accent-[var(--hk-ink)]"
@@ -803,7 +808,7 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
             {grouping !== null && <Figure label={t('summary.groups')}>{dry?.groups != null ? format.number(dry.groups) : t('summary.none')}</Figure>}
             <Figure label={t('summary.time')}>{resolved && tasks !== null ? duration(studyMinutes(resolved, tasks, responsesPerTask)) : t('summary.none')}</Figure>
             <Figure label={t('summary.audience')} text>
-              {audience ? t('audience.panelSummary', { name: audiencePanel?.name ?? audience.panel ?? '' }) : t('audience.internal')}
+              {audience ? t('audience.panelSummary', { name: audiencePanel?.name ?? audience.panel ?? '' }) : linked ? t('audience.link') : t('audience.internal')}
             </Figure>
             {terms && (
               <>
