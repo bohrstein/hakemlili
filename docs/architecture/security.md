@@ -18,7 +18,8 @@ Read this before changing authentication, any SQL function, the media route or `
 - Every tenant table has `org_id not null` and RLS enabled, with policies written against `private.is_member(org_id)`
   and `private.has_role(org_id, role)`.
 - Browser-callable functions are in schema `public` and named by audience: `console_*`, `desk_*`, `share_*`, `ops_*`,
-  and `api_*` for organization keys (below).
+  `api_*` for organization keys (below), `reviewer_*` for the reviewer app and `staff_*` for Hakemli's own staff
+  (D-046).
   Helpers live in schema `private`, which the API does not expose.
 - Default to `security invoker`, so RLS applies. Use `security definer` only when a function must cross RLS on purpose
   (claiming a group, checking a share token, deciding a media permission). Such a function sets `search_path = ''`,
@@ -122,8 +123,14 @@ For the command line and coding agents (D-044, `P2-07`).
 ## Personal data
 
 - Collect the minimum. Phase 1a holds only member emails.
-- Reviewer demographics (age range, gender, district) are self-declared, used only in aggregate, never shown below five
-  people.
+- Reviewer demographics (birth year shown as an age range, gender, province, education, occupation) are self-declared,
+  used only in aggregate, never shown below five people (D-046). They are copied to `response_segments` when an answer
+  is written; no client reads that table, and `console_insight` suppresses any group, or any filter, below five people.
+  A breakdown by reviewer address is refused for panel and public studies; a panel names its people by a code.
+- A person answering a public link without an account is an anonymous session: no address, never paid, kept apart in
+  results. The optional age range and gender they give are the only things known about them.
+- Reviewer sign-up and public tests are behind switches (`hakemli_settings`), closed unless set: the hosted project keeps
+  them closed until the notice can name a data controller (D-046).
 - National ID numbers and IBANs (Phase 1b+) live in a separate table, encrypted at the column level, never returned to
   the console, never logged.
 - Data sits in Frankfurt. Under Turkish law that is a transfer abroad and needs the standard-contract step; the

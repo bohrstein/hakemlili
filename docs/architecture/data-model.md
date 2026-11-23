@@ -68,12 +68,32 @@ commit).
 
 As built (`0019_org_keys.sql`): owners and admins read both tables; only the functions below write them.
 
+## Phase 1b: the reviewer side (D-046)
+
+Tables of a person, not of an organization, have no `org_id`; the schema test lists each with its reason. A reviewer
+reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
+
+| Table | Key columns | Notes | Task |
+|---|---|---|---|
+| `hakemli_settings` | pk `key`; `value`, `updated_at` | Switches of ours: `reviewer_signup`, `public_tests` (`open` or `closed`, closed unless set). Not tenant data | `P1B-01` |
+| `reviewer_profiles` | pk `user_id`; `birth_year`, `gender`, `city`, `education`, `occupation`, `updated_at` | Self-declared; the person's own row | `P1B-02` |
+| `consents` | `user_id`, `kind` (`terms`,`privacy`,`demographics`), `version`, `accepted_at`, `withdrawn_at` | One row per acceptance; a withdrawal is stamped, never deleted | `P1B-02` |
+| `panels` | `org_id`, `slug`, `name`, `join_mode` (`code`,`request`), `created_by` | An organization's own panel | `P1B-03` |
+| `panel_members` | `org_id`, `panel_id`, `user_id`, `code` (`R-` and four characters, unique per panel), `state` (`requested`,`active`,`removed`), `joined_at` | The company sees the code, never the address | `P1B-03` |
+| `panel_invites` | `org_id`, `panel_id`, `hash` unique, `prefix`, `max_uses`, `uses`, `expires_at`, `revoked_at` | The code's sha256, never the code | `P1B-03` |
+| `earnings` | `response_id` unique, `user_id`, `org_id`, `study_id`, `amount_minor` bigint, `currency`, `state` (`pending`,`payable`,`paid`,`void`), `payable_at`, `void_reason`, `payout_id` | Written by `desk_submit` for a panel study; `paid` and `payout_id` wait for payouts | `P1B-05` |
+| `response_segments` | pk `response_id`; `org_id`, `study_id`, `participant` (`member`,`reviewer`,`anonymous`), `age`, `gender`, `city`, `education`, `occupation` | Copied when the answer is written; no client reads it | `P1B-11` |
+| `study_links` | `org_id`, `study_id`, `hash` unique, `prefix`, `per_person_cap`, `revoked_at` | A public link's sha256 | `P1B-12` |
+| `link_visitors` | pk (`study_id`,`user_id`); `org_id`, `age`, `gender`, `opened_at` | Who opened a public link; the optional traits | `P1B-12` |
+| `quality_events` | `response_id`, `org_id`, `study_id`, `kind` (`too_fast`,`same_side`), `state` (`open`,`confirmed`,`dismissed`), `decided_by`, `decided_at` | Raised by `desk_submit`, decided by staff | `P1B-04` |
+| `staff` | pk `user_id`; `added_at` | Hakemli's own people, added by the service role | `P1B-04` |
+
 ## Later phases (outline only)
 
 | Phase | Tables |
 |---|---|
-| 1b | `reviewer_profiles`, `reviewer_identities` (encrypted), `panels`, `panel_members`, `panel_invites`, `quality_events`, `earnings`, `payout_batches`, `payouts`, `tax_documents`, `plans`, `subscriptions`, `invoices` |
-| 2 | `ledger_accounts`, `ledger_entries`, `risk_signals`, `holds`, `payout_methods`, anonymous session tables |
+| 1b (with payouts and billing) | `reviewer_identities` (encrypted), `payout_batches`, `payouts`, `tax_documents`, `plans`, `subscriptions`, `invoices` |
+| 2 | `ledger_accounts`, `ledger_entries`, `risk_signals`, `holds`, `payout_methods` |
 | 3 | `credit_topups`, `invoice_lines`, `webhooks`, connector tables for other clouds |
 
 ## Row-level security

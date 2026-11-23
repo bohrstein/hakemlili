@@ -1,6 +1,6 @@
 # Implementation plan
 
-Tasks for Phase 0 and 1a in full, Phase 1b in outline. Later phases are only in `roadmap.md` until they are near.
+Tasks for Phase 0, 1a and 1b in full. Later phases are only in `roadmap.md` until they are near.
 
 How to use this file:
 
@@ -24,6 +24,8 @@ P1A-01 -> P1A-02 -> P1A-04 -> P1A-07
 P1A-03 -> P1A-04
 P1A-05 -> P1A-06 -> P1A-07, P1A-08 -> P1A-09 -> P1A-10 -> P1A-11 -> P1A-14 -> P1A-15
 P1A-12 can start any time after Phase 0; P1A-13 after P1A-11; P1A-16 -> P1A-17 (added on 2026-11-15, D-040)
+
+P1B-01 -> P1B-02 -> P1B-03 -> P1B-05 -> P1B-11 -> P1B-12 -> P1B-04 -> P1B-13 -> P1B-09   (D-046)
 ```
 
 When several agents work at once, one agent owns one package at a time: `core`, `db`, `connectors`, `forms`, `ui`,
@@ -360,24 +362,112 @@ When several agents work at once, one agent owns one package at a time: `core`, 
 
 ---
 
-## Phase 1b: paid pilot (outline; blocked on the company)
+## Phase 1b: the reviewer side (D-046)
 
-Each of these gets full detail when H-10 is done and the advisers have answered.
+Built before the company by the user's decision of 2026-11-24 (D-046): reviewer accounts, consent, panels, earnings,
+segments in results, and answering through a public link without an account. Everything runs on the local stack; the
+hosted project keeps `reviewer_signup` and `public_tests` closed until the company and the lawyer's texts exist (D-046,
+"Not live until"). Each task ends as the Phase 1a tasks do: a migration of its own, tests at every layer it touches, the
+browser check at desktop and phone width, the documents, `status.md`.
 
-| Task | Title | Notes |
+Order: `P1B-01` -> `P1B-02` -> `P1B-03` -> `P1B-05` -> `P1B-11` -> `P1B-12` -> `P1B-04` -> `P1B-13` -> `P1B-09`. They
+share `private.desk_study`, `console_insight` and the schema test, so they run one after another.
+
+### P1B-01 Reviewer accounts and the reviewer frame
+- **Read:** D-046, D-022, `product/surfaces.md`, `architecture/security.md` ("Sign-in").
+- **Build:** migration `0020_reviewers.sql`: `hakemli_settings` (key, value) with `ops_setting_set` for the service
+  role; the sign-up gate admits `raw_user_meta_data.door = 'reviewer'` while `reviewer_signup` is open and an anonymous
+  session while `public_tests` is open; `reviewer_whoami()`. The web app: `/r/giris` (the code sign-in with the reviewer
+  door), `/auth/complete` and `/` send a person with an organization to the console and anyone else to `/r`; the
+  reviewer frame (phone first: Görevler, Kazanç, Profil at the bottom; pills on a desktop; its own sign-out); a
+  company/reviewer switch in the account menu for a person who is both. `scripts/local.ts` opens both switches.
+- **Done when:** a new address opens an account at `/r/giris` and lands in the reviewer frame; the same address is
+  refused at `/r/giris` while the switch is closed and at `/login` always (no invitation); a member still lands in the
+  console; the gate's four cases are tested in SQL.
+
+### P1B-02 Profile, privacy notice, consent
+- **Read:** `architecture/security.md` ("Personal data"), `plan/open-questions.md` ("Lawyer").
+- **Build:** core `reviewer/` (the profile schema: birth year with the 18-year rule, gender, province of 81, education,
+  occupation; `ageBand(birthYear, at)`; consent kinds `terms`, `privacy`, `demographics` and their current version).
+  Migration `0021_profiles.sql`: `reviewer_profiles` and `consents` (a person's own rows only), `reviewer_profile`,
+  `reviewer_profile_save`, `reviewer_consent_accept`, `reviewer_consent_withdraw`, `private.reviewer_ready(user)`.
+  The web app: `/r/basla` (profile and consents, the texts marked as drafts) and `/r/profil` (edit, consents given,
+  withdraw).
+- **Done when:** a person cannot be ready without a full profile and the current version of each consent; withdrawing
+  one makes them not ready; another person and an anonymous session read nothing of it.
+
+### P1B-03 Panels and the `panel` audience
+- **Build:** migration `0022_panels.sql`: `panels` (an organization's, `join_mode` `code` or `request`),
+  `panel_members` (a code like `R-7Q3K` per person and panel; `active`, `requested`, `removed`), `panel_invites` (only
+  the code's hash and prefix; uses, expiry, revoke); `console_panel_*` for editors (members by code, never by address);
+  `reviewer_panel_join(code)`, `reviewer_tasks()` (open panel studies with tasks left, minutes and reward);
+  `ops_panel_member_approve` until the staff screens exist; the audience `{kind: panel, panel: <slug>}` in the spec (core
+  and SQL) and `desk_study`'s panel branch (an active, ready member). The web app: `/c/[org]/panel`, `/r/katil/[code]`,
+  the task list on `/r`, the desk's way back to `/r` for a reviewer, the editor's audience choice.
+- **Done when:** a reviewer joins with a code, sees a published panel study in their list and answers it on the desk;
+  a non-member, a removed member, a member who is not ready, and a member of another organization's panel are refused
+  by every `desk_*` function.
+
+### P1B-05 Earnings and reward
+- **Read:** `product/money.md`.
+- **Build:** core `rewardPerTask` (kuruş, rounded up, from the form's estimate at the hypothesis rate); the spec's
+  `reward` for a panel study, checked and frozen. Migration `0023_earnings.sql`: `earnings` (one per response; amount in
+  kuruş and currency; `pending`, `payable`, `paid`, `void`; `payable_at` seven days on; `void_reason`; `payout_id` for
+  later), written by `desk_submit` for a panel study and voided by `desk_undo`; `private.earnings_mature()`;
+  `reviewer_earnings()`; `console_study_spend(study)`. The web app: `/r/kazanc` and the reward on each task card; spend
+  on the study's overview.
+- **Done when:** an answer to a panel study earns its frozen reward once; undo voids it and a new answer brings it
+  back; seven days later (time moved in the test) it is payable unless a quality flag is open; an internal or anonymous
+  answer earns nothing.
+
+### P1B-11 Demographic segments in results
+- **Read:** `product/insights.md`, D-037.
+- **Build:** migration `0024_segments.sql`: `response_segments` (written with the answer: participant kind and bands;
+  no client reads it); `console_insight` dimensions `segment:age`, `segment:gender`, `segment:city`,
+  `segment:education`, `segment:occupation`, `segment:participant`, and a `participant` filter; a group of fewer than
+  five people is suppressed whenever a segment is a dimension or a filter; the `reviewer` dimension is refused for panel
+  and public studies. Core: the dimensions, the snapshot rule. The web app: the breakdown chips and the participant
+  filter on the results page; the frozen page carries segments.
+- **Done when:** a breakdown by age or gender shows only groups of five people or more, in SQL and on the page; a
+  segment filter cannot single out fewer than five; the frozen report holds no group below five.
+
+### P1B-12 Public link and answering without an account
+- **Read:** `product/quality-and-abuse.md` ("Anonymous public tests").
+- **Build:** migration `0025_public_tests.sql`: the audience `{kind: link}`; `study_links` (a token's hash and prefix,
+  revoke, a cap of tasks per person); `link_visitors` (study, person, the optional age range and gender);
+  `desk_link_open(token)`, `desk_link_traits(...)`; `desk_study`'s link branch; `console_link_create`,
+  `console_link_revoke`. Supabase: anonymous sign-in on. The web app: `/t/[token]` (what the study is, the time it takes,
+  "start without an account" or "sign in", 18 and over), Turnstile, the optional traits, the desk, an end that offers to
+  keep the answers by attaching an e-mail; limits per address; the editor's "Bağlantı" audience and the link on the
+  study's overview.
+- **Done when:** a visitor without an account answers through the link and appears under "Hesapsız" in the results;
+  their answers never earn; a revoked link and a wrong token give the same answer; the cap holds.
+
+### P1B-04 Quality v1 and the staff screens
+- **Read:** `product/quality-and-abuse.md`.
+- **Build:** migration `0026_quality.sql`: `quality_events` (`too_fast`, `same_side`; `open`, `confirmed`,
+  `dismissed`), raised in `desk_submit`; an open or confirmed flag stops an earning from maturing, a confirmed one voids
+  it; `staff` (added by the service role) and `staff_*` functions for the quality queue and panel requests, every
+  decision audited. The web app: `/ops` for staff (desktop, Turkish): "Kalite" and "Panel başvuruları".
+- **Done when:** a too-fast answer and a same-side run raise flags; a staff decision voids or clears; a person who is
+  not staff reaches nothing under `/ops`.
+
+### P1B-13 Gold tasks and consistency repeats
+- **Build:** items marked as gold with their expected answer join a study's tasks at publish; a share of pairs is
+  repeated in the opposite order; a wrong gold or an inconsistent repeat flags the answer.
+
+### P1B-09 Price estimate and budget cap
+- **Build:** the editor shows, for a panel study, the reward per task, the net reward, the service fee (with the floor)
+  and the price (`product/money.md`); `budget_cap` in the spec stops `desk_queue` from issuing tasks that would pass it.
+
+### Still waiting on the company and the advisers
+
+| Task | Title | Waits on |
 |---|---|---|
-| P1B-01 | Reviewer accounts and invite codes | Separate from organization membership; reviewer mode in the shell |
-| P1B-02 | Profile, privacy notice, consent | Texts come from the lawyer; consent is versioned and stored |
-| P1B-03 | Panels and the `panel` audience | A study can target a panel; `desk_*` functions accept panel reviewers |
-| P1B-04 | Quality v1 and the quality queue | Gold pairs, time plausibility, consistency repeat, same-side flag; ops reviews flags |
-| P1B-05 | Earnings table and reward calculation | Pending, payable after 7 days, paid; `product/money.md` |
-| P1B-06 | Cash payout batch | Signature sheet, row-by-row delivery, two approvals, tax document record |
-| P1B-07 | Reviewer home | Open tasks with estimated time and reward; my earnings; next payout day |
-| P1B-08 | Ops screens | Balances entered from bank transfers, payout batches, suspicious accounts |
-| P1B-09 | Price estimate and budget cap in study setup | Formula from `product/money.md`, including the fee floor and subscriber exemption |
-| P1B-10 | Pilot metrics page | The metrics in `roadmap.md`, computed from data |
-
-Candidates from `backlog.md` to decide at the start of 1b: sample-size helper, training and exam task.
+| P1B-06 | Cash payout batch | The accountant (withholding, the expense note), H-10, H-13 |
+| P1B-07 | Reviewer home | Built inside `P1B-01`, `P1B-03` and `P1B-05` |
+| P1B-08 | Ops screens | The part for quality and panel requests is `P1B-04`; balances and payout batches wait with `P1B-06` |
+| P1B-10 | Pilot metrics page | The first paid study |
 
 ## Phase 2: what needs no company (D-042)
 
@@ -476,9 +566,9 @@ touches, the browser check, the documents, `status.md`. Order: `P2-01` -> `P2-02
 
 | Work | Stands on |
 |---|---|
-| Open registration; phone verification (one number, one account); identity verification | Reviewer accounts and consent (`P1B-01`, `P1B-02`); a provider and the lawyer's texts |
+| Phone verification (one number, one account); identity verification (open registration is `P1B-01`, D-046) | Reviewer accounts and consent (`P1B-01`, `P1B-02`); a provider and the lawyer's texts |
 | Bank transfer to IBAN; Pluxee balance | Earnings and payout batches (`P1B-05`, `P1B-06`); the accountant's answers; Pluxee sales (H-12) |
 | The double-entry ledger | The money rules still open in `open-questions.md` |
-| Demographic quotas and segments; the reviewer-segment breakdown | Reviewer profiles (`P1B-02`) |
-| Anonymous public tests | Built last; opened only when a company can be named in the notice |
+| Demographic quotas (segments are `P1B-11`, D-046) | Reviewer profiles (`P1B-02`) |
+| Opening public tests and reviewer sign-up on the hosted project (built in `P1B-12`, D-046) | A company named in the notice |
 

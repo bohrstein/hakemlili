@@ -30,7 +30,8 @@ Targets are proposals to confirm with the user after the first study.
 
 ## Deferred on purpose
 
-Approved by the user. Do not pull these forward. (On 2026-11-15 the user started the part of Phase 2 that needs no
+Approved by the user. Do not pull these forward. (On 2026-11-24 the user pulled forward the reviewer side of Phase 1b
+with open registration, segments and public tests, D-046. On 2026-11-15 the user started the part of Phase 2 that needs no
 company, D-042: the set layouts and their answer types, the Phase 2 insights, the phone-first desk, the CLI and agent
 skill. The other rows stand.)
 
@@ -46,8 +47,9 @@ skill. The other rows stand.)
 
 ## What blocks what
 
-- **The company** (H-10) blocks all of Phase 1b: invoices, reviewer registration (the privacy notice must name a data
-  controller), payouts.
+- **The company** (H-10) blocks Phase 1b going live: invoices, opening reviewer registration (the privacy notice must
+  name a data controller), payouts. The reviewer side itself is built before it (D-046), and stays closed on the hosted
+  project until then.
 - **Code transfer** (H-01) blocks moving code or data out of hubx accounts, not development.
 - **The accountant's answers** block publishing prices and the first payout day.
 - **The broker role** (H-05) blocks production use of keyless access; the interim static key covers hubx's own bucket.

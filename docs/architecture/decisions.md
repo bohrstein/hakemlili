@@ -50,6 +50,7 @@ Format: **Decision**, **Why**, **Rules out**.
   storage of the share origin, opens no connection, and still shows a picture from the share origin's media path (a
   headless Chrome test); the existing hubx report, uploaded as exported, opens and runs under `sandbox` with no error.
   Its media layer playing clips needs the report prepared by the ops tool and the real bucket: H-17.
+- **Changed in part by D-046:** public tests are served from the app origin (`/t/<token>`), which serves no uploaded HTML.
 
 ## D-009 Phase 1 is split; four things are deferred
 - **Decision:** 1a needs no company (hubx internal use); 1b is the paid pilot. Double-entry ledger, CLI and agent skill,
@@ -61,6 +62,8 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Decision:** 30 invited reviewers in İzmir, paid in cash on one payout day a month, identity seen in person.
 - **Why:** hubx runs about 5 studies a month, which is about 3.5 hours per person per month at 30 people.
 - **Rules out:** Open registration, phone verification and bank payouts before Phase 2.
+- **Changed in part by D-046:** open registration for reviewers is built before Phase 2 (local stack; closed on the
+  hosted project until the company and the lawyer's texts).
 
 ## D-011 Pricing
 - **Decision:** 3 TL net per estimated minute; 35% service fee on the gross reward; fee floor 2,500 TL for
@@ -77,6 +80,7 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Decision:** Email code, not magic link; invite-only.
 - **Why:** Mail security scanners open links and consume them; the same browser requirement confused users before.
 - **Rules out:** Passwords; open sign-up before Phase 2.
+- **Changed in part by D-046:** invite-only now holds for the console; reviewers may open an account themselves.
 
 ## D-014 Development continues in hubx's accounts until the company exists
 - **Decision:** Code and data stay in hubx-controlled accounts until code transfer and ownership are written down.
@@ -180,6 +184,7 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Known limits:** No invitation e-mail is sent in Phase 0 (the inviter passes on the sign-in address). The Auth API
   distinguishes an expected address from an unexpected one. Turnstile and the hosted mail settings are not verified
   until H-03 and H-06 are done.
+- **Changed in part by D-046:** the gate also admits the reviewer door and an anonymous session, each behind a switch.
 
 ## D-023 Connections and the media route as built
 - **Decision:** The database makes each connection's external id and never changes it. A member may read any key under
@@ -530,6 +535,7 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Why:** hubx's own team can use more forms and better results now, and an agent path costs little once the spec has
   held in the console. Money, identity and public data collection need the company and its advisers, as before.
 - **Approved:** by the user on 2026-11-15.
+- **Changed in part by D-046:** reviewer segments and anonymous public tests are built now, with Phase 1b's reviewer side.
 
 ## D-043 A set is N named variants of a case, shown in an order drawn per reviewer
 - **Decision:** The `set` layout shows N items of one case, 3 to 8. The form says how many (`size`); the study names
@@ -596,3 +602,46 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Kept from D-021:** the two themes and the desk as the room; one variable as the theme switch; the colour scan and
   contrast tests; green and red as outcomes only; the mark, the motif and the photograph; the browser's own controls.
 - **Approved:** asked for by the user on 2026-11-23 ("this site's theme ... as our design system").
+
+## D-046 The reviewer side is built before the company
+- **Decision:** The user's call on 2026-11-24. The reviewer side of Phase 1b, with two items pulled from Phase 2, is
+  built now on the local stack, as `P1B-01` to `P1B-13` of `plan/implementation-plan.md`. The user's four answers:
+  - **Accounts.** Anyone may open a reviewer account with an e-mail code and answer open studies. Paid studies go
+    only to a panel, joined with a code the company gives or on approval by Hakemli's own staff. Nobody takes a task
+    before their profile and the current consents are in.
+  - **Answering without an account.** Allowed through a study's public link. Those answers are kept apart in results
+    and are never paid; at the start the person may give an age range and a gender.
+  - **Profile.** Birth year (shown as an age range), gender, province, education and occupation, all self-declared. A
+    company sees them only as groups of five people or more, never a person.
+  - **Money.** Only the earnings record for now: `pending`, `payable` seven days after the answer when no quality flag
+    is open, `void`. A payout batch, cash and IBAN are not built; `paid` is kept for them.
+- **How it is built:**
+  - **The desk machinery stays as it is.** `assignments`, `responses`, the queue, submit, undo and the media grant are
+    unchanged; access opens at one place, `private.desk_study`, which today admits members of an internal study. It
+    also admits a ready, active member of the study's panel, and a visitor who opened the study's public link.
+  - **A person without an account is a Supabase anonymous session,** so every rule keyed on `auth.uid()` holds for
+    them. An anonymous person can later attach an e-mail and keep their history, and can never take paid work.
+  - **Public tests are served from the app origin (`/t/<token>`), not the share origin.** D-008 kept uploaded HTML
+    away from sessions; the app origin serves no uploaded HTML, and the desk, the media route and the queue are reused
+    whole.
+  - **The sign-up gate learns two doors.** It also admits an account asking for the reviewer door
+    (`raw_user_meta_data.door = 'reviewer'`) and an anonymous session, each only while a switch in
+    `hakemli_settings` is open (`reviewer_signup`, `public_tests`). Both are closed unless set; the local stack opens
+    them. The console's sign-in stays by invitation.
+  - **An answer carries its segment.** When an answer is written, the answering person's bands and kind (member,
+    reviewer, anonymous) are copied to `response_segments`, a table no client reads. Results group by them only in
+    groups of five people or more; a breakdown by reviewer address is refused for panel and public studies, and a
+    panel names its people by a code.
+  - **A paid study freezes its reward per task** in the spec, worked out from the estimated time at 3 TL a minute
+    (D-011).
+  - **Two new function prefixes:** `reviewer_` for the reviewer app and `staff_` for Hakemli's own staff (`/ops`).
+- **Why:** The user wants to see and test the whole loop (sign up, answer, earn, results by age and gender) before the
+  company and the advisers are in place. Building it on the existing desk keeps one code path for every audience, and
+  the switches keep the hosted project closed until the notice can name a data controller.
+- **Not live until:** the company (H-10) and the lawyer's texts (notice, explicit consent, reviewer agreement,
+  transfer abroad, retention); the accountant before any payout; Turnstile (H-06); the hosted Auth settings for
+  anonymous sign-in and its per-address limit (H-03, H-09). The consent texts in the app are drafts, marked as such,
+  version `draft-1`.
+- **Changes:** D-010 (open registration before Phase 2), D-013 and D-022 (invite-only accounts: now for the console
+  only), D-042 (segments and anonymous tests no longer wait), and the place of public tests in D-008.
+- **Approved:** by the user on 2026-11-24 (the plan and its four answers).

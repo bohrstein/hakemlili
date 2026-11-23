@@ -9,11 +9,11 @@ States: `todo`, `doing`, `blocked`, `done`.
 
 - **Phase:** 0, reviewed but not closed. Everything an agent can build is built and tried against a local Supabase;
   two exit criteria wait on people ("Phase 0 review", below).
-- **Next task:** none an agent can start alone. The part of Phase 2 that needs no company is done (`P2-01` to `P2-08`;
-  D-042, D-043, D-044); the rest of Phase 2 waits on Phase 1b and the company. Phase 1a is built through `P1A-17` (`P1A-16` done, `P1A-17` built; D-040,
-  D-041); `P1A-03`, `P1A-12` and `P1A-17` wait on real buckets (H-17 for S3, H-19 for Google Cloud Storage). The old
-  Review Desk is not migrated (D-039): `P1A-14`'s tool stays unused until the user decides whether to remove it. Phase
-  1b is blocked on the company (H-10). `P0-10` once H-08 arrives.
+- **Next task:** `P1B-01`. The reviewer side of Phase 1b is built before the company (D-046, 2026-11-24): reviewer
+  accounts, consent, panels, earnings, segments in results and answering through a public link, in the order of
+  `implementation-plan.md`, on branch `feat/reviewer-side`. Going live with it waits on the company and the lawyer's
+  texts (D-046, "Not live until"). The part of Phase 2 that needs no company is done (`P2-01` to `P2-08`). Phase 1a is
+  built through `P1A-17`; `P1A-03`, `P1A-12` and `P1A-17` wait on real buckets (H-17, H-19). `P0-10` once H-08 arrives.
 - **Waiting on humans:** the real-bucket checks on a laptop (H-17, H-19); the hosted project and deploys for hubx's
   first real study (H-02 to H-06, H-09, H-14, H-20, then H-18); H-08 for `P0-10`; H-16 to send the advisers' questions.
 
@@ -131,8 +131,22 @@ cutover (H-15, H-18), and hubx's team using the product for one real study.
 
 ## Phase 1b
 
-Blocked until the company exists (H-10). Tasks `P1B-01` to `P1B-10` are listed in `implementation-plan.md`.
+The reviewer side is built before the company (D-046). Not live until the company, the lawyer's texts and the
+hosted settings exist; payouts are not built (the user's choice: the earnings record only).
 
+| Task | Title | State | Updated | Note |
+|---|---|---|---|---|
+| P1B-01 | Reviewer accounts and the reviewer frame | todo | 2026-11-24 | |
+| P1B-02 | Profile, privacy notice, consent | todo | 2026-11-24 | |
+| P1B-03 | Panels and the `panel` audience | todo | 2026-11-24 | |
+| P1B-05 | Earnings and reward | todo | 2026-11-24 | |
+| P1B-11 | Demographic segments in results | todo | 2026-11-24 | |
+| P1B-12 | Public link and answering without an account | todo | 2026-11-24 | |
+| P1B-04 | Quality v1 and the staff screens | todo | 2026-11-24 | |
+| P1B-13 | Gold tasks and consistency repeats | todo | 2026-11-24 | |
+| P1B-09 | Price estimate and budget cap | todo | 2026-11-24 | |
+| P1B-06 | Cash payout batch | blocked | 2026-11-24 | The accountant, H-10, H-13 |
+| P1B-10 | Pilot metrics page | blocked | 2026-11-24 | The first paid study |
 
 ## Phase 2 (the part that needs no company, D-042)
 
@@ -147,8 +161,9 @@ Blocked until the company exists (H-10). Tasks `P1B-01` to `P1B-10` are listed i
 | P2-07 | Organization keys | done | 2026-11-16 | D-044 (approved). Migration `0019_org_keys.sql` (keys kept as their SHA-256, a key's own member counted by `is_member` and `has_role`, a day's budget, `api_open`, `api_functions`, `api_call`), `@hakemli/db`'s `listKeys`, `createKey`, `revokeKey`, `openKey` and `keyClient`, the web app's `/api/v1/whoami` and `/api/v1/rpc/:fn` (a bearer key, no session, limited per address, logged by prefix and code), Settings > API keys for owners and admins. In the browser on the local stack: a key made in Settings (name, role, limit checked first; the key shown once), the API called with it (its datasets and studies, another organization refused, an unknown argument 400, a malformed key 401 with `WWW-Authenticate`, a session cookie ignored), the list showing today's calls and the last use, a key revoked. 7 database tests and 16 web tests added, the route registry extended; 68 mutations (31 in TypeScript, 37 in SQL), 18 survivors: eleven closed by tests, seven by removing checks that changed nothing (the table already refused them). Found by them: a call short of an argument answered 503; it is now 400 |
 | P2-08 | CLI and agent skill | done | 2026-11-16 | `tools/cli` (`engineering/cli.md`): `hakemli` over the key API with `@hakemli/db`'s typed wrappers (whoami, connections, datasets, a dataset with its fields, variants and imports, dataset create, fields confirm, import of a local manifest, study validate, save, publish, status, results as JSON with intervals and agreement and nothing by reviewer), `hakemli blind` (a manifest with neutral names, the copy commands for the customer's own credentials, the map they keep; nothing overwritten), and the agent skill `tools/cli/skill/hakemli/SKILL.md`. Against the local stack with a key made in Settings: a dataset made, a manifest of twelve texts imported (one line refused and reported), a spec checked (its problems at once, then the dry run), saved, saved again, published, published again (`in_use`), paused and resumed, results of a set and of a slider study matching the pages' numbers, a breakdown by variant on a pair answered per measure as `invalid`, by reviewer refused; a blind plan imported: the plain manifest counted 6 paths naming a variant, the blind one 0. 64 tests; 73 mutations, 11 survivors: six closed by tests, five by removing code that changed nothing. Found by them: a line whose second output could not be renamed still planned the first one's copy; a line is now renamed whole or not at all. Found in the run against the local stack: the client read every refusal as an empty answer (zod's `unknown` takes a missing key); fixed and tested. Not done: publishing the CLI as a package (waits for a customer who asks); the copy script was not run against a real bucket (H-17) |
 
-Waiting on Phase 1b and the company: open registration and verification, bank and Pluxee payouts, the ledger, quotas
-and segments, anonymous public tests (`implementation-plan.md`, "Waiting on Phase 1b and the company").
+Waiting on Phase 1b and the company: phone and identity verification, bank and Pluxee payouts, the ledger, quotas
+(`implementation-plan.md`, "Waiting on Phase 1b and the company"). Open registration, segments and public tests moved
+to Phase 1b's reviewer side (D-046).
 
 ## Human steps
 
@@ -285,6 +300,9 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-11-24: D-046: the reviewer side of Phase 1b is built before the company: open reviewer accounts, consent,
+  panels, earnings (record only), segments of five or more in results, public links answered without an account.
+  Phase 1b detailed in `implementation-plan.md` (`P1B-01` to `P1B-13`).
 - 2026-11-23: D-045: the analysis theme (after artificialanalysis.ai): white and black with hairlines, serif titles,
   pills, one violet marker, six data colours, `Card`, `Badge`, `SectionTitle`; a person's own theme in the account
   menu. On branch `design/analysis-theme`. The logo: a black pill with three frames and the name, chosen from twelve
