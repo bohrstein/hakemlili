@@ -44,6 +44,7 @@ import {
   validateStudy,
   type DatasetSummary,
   type Membership,
+  type PanelSummary,
   type StudyRecord,
 } from '@hakemli/db';
 import { ArrowLeftIcon, Button, Dialog, EmptyState, Field, Input, Segmented, Select, Tiles, buttonClass, cn, useToast } from '@hakemli/ui';
@@ -94,7 +95,7 @@ function withKey(spec: Spec, key: string, value: unknown): Spec {
  * and what differs from it (`formOverrides`). Core checks the spec at once; the database answers what needs the data a
  * moment after the last change.
  */
-export function StudyEditor({ org, viewer, datasets, study, initialSpec }: { org: Membership; viewer: string; datasets: DatasetSummary[]; study: StudyRecord | null; initialSpec: Spec | null }) {
+export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec }: { org: Membership; viewer: string; datasets: DatasetSummary[]; panels: PanelSummary[]; study: StudyRecord | null; initialSpec: Spec | null }) {
   const t = useTranslations('studies.editor');
   const tStudies = useTranslations('studies');
   const tError = useTranslations('errors');
@@ -387,6 +388,9 @@ export function StudyEditor({ org, viewer, datasets, study, initialSpec }: { org
   const suggested = suggestion.data?.suggestion;
   const grouping = object(spec.grouping) ? (spec.grouping as { size?: unknown }) : null;
   const shared = spec.response_mode === 'shared';
+  // Who answers: the team, or one of the organization's panels (D-046). A panel study is a queue of independent answers.
+  const audience = object(spec.audience) && (spec.audience as { kind?: unknown }).kind === 'panel' ? (spec.audience as { kind: 'panel'; panel?: string }) : null;
+  const audiencePanel = audience ? (panels.find((p) => p.slug === audience.panel) ?? null) : null;
 
   // What the dry run and the form say a person should know before publishing.
   const warnings: string[] = [];
@@ -684,13 +688,39 @@ export function StudyEditor({ org, viewer, datasets, study, initialSpec }: { org
           <Section title={t('audience.title')}>
             <Tiles
               label={t('audience.title')}
-              value="internal"
-              onChange={() => {}}
+              value={audience ? 'panel' : 'internal'}
+              onChange={(value) =>
+                update((current) =>
+                  value === 'panel' && panels[0]
+                    ? // A panel study is a queue: independent answers, no groups.
+                      withKey(withKey(withKey(current, 'audience', { kind: 'panel', panel: panels[0].slug }), 'response_mode', undefined), 'grouping', undefined)
+                    : withKey(current, 'audience', undefined),
+                )
+              }
               className="lg:grid-cols-2"
-              options={[{ value: 'internal', label: t('audience.internal'), hint: t('audience.internalHint') }]}
+              options={[
+                { value: 'internal', label: t('audience.internal'), hint: t('audience.internalHint') },
+                ...(panels.length > 0 ? [{ value: 'panel' as const, label: t('audience.panel'), hint: t('audience.panelHint') }] : []),
+              ]}
             />
+            {panels.length === 0 && (
+              <p className="text-[0.8125rem] text-muted">
+                {t.rich('audience.noPanel', { link: (chunks) => <Link href={orgPath(org.slug, 'panel')} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{chunks}</Link> })}
+              </p>
+            )}
+            {audience && (
+              <Field label={t('audience.whichPanel')} error={fieldError('audience')}>
+                <Select value={audience.panel ?? ''} onChange={(event) => update((current) => withKey(current, 'audience', { kind: 'panel', panel: event.target.value }))}>
+                  {panels.map((p) => (
+                    <option key={p.slug} value={p.slug}>
+                      {t('audience.panelOption', { name: p.name, active: p.active })}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
+              <div className={cn('flex flex-col gap-2', audience && 'hidden')}>
                 <span className="text-[0.8125rem] leading-none font-medium text-ink">{t('audience.mode')}</span>
                 <Segmented
                   label={t('audience.mode')}
@@ -722,6 +752,7 @@ export function StudyEditor({ org, viewer, datasets, study, initialSpec }: { org
                   <label className="flex items-center gap-2 text-[0.8125rem] font-medium text-ink">
                     <input
                       type="checkbox"
+                      disabled={audience !== null}
                       checked={grouping !== null}
                       onChange={(event) => update((current) => withKey(current, 'grouping', event.target.checked ? { size: 100 } : undefined))}
                       className="size-4 accent-[var(--hk-ink)]"
@@ -765,7 +796,7 @@ export function StudyEditor({ org, viewer, datasets, study, initialSpec }: { org
             {grouping !== null && <Figure label={t('summary.groups')}>{dry?.groups != null ? format.number(dry.groups) : t('summary.none')}</Figure>}
             <Figure label={t('summary.time')}>{resolved && tasks !== null ? duration(studyMinutes(resolved, tasks, responsesPerTask)) : t('summary.none')}</Figure>
             <Figure label={t('summary.audience')} text>
-              {t('audience.internal')}
+              {audience ? t('audience.panelSummary', { name: audiencePanel?.name ?? audience.panel ?? '' }) : t('audience.internal')}
             </Figure>
           </dl>
 

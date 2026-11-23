@@ -63,6 +63,7 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
   const spec = study.spec;
   const responsesPerTask = typeof spec.responses_per_task === 'number' ? spec.responses_per_task : 1;
   const shared = spec.response_mode === 'shared';
+  const panelSlug = (study.spec as { audience?: { kind?: string; panel?: string } }).audience?.kind === 'panel' ? ((study.spec as { audience: { panel?: string } }).audience.panel ?? '') : null;
   const pairing = spec.pairing as { compare?: string[]; all_pairs?: true; hidden_reference?: string } | undefined;
   const date = (value: string | null) => (value ? format.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'short' }) : null);
 
@@ -106,8 +107,9 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
                 {t('duplicate')}
               </Link>
             )}
-            {/* Every member takes internal studies (surfaces.md, "Roles in a company"): the way to the desk, while it takes answers. */}
-            {(study.status === 'published' || study.status === 'paused') && (
+            {/* Every member takes internal studies (surfaces.md, "Roles in a company"): the way to the desk, while it takes answers.
+                A panel's study is its panel's to take, not the team's (D-046). */}
+            {(study.status === 'published' || study.status === 'paused') && panelSlug === null && (
               <Link href={deskPath(study.id)} className={buttonClass({ variant: 'secondary' })}>
                 {t('desk')}
               </Link>
@@ -152,7 +154,7 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
               {shared ? t('shared') : t('independent')}
             </Figure>
             <Figure label={t('audience')} text>
-              {t('internal')}
+              {panelSlug === null ? t('internal') : t('panelAudience', { name: panelSlug })}
             </Figure>
             {pairing?.compare && <Figure label={t('pairing')}>{pairing.compare.join(' · ')}</Figure>}
             {pairing?.hidden_reference && <Figure label={t('hiddenReference')}>{pairing.hidden_reference}</Figure>}

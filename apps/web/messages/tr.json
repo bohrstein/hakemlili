@@ -60,7 +60,8 @@
       "settings": "Ayarlar",
       "data": "Veri",
       "studies": "Çalışmalar",
-      "reports": "Raporlar"
+      "reports": "Raporlar",
+      "panel": "Panel"
     },
     "org": {
       "label": "Şirket"
@@ -1090,7 +1091,13 @@
         "sharedHint": "Her görevin tek bir kararı olur; herkes görür ve değiştirebilir, geçmişi saklanır.",
         "responses": "Görev başına yanıt",
         "responsesHint": "Her görevi kaç farklı kişinin cevaplayacağı, 1 ile 20 arası.",
-        "responsesShared": "Ortak modda her görevin tek kararı olur."
+        "responsesShared": "Ortak modda her görevin tek kararı olur.",
+        "panel": "Panel",
+        "panelHint": "Bir panelinizin kişileri cevaplar. Cevaplar bağımsızdır, gruplama yoktur.",
+        "whichPanel": "Hangi panel",
+        "panelOption": "{name} ({active} aktif kişi)",
+        "panelSummary": "Panel · {name}",
+        "noPanel": "Bir panele açmak için önce <link>bir panel oluşturun</link>."
       },
       "advanced": {
         "title": "Gruplar ve sıra",
@@ -1213,7 +1220,8 @@
         "body": "Kapanan çalışma yeni yanıt almaz ve geri açılmaz. Sonuçlar olduğu gibi kalır.",
         "confirm": "Kapat"
       },
-      "hiddenReference": "Gizli referans"
+      "hiddenReference": "Gizli referans",
+      "panelAudience": "Panel · {name}"
     },
     "tabs": {
       "label": "Çalışma",
@@ -1489,7 +1497,18 @@
       "emptyBody": "Bir panele katıldığında ya da sana bir çalışma bağlantısı gönderildiğinde görevler burada listelenir.",
       "notReadyTitle": "Önce profilini tamamla",
       "notReadyBody": "Görev alabilmek için üç metni onaylaman ve profilini doldurman gerekiyor. Birkaç dakika sürer.",
-      "notReadyAction": "Profilini tamamla"
+      "notReadyAction": "Profilini tamamla",
+      "from": "{org} · {panel}",
+      "left": "{left} görev kaldı",
+      "perTask": "görev başına yaklaşık {seconds} sn",
+      "start": "Başla",
+      "continue": "Devam et",
+      "panelsTitle": "Panellerin",
+      "panelStates": {
+        "active": "Aktif",
+        "requested": "Onay bekliyor",
+        "removed": "Çıkarıldın"
+      }
     },
     "earnings": {
       "title": "Kazanç",
@@ -1602,6 +1621,97 @@
       "submit": "Kaydet ve başla",
       "mustAccept": "Devam etmek için üç metni de onaylayın.",
       "saved": "Profilin kaydedildi. Görev almaya hazırsın."
+    },
+    "join": {
+      "title": "Panele katıl",
+      "lead": "Bu kod seni bir şirketin paneline katar. Katılınca o panelin çalışmaları görev listende görünür.",
+      "join": "Panele katıl",
+      "notFound": "Bu kod geçerli değil, iptal edilmiş ya da süresi dolmuş. Kodu veren kişiden yenisini isteyin.",
+      "joinedTitle": "Panele katıldın",
+      "joinedBody": "{org} şirketinin “{panel}” panelinde {code} koduyla yer alıyorsun. Şirket seni yalnızca bu kodla görür.",
+      "requestedTitle": "Başvurun alındı",
+      "requestedBody": "{org} şirketinin {panel} paneline başvurdun. Onaylandığında görevler listende görünür.",
+      "removedTitle": "Bu panelden çıkarıldın",
+      "removedBody": "Bu paneldeki çalışmalarda görev alamazsın.",
+      "toTasks": "Görevlere dön",
+      "codeLabel": "Davet kodun var mı?",
+      "next": "Devam"
+    }
+  },
+  "panels": {
+    "title": "Paneller",
+    "lead": "Şirketinizin kendi reviewer’ları. Bir kişi verdiğiniz kodla katılır; burada adresiyle değil koduyla görünür.",
+    "create": "Panel oluştur",
+    "createTitle": "Yeni panel",
+    "createLead": "Paneli adlandırın ve kişilerin nasıl katılacağını seçin.",
+    "name": "Ad",
+    "joinLabel": "Katılım",
+    "join": {
+      "code": "Kodla katılım",
+      "request": "Kod ve onayla"
+    },
+    "joinHint": {
+      "code": "Kodu olan herkes doğrudan katılır.",
+      "request": "Kodla başvuran kişi, Hakemli ekibi onaylayınca katılır."
+    },
+    "empty": {
+      "title": "Henüz panel yok",
+      "body": "Bir panel oluşturun, kodunu paylaşın; katılan kişiler panel çalışmalarınızı çözer."
+    },
+    "table": {
+      "label": "Paneller",
+      "name": "Panel",
+      "join": "Katılım",
+      "active": "Aktif",
+      "requested": "Onay bekleyen"
+    },
+    "back": "Paneller",
+    "members": {
+      "title": "Kişiler",
+      "lead": "Her kişi panelde bir kodla anılır. Adres, ad ya da profil gösterilmez.",
+      "empty": "Henüz kimse katılmadı",
+      "emptyBody": "Bir davet kodu oluşturun ve bağlantısını paylaşın.",
+      "code": "Kod",
+      "state": "Durum",
+      "joined": "Katılım",
+      "actions": "İşlemler",
+      "states": {
+        "active": "Aktif",
+        "requested": "Onay bekliyor",
+        "removed": "Çıkarıldı"
+      },
+      "remove": "Panelden çıkar",
+      "removeTitle": "{code} panelden çıkarılsın mı?",
+      "removeBody": "Verdiği cevaplar kalır; bu panelin çalışmalarında yeni görev alamaz.",
+      "removed": "Kişi panelden çıkarıldı."
+    },
+    "invites": {
+      "title": "Davet kodları",
+      "empty": "Henüz davet kodu yok.",
+      "code": "Kod",
+      "uses": "Kullanım",
+      "expires": "Son gün",
+      "prefix": "{prefix}-…",
+      "usesOf": "{uses} / {max}",
+      "never": "Süresiz",
+      "revokedOn": "{date} tarihinde iptal edildi",
+      "revoke": "İptal et",
+      "revoked": "Kod iptal edildi."
+    },
+    "invite": {
+      "create": "Davet kodu oluştur",
+      "lead": "Kodu paylaştığınız kişiler panele katılır. Sınır koymak isteğe bağlıdır.",
+      "uses": "En fazla kişi",
+      "usesHint": "Boş bırakılırsa sınır yok.",
+      "days": "Geçerlilik (gün)",
+      "daysHint": "1 ile 365 arası; boşsa süresiz.",
+      "madeTitle": "Kod hazır",
+      "madeLead": "Kod yalnızca şimdi görünür. Kodu ya da bağlantıyı katılacak kişilere iletin.",
+      "code": "Davet kodu",
+      "link": "Katılım bağlantısı",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı.",
+      "done": "Tamam"
     }
   }
 }

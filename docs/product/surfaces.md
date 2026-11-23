@@ -22,7 +22,7 @@ Four places, one desk. The company sees in preview exactly what a reviewer sees,
 | Data | `/c/[org]/data` | Two pages: Datasets (opens here; a dataset has four tabs: items, fields, slices, imports) and Connections. Slices arrived in 1a (`P1A-05`) | 0 |
 | Studies | `/c/[org]/studies` | List (filtered by state), new study (`/new`, `?from=<study>` to duplicate), and per study (`/[id]`): a draft opens in the editor, a published study shows its form, spec, figures and lifecycle (`P1A-07`), and the way to its desk while it takes answers; its results (`/[id]/results`, `P1A-11`): a card per question, one breakdown and the filters in the address, the answers behind every number, CSV and JSON; editors freeze the view into a report (`P1A-13`). Progress, Quality and Responses come later | 1a |
 | Reports | `/c/[org]/reports` | Frozen results, uploaded HTML reports, share links. As built (`P1A-12`, `P1A-13`): frozen results views, labelled with their study, and upload an HTML report (title, slug, media connection), a link per recipient (1 to 90 days, its address shown once), state, opens and last opening per link, revoke, take down. Any member sees them; editors and up act | 1a |
-| Panel | `/c/[org]/panel` | The company's own reviewers and invite codes | 1b |
+| Panel | `/c/[org]/panel` | The company's own reviewers and invite codes. As built (`P1B-03`): panels with how many people each has; a panel's people by code (`R-` and four characters, never an address), its codes by prefix, a new code shown once with its link `/r/katil/<code>`, revoke, take a person out | 1b |
 | Billing | `/c/[org]/billing` | Balance, holds, movements, invoices | 1b |
 | Settings | `/c/[org]/settings` | Two pages: Members (roles and invitations; every member sees it) and API keys (owners and admins only; `P2-07`, D-044): the organization's keys with role, today's calls of the day's limit, last use and who made them; make a key (name, role, calls a day; its value shown once), revoke one. The audit log screen later (the log is kept from Phase 0) | 0 |
 
@@ -93,3 +93,8 @@ tablet up. A visitor without a session who asks for a page of `/r` is sent to it
 sends a member to their organization and anyone else to `/r`. The account menu is the one switch between the two modes:
 "Reviewer uygulaması" in the console, "Şirket konsolu" in the reviewer app for a member. Signing out from the reviewer
 app lands on its door. The reviewer app reads through `reviewer_*` functions only (`app/__tests__/routes.test.ts`).
+
+As built (`P1B-03`): `/r` lists the published studies of the panels the person is in, with the tasks left for them, and
+the way into each one's desk (a person who is not ready sees them but cannot start); then their panels with their code
+and state, and a field for a code. `/r/katil/<code>` shows the code and joins its panel when asked; every code that
+opens nothing gets one answer. A panel study is taken on the same desk as an internal one.

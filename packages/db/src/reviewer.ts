@@ -93,3 +93,49 @@ export async function withdrawConsent(client: RpcClient, kind: ConsentKind): Pro
 export async function requestDeletion(client: RpcClient): Promise<void> {
   await call(client, 'reviewer_request_delete');
 }
+
+export type MyPanel = { panel: string; org: string; code: string; state: 'requested' | 'active' | 'removed'; joinedAt: string };
+export type JoinedPanel = { panel: string; org: string; code: string; state: 'requested' | 'active' | 'removed' };
+export type ReviewerTask = { study: string; name: string; org: string; panel: string; done: number; left: number; secondsPerTask: number | null };
+
+const memberState = z.enum(['requested', 'active', 'removed']);
+
+/** Joins the panel a code opens. `not_found` for any code that opens none now; `forbidden` without an account. */
+export async function joinPanel(client: RpcClient, code: string): Promise<JoinedPanel> {
+  return shaped(z.object({ panel: z.string(), org: z.string(), code: z.string(), state: memberState }).strict(), await call(client, 'reviewer_panel_join', { p_code: code }));
+}
+
+/** The caller's panels. */
+export async function myPanels(client: RpcClient): Promise<MyPanel[]> {
+  const rows = shaped(z.array(z.object({ panel: z.string(), org: z.string(), code: z.string(), state: memberState, joined_at: instant }).strict()), await call(client, 'reviewer_panels'));
+  return rows.map((row) => ({ panel: row.panel, org: row.org, code: row.code, state: row.state, joinedAt: row.joined_at }));
+}
+
+const taskShape = z.array(
+  z
+    .object({
+      study: z.string().uuid(),
+      name: z.string(),
+      org: z.string(),
+      panel: z.string(),
+      done: z.number().int().nonnegative(),
+      left: z.number().int().nonnegative(),
+      // Written by the spec when the study froze its estimate (P1B-05); text in JSON, as `#>>` gives it.
+      seconds_per_task: z.union([z.string().regex(/^\d+$/), z.number().int()]).nullable(),
+    })
+    .strict(),
+);
+
+/** The published panel studies the caller may take, with the tasks left for them. */
+export async function reviewerTasks(client: RpcClient): Promise<ReviewerTask[]> {
+  const rows = shaped(taskShape, await call(client, 'reviewer_tasks'));
+  return rows.map((row) => ({
+    study: row.study,
+    name: row.name,
+    org: row.org,
+    panel: row.panel,
+    done: row.done,
+    left: row.left,
+    secondsPerTask: row.seconds_per_task === null ? null : Number(row.seconds_per_task),
+  }));
+}

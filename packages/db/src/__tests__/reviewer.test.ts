@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptConsent, requestDeletion, reviewerProfile, reviewerWhoami, saveProfile, withdrawConsent } from '../reviewer';
+import { acceptConsent, joinPanel, myPanels, requestDeletion, reviewerProfile, reviewerTasks, reviewerWhoami, saveProfile, withdrawConsent } from '../reviewer';
 import { DbError, type RpcClient } from '../rpc';
 
 const USER = '22222222-2222-4222-8222-222222222222';
@@ -86,5 +86,25 @@ describe('writing a profile and the texts', () => {
   it('turns the database\'s refusals into closed codes', async () => {
     await expect(saveProfile(client({ code: '42501' }), { birthYear: 1990, gender: 'male', city: '06', education: 'master', occupation: 'technology' })).rejects.toMatchObject({ code: 'forbidden' });
     await expect(acceptConsent(client({ code: '22023' }), 'terms', 'draft-0')).rejects.toMatchObject({ code: 'invalid' });
+  });
+});
+
+const STUDY = '55555555-5555-4555-8555-555555555555';
+
+describe('panels and tasks', () => {
+  it('joins with a code and lists the caller\'s panels', async () => {
+    const c = client({ data: { panel: 'İzmir', org: 'Acme', code: 'R-7Q3K', state: 'active' } });
+    expect(await joinPanel(c, 'abcde-fghjk')).toEqual({ panel: 'İzmir', org: 'Acme', code: 'R-7Q3K', state: 'active' });
+    expect(c.calls).toEqual([{ fn: 'reviewer_panel_join', args: { p_code: 'abcde-fghjk' } }]);
+    await expect(joinPanel(client({ code: 'P0002' }), 'nope')).rejects.toMatchObject({ code: 'not_found' });
+    const mine = client({ data: [{ panel: 'İzmir', org: 'Acme', code: 'R-7Q3K', state: 'requested', joined_at: '2026-11-24T10:00:00+00:00' }] });
+    expect(await myPanels(mine)).toEqual([{ panel: 'İzmir', org: 'Acme', code: 'R-7Q3K', state: 'requested', joinedAt: '2026-11-24T10:00:00+00:00' }]);
+  });
+
+  it('lists the tasks left, with the estimate when the study froze one', async () => {
+    const row = { study: STUDY, name: 'Görseller', org: 'Acme', panel: 'İzmir', done: 1, left: 3, seconds_per_task: null };
+    expect(await reviewerTasks(client({ data: [row] }))).toEqual([{ study: STUDY, name: 'Görseller', org: 'Acme', panel: 'İzmir', done: 1, left: 3, secondsPerTask: null }]);
+    expect((await reviewerTasks(client({ data: [{ ...row, seconds_per_task: '30' }] })))[0]?.secondsPerTask).toBe(30);
+    await expect(reviewerTasks(client({ data: [{ ...row, seconds_per_task: 'soon' }] }))).rejects.toMatchObject({ code: 'unexpected' });
   });
 });

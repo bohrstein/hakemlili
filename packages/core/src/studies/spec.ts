@@ -56,14 +56,19 @@ export type StudySpec = {
   /** A preset with overrides, or a full form definition (`resolveForm`). */
   form: Record<string, unknown>;
   pairing?: Pairing;
-  /** Who answers. Only `internal` (the organization's own members) until Phase 1b. */
-  audience: { kind: 'internal' };
+  /**
+   * Who answers: the organization's own members (`internal`), or the people of one of its panels (`panel`, by the
+   * panel's slug; D-046). A panel study is a queue: independent answers and no groups.
+   */
+  audience: Audience;
   responses_per_task: number;
   response_mode: ResponseMode;
   grouping?: Grouping;
   /** The seed of the task order (and of the deal, unless `grouping.seed` says otherwise). */
   seed: string;
 };
+
+export type Audience = { kind: 'internal' } | { kind: 'panel'; panel: string };
 
 export type StudyProblemCode =
   | SliceProblemCode
@@ -159,7 +164,12 @@ const schema = z
     slice,
     form: z.record(z.unknown()),
     pairing: pairing.optional(),
-    audience: z.object({ kind: z.literal('internal') }).strict().default({ kind: 'internal' }),
+    audience: z
+      .discriminatedUnion('kind', [
+        z.object({ kind: z.literal('internal') }).strict(),
+        z.object({ kind: z.literal('panel'), panel: z.string().regex(DATASET_SLUG) }).strict(),
+      ])
+      .default({ kind: 'internal' }),
     responses_per_task: z.number().int().min(1).max(SPEC_LIMITS.responsesPerTask).default(1),
     response_mode: z.enum(RESPONSE_MODES).default('independent'),
     grouping: grouping.optional(),
@@ -172,6 +182,9 @@ const schema = z
   .superRefine((spec, ctx) => {
     // One live decision per task: there is no second reviewer to ask.
     if (spec.response_mode === 'shared' && spec.responses_per_task !== 1) custom(ctx, 'bad_value', ['responses_per_task']);
+    // A panel study is a queue of independent answers: no groups to hold, no shared decision, so a panel's people never
+    // meet each other on the board (D-046).
+    if (spec.audience.kind === 'panel' && (spec.grouping !== undefined || spec.response_mode === 'shared')) custom(ctx, 'bad_value', ['audience']);
   });
 
 function problemOf(issue: z.ZodIssue): StudyProblem {

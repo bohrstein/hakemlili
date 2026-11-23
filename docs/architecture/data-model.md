@@ -82,7 +82,15 @@ test keeps them equal); `private.reviewer_ready(user)` is an account, a whole pr
 current text; `reviewer_profile()`, `reviewer_profile_save(...)` (refused until the consent to the profile is live; an
 adult of at most a hundred), `reviewer_consent_accept(kind, version)` (the current version only),
 `reviewer_consent_withdraw(kind)` (the consent to the profile deletes the profile with it), `reviewer_request_delete()`;
-`reviewer_whoami()` gains `ready`. A reviewer
+`reviewer_whoami()` gains `ready`. As built (`0022_panels.sql`): `panels`, `panel_members` (read only by the person
+who is one; the console reads them through `console_panel`, by code) and `panel_invites` (a code's sha256 and prefix;
+`XXXXX-XXXXX`, 50 bits, shown once); `studies.audience` is copied from the spec by a trigger and checked
+(`private.audience_ok`: internal, or a panel of the study's organization by slug); a panel study is a queue (no groups,
+no shared mode), in core and in `study_spec_problem`; `private.desk_study` admits a ready, active member of the study's
+panel; `console_panels`, `console_panel_create`, `console_panel`, `console_panel_invite_create`,
+`console_panel_invite_revoke`, `console_panel_member_remove` (editors and up change; any member reads; all audited);
+`reviewer_panel_join(code)` (one answer for any code that opens nothing), `reviewer_panels()`, `reviewer_tasks()`;
+`ops_panel_member_approve` until the staff screens. A reviewer
 reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
 
 | Table | Key columns | Notes | Task |

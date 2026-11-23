@@ -9,7 +9,7 @@ States: `todo`, `doing`, `blocked`, `done`.
 
 - **Phase:** 0, reviewed but not closed. Everything an agent can build is built and tried against a local Supabase;
   two exit criteria wait on people ("Phase 0 review", below).
-- **Next task:** `P1B-03`. The reviewer side of Phase 1b is built before the company (D-046, 2026-11-24): reviewer
+- **Next task:** `P1B-05`. The reviewer side of Phase 1b is built before the company (D-046, 2026-11-24): reviewer
   accounts, consent, panels, earnings, segments in results and answering through a public link, in the order of
   `implementation-plan.md`, on branch `feat/reviewer-side`. Going live with it waits on the company and the lawyer's
   texts (D-046, "Not live until"). The part of Phase 2 that needs no company is done (`P2-01` to `P2-08`). Phase 1a is
@@ -138,7 +138,7 @@ hosted settings exist; payouts are not built (the user's choice: the earnings re
 |---|---|---|---|---|
 | P1B-01 | Reviewer accounts and the reviewer frame | done | 2026-11-24 | Migration `0020_reviewers.sql`: our switches (`private.settings`, `ops_setting_set`, `pnpm local:switches`), the sign-up gate's reviewer door and anonymous session (each behind its switch) and its check on the step out of anonymity, `reviewer_whoami`. The web app: `/r/giris`, the reviewer frame (phone first, three places), the home page and the middleware sending non-members and signed-out visitors of `/r` to the reviewer app's door, the account menu's switch between console and reviewer app, sign-out by door. In the browser on the local stack: a new address opened an account at `/r/giris` (door recorded), landed in the frame at 1280 and 375 wide; against the local Auth service, the reviewer door refused while closed and opened while open, the console's door refused the same address. 21 tests added (db 18, web 3 suites extended); 2 mutations of the gate, both caught |
 | P1B-02 | Profile, privacy notice, consent | done | 2026-11-24 | Core `reviewer/` (the profile's codes, 81 provinces, the 18-year rule, `ageBand`, the texts and their versions). Migration `0021_profiles.sql`: profiles, versioned acceptances, delete requests, `reviewer_ready`. The web app: `/r/basla` (three draft texts, each ticked, then the profile), `/r/profil` (profile read and changed, each text accepted or withdrawn, a copy of one's data, a delete request), the tasks page asking a person who is not ready. In the browser on the local stack at 375 wide: an empty form named each missing field, unticked texts stopped the save, the full onboarding made the person ready; withdrawing the agreement made them not ready and kept the profile; accepting it again made them ready. 32 tests added (core 15, db 12, wrapper 5); 2 SQL mutations, both caught. The consent texts are drafts (`draft-1`) until the lawyer's |
-| P1B-03 | Panels and the `panel` audience | todo | 2026-11-24 | |
+| P1B-03 | Panels and the `panel` audience | done | 2026-11-24 | Migration `0022_panels.sql`: panels, people by code, codes by hash, the audience copied from the spec and checked, a panel study as a queue, `desk_study`'s panel branch, the console's and the reviewer app's functions. Core: the audience `internal` or `panel`. The web app: Panel in the console (list, a panel's people and codes, a code shown once with its link), the editor's audience choice (which panel; decision mode and groups closed for it), the overview's audience and no team desk link for a panel study; `/r/katil/<code>`, the task list and panels on `/r`. In the browser on the local stack: a panel made, a code made and shown once; a panel study of twelve MX dev videos published through the command line; the reviewer joined with the link at 375 wide (code `R-…`), saw the study with 12 tasks left, rated two videos on the desk (the media played); the console showed the person only by code. 13 database tests and 6 wrapper tests added, core's audience test rewritten for D-046; 2 SQL mutations, both caught |
 | P1B-05 | Earnings and reward | todo | 2026-11-24 | |
 | P1B-11 | Demographic segments in results | todo | 2026-11-24 | |
 | P1B-12 | Public link and answering without an account | todo | 2026-11-24 | |
@@ -191,6 +191,9 @@ to Phase 1b's reviewer side (D-046).
 | H-17 | The real-bucket check on a laptop | todo | Closes `P0-08`, `P0-09`, `P1A-03` and `P1A-12`; an SSO login. For `P1A-12`: prepare the hubx report with eval-share's `pnpm share prepare`, upload it under a connection to the real bucket, open its link and play a clip and a picture |
 
 ## Follow-ups
+
+- **Results still name reviewers by address for a panel study.** The results page's "Kişi" breakdown and a text question's list come from `console_insight`, which names a person by address. `P1B-11` replaces it with the panel code and refuses it for panel and public studies; until then do not open that breakdown on a panel study.
+- **The dry run does not name a missing panel.** `console_study_validate` says `ok` for a spec whose panel is not in the organization; saving refuses it (`invalid`). Add the check to the dry run when it is next redefined (`P1B-03`).
 
 - **Toasts cover the reviewer app's tab bar on a phone.** A toast sits at the bottom of the screen, over the three places, until it goes. Lift it above the bar in the reviewer frame if it gets in the way (`P1B-02`).
 
@@ -302,6 +305,7 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-11-24: `P1B-03` done. Panels, codes, the panel audience, the reviewer's task list; migration `0022`.
 - 2026-11-24: `P1B-02` done. Profile, three versioned draft texts, readiness; migration `0021`.
 - 2026-11-24: `P1B-01` done. Reviewer accounts at `/r/giris` behind a switch, the reviewer frame; migration `0020`.
 - 2026-11-24: D-046: the reviewer side of Phase 1b is built before the company: open reviewer accounts, consent,

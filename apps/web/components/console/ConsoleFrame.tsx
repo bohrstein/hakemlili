@@ -14,6 +14,7 @@ import { UserMenu } from './UserMenu';
 const SECTIONS = [
   { key: 'data', segment: 'data' },
   { key: 'studies', segment: 'studies' },
+  { key: 'panel', segment: 'panel' },
   { key: 'reports', segment: 'reports' },
   { key: 'settings', segment: 'settings' },
 ] as const;

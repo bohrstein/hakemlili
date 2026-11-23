@@ -60,7 +60,8 @@
       "settings": "Settings",
       "data": "Data",
       "studies": "Studies",
-      "reports": "Reports"
+      "reports": "Reports",
+      "panel": "Panel"
     },
     "org": {
       "label": "Organization"
@@ -1090,7 +1091,13 @@
         "sharedHint": "Each task has one decision; everyone sees it and may change it, and its history is kept.",
         "responses": "Responses per task",
         "responsesHint": "How many different people answer each task, 1 to 20.",
-        "responsesShared": "In shared mode each task has one decision."
+        "responsesShared": "In shared mode each task has one decision.",
+        "panel": "Panel",
+        "panelHint": "The people of one of your panels answer. Answers are independent, with no groups.",
+        "whichPanel": "Which panel",
+        "panelOption": "{name} ({active} active)",
+        "panelSummary": "Panel · {name}",
+        "noPanel": "To open it to a panel, first <link>create a panel</link>."
       },
       "advanced": {
         "title": "Groups and order",
@@ -1213,7 +1220,8 @@
         "body": "A closed study takes no new responses and does not reopen. Its results stay as they are.",
         "confirm": "Close"
       },
-      "hiddenReference": "Hidden reference"
+      "hiddenReference": "Hidden reference",
+      "panelAudience": "Panel · {name}"
     },
     "tabs": {
       "label": "Study",
@@ -1489,7 +1497,18 @@
       "emptyBody": "When you join a panel or are sent a study link, its tasks are listed here.",
       "notReadyTitle": "Complete your profile first",
       "notReadyBody": "To take tasks, accept the three texts and fill in your profile. It takes a few minutes.",
-      "notReadyAction": "Complete your profile"
+      "notReadyAction": "Complete your profile",
+      "from": "{org} · {panel}",
+      "left": "{left} tasks left",
+      "perTask": "about {seconds} s a task",
+      "start": "Start",
+      "continue": "Continue",
+      "panelsTitle": "Your panels",
+      "panelStates": {
+        "active": "Active",
+        "requested": "Awaiting approval",
+        "removed": "Removed"
+      }
     },
     "earnings": {
       "title": "Earnings",
@@ -1602,6 +1621,97 @@
       "submit": "Save and start",
       "mustAccept": "Accept all three texts to go on.",
       "saved": "Your profile is saved. You are ready to take tasks."
+    },
+    "join": {
+      "title": "Join a panel",
+      "lead": "This code makes you part of a company’s panel. Once you join, that panel’s studies appear in your tasks.",
+      "join": "Join the panel",
+      "notFound": "This code is not valid, was revoked or has expired. Ask whoever gave it to you for a new one.",
+      "joinedTitle": "You joined the panel",
+      "joinedBody": "You are in {org}’s “{panel}” panel as {code}. The company sees you only by this code.",
+      "requestedTitle": "Your application is received",
+      "requestedBody": "You applied to {org}’s {panel} panel. Its tasks appear in your list once you are approved.",
+      "removedTitle": "You were removed from this panel",
+      "removedBody": "You cannot take tasks in this panel’s studies.",
+      "toTasks": "Back to tasks",
+      "codeLabel": "Do you have an invite code?",
+      "next": "Go on"
+    }
+  },
+  "panels": {
+    "title": "Panels",
+    "lead": "Your company’s own reviewers. A person joins with a code you give them; here they appear by a code, never by their address.",
+    "create": "Create panel",
+    "createTitle": "New panel",
+    "createLead": "Name the panel and choose how people join it.",
+    "name": "Name",
+    "joinLabel": "Joining",
+    "join": {
+      "code": "Join with a code",
+      "request": "Code and approval"
+    },
+    "joinHint": {
+      "code": "Anyone with the code joins at once.",
+      "request": "Someone who applies with the code joins once the Hakemli team approves."
+    },
+    "empty": {
+      "title": "No panels yet",
+      "body": "Create a panel and share its code; the people who join take your panel studies."
+    },
+    "table": {
+      "label": "Panels",
+      "name": "Panel",
+      "join": "Joining",
+      "active": "Active",
+      "requested": "Awaiting approval"
+    },
+    "back": "Panels",
+    "members": {
+      "title": "People",
+      "lead": "Each person is known in the panel by a code. No address, name or profile is shown.",
+      "empty": "Nobody has joined yet",
+      "emptyBody": "Create an invite code and share its link.",
+      "code": "Code",
+      "state": "State",
+      "joined": "Joined",
+      "actions": "Actions",
+      "states": {
+        "active": "Active",
+        "requested": "Awaiting approval",
+        "removed": "Removed"
+      },
+      "remove": "Remove from panel",
+      "removeTitle": "Remove {code} from the panel?",
+      "removeBody": "Their answers stay; they take no new tasks in this panel’s studies.",
+      "removed": "Person removed from the panel."
+    },
+    "invites": {
+      "title": "Invite codes",
+      "empty": "No invite codes yet.",
+      "code": "Code",
+      "uses": "Uses",
+      "expires": "Expires",
+      "prefix": "{prefix}-…",
+      "usesOf": "{uses} / {max}",
+      "never": "Never",
+      "revokedOn": "Revoked on {date}",
+      "revoke": "Revoke",
+      "revoked": "Code revoked."
+    },
+    "invite": {
+      "create": "Create invite code",
+      "lead": "People you share the code with join the panel. Limits are optional.",
+      "uses": "At most people",
+      "usesHint": "Empty means no limit.",
+      "days": "Valid for (days)",
+      "daysHint": "1 to 365; empty means no end.",
+      "madeTitle": "Code ready",
+      "madeLead": "The code is shown only now. Pass the code or the link to the people who will join.",
+      "code": "Invite code",
+      "link": "Joining link",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "done": "Done"
     }
   }
 }

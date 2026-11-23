@@ -92,6 +92,9 @@ const CONSOLE_PAGES: Record<string, { min: 'viewer' | 'editor' | 'admin' | 'owne
   'c/[org]/studies/new': { min: 'editor' },
   'c/[org]/studies/[id]': { min: 'viewer' },
   'c/[org]/reports': { min: 'viewer' },
+  // A panel's people are codes to everyone (D-046); editors make panels and codes, as the database says.
+  'c/[org]/panel': { min: 'viewer' },
+  'c/[org]/panel/[id]': { min: 'viewer' },
   'c/[org]/studies/[id]/results': { min: 'viewer' },
 };
 
@@ -171,9 +174,24 @@ const REVIEWER_PAGES: Record<string, 'door' | 'account'> = {
   'r/(app)': 'account',
   'r/(app)/basla': 'account',
   'r/(app)/kazanc': 'account',
+  'r/(app)/katil/[code]': 'account',
   'r/(app)/profil': 'account',
 };
-const REVIEWER_READS = ['DbError', 'reviewerWhoami', 'ReviewerMe', 'reviewerProfile', 'ReviewerProfile', 'saveProfile', 'acceptConsent', 'withdrawConsent', 'requestDeletion'];
+const REVIEWER_READS = [
+  'DbError',
+  'reviewerWhoami',
+  'ReviewerMe',
+  'reviewerProfile',
+  'ReviewerProfile',
+  'saveProfile',
+  'acceptConsent',
+  'withdrawConsent',
+  'requestDeletion',
+  'joinPanel',
+  'JoinedPanel',
+  'myPanels',
+  'reviewerTasks',
+];
 
 const reviewerPages = pageFiles(join(APP, 'r')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));
 const reviewerSources = [join(APP, 'r'), join(APP, '..', 'components', 'reviewer')].flatMap(sourceFiles);
