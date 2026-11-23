@@ -184,7 +184,7 @@ export function ImportPanel({ datasetId, prefix, onFinished }: { datasetId: stri
       )}
 
       {result && (
-        <div className="flex max-w-3xl flex-col gap-4 rounded-xl border border-line bg-surface p-5" aria-live="polite">
+        <div className="flex max-w-3xl flex-col gap-4 rounded-lg border border-line bg-surface p-5" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-base font-medium text-ink">{t('finished')}</h3>
             {result.counts.rejected + result.counts.mismatched > 0 && (

@@ -122,7 +122,7 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          <section className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
+          <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 sm:p-6">
             <h2 className="type-heading text-ink">{t('form')}</h2>
             <ol className="flex flex-col gap-3">
               {study.form.questions.map((question, index) => (
@@ -132,7 +132,7 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
             {study.form.show.fields.length > 0 && <p className="text-[0.8125rem] text-muted">{t('fields', { fields: study.form.show.fields.join(', ') })}</p>}
           </section>
 
-          <section className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
+          <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 sm:p-6">
             <div className="flex flex-col gap-1">
               <h2 className="type-heading text-ink">{t('spec')}</h2>
               <p className="text-[0.8125rem] text-muted">{tStudies('spec.copyBody')}</p>
@@ -141,7 +141,7 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
           </section>
         </div>
 
-        <aside aria-label={t('figures')} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 lg:sticky lg:top-24">
+        <aside aria-label={t('figures')} className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24">
           <h2 className="type-heading text-ink">{t('figures')}</h2>
           <dl className="flex flex-col gap-2.5 text-sm">
             <Figure label={t('tasks')}>{study.taskCount === null ? t('none') : format.number(study.taskCount)}</Figure>

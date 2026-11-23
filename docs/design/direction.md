@@ -1,4 +1,4 @@
-# Design direction: ink and mark
+# Design direction: the analysis theme
 
 How Hakemli looks, and why. The tokens and components that carry it are in `packages/ui`; the rules a pull request is
 held to are in `../engineering/conventions.md` ("UI"). This document is the picture those rules add up to, and the
@@ -6,55 +6,79 @@ reference for every screen that is not built yet.
 
 ## The idea
 
-People look at outputs and mark them. That is the whole product, and it is an old gesture: a photographer's contact
-sheet, with the chosen frames circled in grease pencil. The look is that sheet.
+Hakemli is a place where people read results: shares, means, intervals, which model won. Its look is taken from a
+site that does the same for AI models, artificialanalysis.ai (D-045): an interface that is almost only black and white,
+so that the numbers and their colours are what the eye finds first. The look is rebuilt here with free faces and our
+own tokens; nothing of that site's files, faces, marks or pictures is used.
 
-- **Paper.** A cool off-white page with near-white sheets on it.
-- **Ink.** Near-black text. Every action is ink too: the primary button is black, not coloured.
-- **The mark.** One highlighter yellow, and it says only two things: **where you are** (the current navigation item,
-  the tab you are on, how far you have got) and **what you chose** (the answer you picked, the tile you selected).
-  It is never a button and never decoration.
+- **Paper.** White, with sheets told apart by a hairline and 8 px corners, never by a shadow.
+- **Ink.** Black text. The committed action is black too.
+- **Serif titles.** Page, section and card titles are a serif at its regular weight; everything else is a grotesque.
+- **Pills.** Navigation and view switches are pills on a grey track; where you are is a black pill.
+- **Colour is data.** Six colours (violet, yellow, orange, mint, magenta, lime) paint the series of a chart and the
+  small square before a section's title. A results card is a serif title after its square, a large figure, and bars in
+  the series colour.
+- **One violet.** The first data colour is also the marker: what you chose on the desk, the selected tile, what is
+  done. A page may promote one action in it.
 - **Outcomes.** Green and red mean a positive and a negative result, and nothing else.
+- **News in plum.** A label that says something is new or changed ("Güncelleme") is set small in the accent colour.
 
 Two themes, one system:
 
 | Theme | Name | Used for | Why |
 |---|---|---|---|
-| Light | paper | Console, reports, share pages, the reviewer's home | Tables, forms and documents read best on paper; a shared report is a document |
+| Light | paper | Console, reports, share pages, the reviewer's home | Tables, charts and documents read best on white; a shared report is a document |
 | Dark | room | The desk, always | A neutral, dark surround is how visual media is judged: the clip must be the only colour on screen and the interface must not tint it |
 
-The system's preference picks the theme, except that the desk carries `data-theme="dark"` on its own root and is the
-room even inside a paper console.
+The reference has no dark theme; the room is drawn from the same greys. The system's preference picks the theme, or
+the person does in the account menu; the desk carries `data-theme="dark"` on its own root and is the room even inside a
+paper console.
 
 ## Type
 
 | Role | Face | Where |
 |---|---|---|
-| Display | Bricolage Grotesque, slightly condensed, semibold | Page titles, section titles, the question on the desk, large figures |
-| Interface | Geist | Everything else, at 14 px |
+| Display | Newsreader, regular weight | Page titles, section and card titles, the question on the desk |
+| Interface | Geist | Everything else, at 14 px; tables at 13 px; large figures |
 | Data | Geist Mono | Numbers in tables, money, timecodes, key caps |
 
-A result is set as one very large condensed figure with a plain sentence beside it ("%61,2", "model-a tercih edildi").
+A result is set as one very large figure with a plain sentence beside it ("%61,2", "model-a tercih edildi").
 That figure is the signature of a results page; there is one per view.
 
 ## Shape and depth
 
-- Corners: 8 px on controls, 12 px on sheets and media, 16 px on dialogs, 6 px on key caps.
-- Sheets are told apart by a hairline and a slightly lighter fill, not by shadow. Only things that float (a dialog, a
-  toast) cast one.
-- A control has an outline strong enough to find without its label.
-- Key caps are drawn as small physical keys and sit on the control they trigger. On the desk every answer shows its key.
+- Corners: 8 px on buttons, fields, cards and tables; 12 px on dialogs; full on pills; square on badges, chart bars and
+  data squares; 4 px on key caps.
+- Sheets are told apart by a hairline, not by shadow. Only a tab or segment lifted off its track and things that float
+  (a dialog, a menu, a toast) cast one.
+- Table headers sit on grey (`fill`) in the ink colour; rows are divided by a hairline.
+- Key caps are drawn as small keys and sit on the control they trigger. On the desk every answer shows its key.
 
 ## The mark, the motif, the photograph
 
-- **Mark:** a pair of frames, one of them chosen. It is the smallest picture of a pair comparison. `BrandMark`.
+- **Logo:** a black pill with the mark and "Hakemli" in a high-contrast serif, white on it (`Brand`); in the room the
+  pill is a quiet grey. Chosen from the concepts below (`logos/hakemli-pill-2.svg`): its letters are that drawing's
+  outlines, its pill and squares are redrawn exactly (`packages/ui/src/logo.ts`), and it is drawn in the `brand` and
+  `on-brand` tokens, so it holds on any ground.
+- **Mark:** three frames on a grid of two rows, one an outline and two filled: the logo's left end. It is the tab icon
+  (each app's `icon.tsx`) and `BrandMark`.
 - **Motif:** a strip of frames with some marked. Empty, it stands where content will be (`EmptyState`). `FrameStrip`.
 - **Photograph:** a contact sheet on a light table with frames circled, ticked and crossed in yellow pencil
   (`apps/web/public/brand/contact-sheet.jpg`). It fills the right half of standalone pages (sign-in first).
 
+## Logo concepts
+
+Twelve SVG concepts made with MarketingX's vector model (Recraft V4.1 Pro Vector) in three directions, after the
+reference's pill logo: a black pill with the symbol and a white serif "Hakemli" (`hakemli-pill-*`), the symbol alone,
+two frames with one chosen (`hakemli-symbol-*`), and the serif wordmark with a violet square (`hakemli-wordmark-*`). They
+are in `logos/`, with `contact-sheet.png` showing all twelve. The user chose `hakemli-pill-2` (2026-11-24); it is the
+logo now (above). Their colours are snapped to the tokens (`#000000`,
+`#8842fd`); each keeps its C2PA record of how it was made. They are traced drawings on a white ground, with letter
+counters drawn in white on top, so they hold on white only: the chosen one is redrawn cleanly for the product.
+
 ## Motion
 
-Small and motivated: a state changed, so something moves once. The marker sweeps in under the tab you arrive on, a
+Small and motivated: a state changed, so something moves once. A tab or a pill changes colour as you arrive on it, a
 dialog and a toast rise a few pixels, a button sinks one pixel when pressed. 100 to 200 ms. Nothing loops, nothing
 moves on scroll, and `prefers-reduced-motion` turns all of it off.
 
@@ -103,7 +127,18 @@ With the MarketingX image tool (its default image model, 2K), one prompt per scr
 describing the system: the colours by value, the three faces, the corner sizes, the rule for yellow, and the mark. To
 add a screen, write its content and append that paragraph; keep the words on screen in Turkish and in quotes.
 
+## What changed in the pictures
+
+The pictures below were made for the first look, "ink and mark" (D-021): grey paper, a yellow marker, a condensed
+grotesque for titles. The layout, hierarchy and screens they fix still hold; the colours, the serif titles, the pills
+and the violet marker are now those of D-045, as `/dev/ui` shows them.
+
 ## What this replaced
+
+D-045 replaced "ink and mark" (D-021): grey paper, a yellow highlighter that marked both where you are and what you
+chose, and Bricolage Grotesque titles. The idea of the contact sheet stays in the mark, the motif and the photograph.
+
+Before that:
 
 The first version of `packages/ui` continued the old Review Desk: dark only, IBM Plex, amber for both focus and the
 primary action. It was replaced because the console and the reports are reading surfaces that want paper, because

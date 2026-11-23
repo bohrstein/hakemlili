@@ -570,3 +570,29 @@ Format: **Decision**, **Why**, **Rules out**.
   the list (members, invitations, keys, reports, share links and the desk stay with people); one key for several
   organizations.
 - **Approved:** by the user on 2026-11-16 (the recommended way, to the question).
+
+## D-045 The look is the analysis theme
+- **Decision:** The visual language of D-021 is replaced by one taken from artificialanalysis.ai, at the user's request:
+  white paper and black ink with hairline borders and no shadows on sheets; titles in a serif at its regular weight;
+  navigation and view switches as pills on a grey track, the current one black; tabs as a grey track with the current
+  tab lifted white; buttons black (`primary`), violet (`accent`, one promoted action), white with a hairline
+  (`secondary`) and grey (`soft`); 8 px corners on cards, fields and tables; square badges in capitals; a small square
+  before a section title. One violet (`#8842fd`) is the marker: what you chose. Six data colours (violet, yellow,
+  orange, mint, magenta, lime) paint chart series and title squares; a plum accent labels news. The tokens grow from
+  fourteen to twenty-two (`accent`, `data-1` to `data-6`, `on-data`); the components `Card`, `Badge`,
+  `SectionTitle` and `DataSquare` are added. The reference's faces (Victor Serif, Suisse Intl) are licensed; Newsreader
+  and Geist stand in for them. Three of its colours are darkened so every text colour reads at 4.5:1 or more: secondary
+  text, red and green. It has no dark theme; the room (the desk, always) is drawn from the same greys. A person may pick
+  their own theme in the account menu (the `hk_theme` cookie, written by the server as `data-theme`). The logo follows
+  the reference's form, a black pill with a mark and the name in a serif, but is our own: the user chose one of twelve
+  vector concepts made with MarketingX (2026-11-24), and it is drawn in two new tokens, `brand` and `on-brand`.
+- **Why:** Hakemli is read like that site is: results of models, shares, intervals, a winner. A black-and-white
+  interface lets the data colours be the first thing the eye finds; serif titles and pills give it a calm, editorial
+  order. The tokens, the theme switch and the contrast tests of D-021 carry over, so the change is values and
+  component styles, not a new system.
+- **Rules out:** Copying any file, face, logo, icon or picture of the reference; colour on the interface outside the
+  marker, the outcomes, the accent and the data colours; a data colour as the only sign of what it stands for; a `dark:`
+  branch (unchanged from D-021).
+- **Kept from D-021:** the two themes and the desk as the room; one variable as the theme switch; the colour scan and
+  contrast tests; green and red as outcomes only; the mark, the motif and the photograph; the browser's own controls.
+- **Approved:** asked for by the user on 2026-11-23 ("this site's theme ... as our design system").

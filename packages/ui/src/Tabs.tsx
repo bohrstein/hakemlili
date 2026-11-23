@@ -59,7 +59,7 @@ export function TabList({ label, className, children }: { label: string; classNa
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={cn('flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] shadow-[inset_0_-1px_0_var(--hk-line)]', className)}
+      className={cn('inline-flex max-w-full gap-1 overflow-x-auto overflow-y-hidden rounded-lg bg-fill p-1 [scrollbar-width:none]', className)}
     >
       {children}
     </div>
@@ -83,9 +83,10 @@ export function Tab({ value, kbd, disabled, className, children }: { value: stri
       onClick={() => tabs.select(value)}
       className={cn(
         // The list scrolls sideways and would cut a ring drawn outside the tab, so the ring sits inside.
-        'group relative inline-flex h-10 shrink-0 items-center gap-2 rounded-md px-3 text-sm whitespace-nowrap transition-colors duration-100',
-        'focus-visible:-outline-offset-2 focus-visible:shadow-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:min-h-11',
-        selected ? 'font-medium text-ink' : 'text-muted hover:text-ink',
+        'group relative inline-flex h-8 shrink-0 items-center gap-2 rounded-md px-3.5 text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-100',
+        'focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-45 pointer-coarse:min-h-11',
+        // The tab you are on is a white sheet lifted off the grey track.
+        selected ? 'bg-surface text-ink shadow-raised' : 'text-muted hover:text-ink',
         className,
       )}
     >
@@ -95,14 +96,6 @@ export function Tab({ value, kbd, disabled, className, children }: { value: stri
           <Kbd>{kbd}</Kbd>
         </span>
       )}
-      {/* The marker: drawn under the tab you are on, and it sweeps in from the left when you arrive. */}
-      <span
-        aria-hidden
-        className={cn(
-          'absolute inset-x-3 bottom-0 h-[3px] origin-left rounded-full bg-mark transition-transform duration-200 ease-out',
-          selected ? 'scale-x-100' : 'scale-x-0',
-        )}
-      />
     </button>
   );
 }

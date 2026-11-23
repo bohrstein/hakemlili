@@ -22,7 +22,7 @@ export function StandalonePage({ media, footer, className, children }: { media?:
       </div>
       {media && (
         <div className="order-first h-44 p-2 sm:h-56 lg:order-none lg:h-auto lg:p-3">
-          <div className="relative size-full overflow-hidden rounded-2xl bg-fill">{media}</div>
+          <div className="relative size-full overflow-hidden rounded-xl bg-fill">{media}</div>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { createFormatter, createTranslator } from 'next-intl';
-import { AGREEMENT_MIN_UNITS, agreementLevel, agreementMetric, compare, directional, endsLines, headline, insightRows, isPlainMeasure, notEnough, picksSetItems, rankLines, scoreLines, segments, significance, togetherLines, spreadKeys, spreadName, type InsightMeasure, type InsightRow, type Locale, type Question, type ResultsSnapshot, type SnapshotQuestion } from '@hakemli/core';
+import { AGREEMENT_MIN_UNITS, PRODUCT_NAME, agreementLevel, agreementMetric, compare, directional, endsLines, headline, insightRows, isPlainMeasure, notEnough, picksSetItems, rankLines, scoreLines, segments, significance, togetherLines, spreadKeys, spreadName, type InsightMeasure, type InsightRow, type Locale, type Question, type ResultsSnapshot, type SnapshotQuestion } from '@hakemli/core';
+import { logoSvg } from '@hakemli/ui/logo';
 import { COLORS, type ColorToken } from '@hakemli/ui/tokens';
 import en from '../messages/en.json';
 import tr from '../messages/tr.json';
@@ -10,7 +11,7 @@ import tr from '../messages/tr.json';
  * the console's results page (`apps/web/components/results`). Plain HTML and CSS, no script: the page's policy runs none.
  */
 const CATALOGS = { tr, en } as const;
-const TONES: ColorToken[] = ['canvas', 'surface', 'fill', 'line', 'line-strong', 'ink', 'muted', 'dim', 'good', 'bad'];
+const TONES: ColorToken[] = ['canvas', 'surface', 'fill', 'line', 'line-strong', 'ink', 'muted', 'dim', 'mark', 'on-mark', 'brand', 'on-brand', 'data-3', 'on-data', 'good', 'bad'];
 const palette = (theme: 'light' | 'dark') => TONES.map((token) => `--${token}:${COLORS[token][theme]}`).join(';');
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -25,33 +26,33 @@ const STYLE = `
 body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:64rem;margin:0 auto;padding:40px 16px 56px;display:flex;flex-direction:column;gap:24px}
 header{display:flex;flex-direction:column;gap:6px}
-.brand{margin:0;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
-h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em}
+.brand{margin:0 0 6px;line-height:0}
+h1{margin:0;font:400 clamp(32px,5vw,48px)/1.05 "Newsreader",Georgia,"Times New Roman",serif;letter-spacing:-.015em}
 .meta{margin:0;color:var(--muted);font-size:14px}
-section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:20px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:20px}
 .q{display:flex;gap:8px;align-items:baseline;color:var(--muted);font-size:13px}
 .key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--dim)}
-h2{margin:2px 0 0;font-size:19px;line-height:1.3}
+h2{margin:2px 0 0;font:400 22px/1.25 "Newsreader",Georgia,"Times New Roman",serif}
 .figure{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px}
-.numeral{font-size:clamp(48px,9vw,76px);font-weight:700;line-height:.9;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.numeral{font-size:clamp(48px,9vw,76px);font-weight:500;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .what{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
 .what b{font-size:22px;font-weight:600}
 .detail{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.tag{border:1px solid var(--line-strong);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--ink)}
-.split{display:flex;height:44px;gap:1px;border-radius:8px;overflow:hidden}
+.tag{background:var(--fill);padding:2px 6px;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.split{display:flex;height:44px;gap:1px;overflow:hidden}
 .split div{display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden}
-.ink{background:var(--ink);color:var(--canvas)}.grey{background:var(--muted);color:var(--canvas)}.outlined{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
+.ink{background:var(--mark);color:var(--on-mark)}.grey{background:var(--data-3);color:var(--on-data)}.outlined{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:13px}
-.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;display:inline-block}
 h3{margin:0;font-size:13px;font-weight:400;color:var(--muted)}
 .bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .bars li{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
-.track{height:10px;border-radius:99px;background:var(--fill);overflow:hidden}.track span{display:block;height:100%;background:var(--ink);border-radius:99px}
+.track{height:12px;background:var(--fill);overflow:hidden}.track span{display:block;height:100%;background:var(--mark)}
 .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-variant-numeric:tabular-nums}
-.frame{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.frame{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-weight:400;color:var(--muted);font-size:13px;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--ink);background:var(--fill);font-size:13px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
 tr:last-child td{border-bottom:0}
 .right{text-align:right}.dim{color:var(--muted)}.small{font-size:12px;color:var(--muted);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 .diff{display:grid;grid-template-columns:1fr 1fr;width:13rem;align-items:center}
@@ -78,7 +79,7 @@ export function snapshotHtml(snapshot: ResultsSnapshot, locale: Locale): string 
 <html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${escape(snapshot.study.name)}</title><style>${STYLE}</style></head>
 <body><main>
-<header><p class="brand">Hakemli</p><h1>${escape(snapshot.study.name)}</h1>
+<header><p class="brand">${logoSvg({ pill: 'var(--brand)', ink: 'var(--on-brand)', label: PRODUCT_NAME, height: 28 })}</p><h1>${escape(snapshot.study.name)}</h1>
 <p class="meta">${escape(t('frozen', { date: format.dateTime(new Date(snapshot.frozenAt), { dateStyle: 'long', timeStyle: 'short' }) }))}</p>
 ${view.length > 0 ? `<p class="meta">${escape(view.join(' · '))}</p>` : ''}</header>
 ${cards}

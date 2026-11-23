@@ -37,8 +37,8 @@ export function pageHtml(kind: PageKind, locale: Locale): string {
 @media (prefers-color-scheme:dark){:root{${palette('dark')}}}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--canvas);color:var(--ink);
   font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
-main{max-width:26rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px 28px}
-h1{margin:0 0 8px;font-size:18px;font-weight:600}
+main{max-width:26rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px 28px}
+h1{margin:0 0 8px;font:400 24px/1.2 "Newsreader",Georgia,"Times New Roman",serif}
 p{margin:0;color:var(--muted)}
 </style></head>
 <body><main><h1>${title}</h1><p>${escape(words.body)}</p></main></body></html>`;

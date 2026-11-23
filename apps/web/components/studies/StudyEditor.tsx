@@ -433,7 +433,7 @@ export function StudyEditor({ org, viewer, datasets, study, initialSpec }: { org
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface">
+        <div className="flex min-w-0 flex-col rounded-lg border border-line bg-surface">
           {/* Name */}
           <Section>
             <Field label={t('name.label')} hint={nameFollows ? t('name.follows') : undefined} error={at('name')[0] ? words.what(at('name')[0] as StudyProblem) : undefined}>
@@ -757,7 +757,7 @@ export function StudyEditor({ org, viewer, datasets, study, initialSpec }: { org
         </div>
 
         {/* Summary */}
-        <aside aria-label={t('summary.title')} className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 lg:sticky lg:top-24">
+        <aside aria-label={t('summary.title')} className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24">
           <h2 className="type-heading text-ink">{t('summary.title')}</h2>
           <dl aria-live="polite" className={cn('flex flex-col gap-2.5 text-sm transition-opacity duration-100', stale && 'opacity-60')}>
             <Figure label={t('summary.items')}>{dry ? format.number(dry.items) : t('summary.none')}</Figure>

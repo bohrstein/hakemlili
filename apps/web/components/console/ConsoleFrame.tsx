@@ -24,13 +24,12 @@ function NavLink({ href, current, children }: { href: string; current: boolean; 
       href={href}
       aria-current={current ? 'page' : undefined}
       className={cn(
-        'relative inline-flex h-10 shrink-0 items-center rounded-md px-2 text-sm whitespace-nowrap transition-colors duration-100 focus-visible:-outline-offset-2 focus-visible:shadow-none',
-        current ? 'font-medium text-ink' : 'text-muted hover:text-ink',
+        'inline-flex h-8 shrink-0 items-center rounded-full px-3.5 text-sm whitespace-nowrap transition-colors duration-100 focus-visible:-outline-offset-2 pointer-coarse:min-h-10',
+        // Where you are: a black pill on the grey track.
+        current ? 'bg-primary text-on-primary' : 'text-ink hover:bg-surface/70',
       )}
     >
       {children}
-      {/* The marker: where you are. */}
-      <span aria-hidden className={cn('absolute inset-x-2 bottom-1 h-[3px] origin-left rounded-full bg-mark transition-transform duration-200 ease-out', current ? 'scale-x-100' : 'scale-x-0')} />
     </Link>
   );
 }
@@ -63,13 +62,13 @@ export function ConsoleFrame({ org, orgs, email, children }: { org: Membership; 
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-30 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm">
         {t('skip')}
       </a>
-      <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur-sm">
+      <header className="sticky top-0 z-20 bg-canvas/90 backdrop-blur-sm">
         <div className="flex h-16 items-center gap-3 px-4 sm:gap-5 sm:px-8">
           <Link href={home} className="shrink-0 rounded-md">
             <Brand />
           </Link>
           <OrgSwitcher orgs={orgs} current={org} />
-          <nav aria-label={t('nav.label')} className="hidden items-center gap-1 md:flex">
+          <nav aria-label={t('nav.label')} className="hidden items-center gap-0.5 rounded-full bg-line/60 p-1 md:flex">
             {sections}
           </nav>
           <div className="ml-auto">
@@ -77,7 +76,7 @@ export function ConsoleFrame({ org, orgs, email, children }: { org: Membership; 
           </div>
         </div>
         {/* On a phone the sections get a line of their own, which scrolls sideways when they outgrow it. */}
-        <nav aria-label={t('nav.label')} className="flex gap-1 overflow-x-auto px-2 pb-1 [scrollbar-width:none] md:hidden">
+        <nav aria-label={t('nav.label')} className="mx-4 mb-2 flex gap-0.5 overflow-x-auto rounded-full bg-line/60 p-1 [scrollbar-width:none] md:hidden">
           {sections}
         </nav>
       </header>

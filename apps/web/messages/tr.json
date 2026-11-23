@@ -66,7 +66,13 @@
     },
     "user": {
       "menu": "Hesap",
-      "signOut": "Çıkış yap"
+      "signOut": "Çıkış yap",
+      "theme": {
+        "label": "Görünüm",
+        "system": "Sistem",
+        "light": "Açık",
+        "dark": "Koyu"
+      }
     },
     "toast": {
       "region": "Bildirimler",

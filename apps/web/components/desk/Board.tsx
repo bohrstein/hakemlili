@@ -143,7 +143,7 @@ export function Board({ studyId, initial }: { studyId: string; initial: DeskBoar
               </Button>
             </div>
           </div>
-          <ol ref={listRef} className="flex flex-col rounded-xl border border-line bg-surface">
+          <ol ref={listRef} className="flex flex-col rounded-lg border border-line bg-surface">
             {rows.map(({ group, cells }, index) => {
               const counts = countCells(cells);
               const current = index === selected;
@@ -191,7 +191,7 @@ export function Board({ studyId, initial }: { studyId: string; initial: DeskBoar
           </ol>
         </section>
       ) : (
-        <section aria-labelledby="queue-title" className="flex max-w-[40rem] flex-col gap-4 rounded-xl border border-line bg-surface p-5">
+        <section aria-labelledby="queue-title" className="flex max-w-[40rem] flex-col gap-4 rounded-lg border border-line bg-surface p-5">
           <h2 id="queue-title" className="type-heading text-ink">
             {t('queue.title')}
           </h2>

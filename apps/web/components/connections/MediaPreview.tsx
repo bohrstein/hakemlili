@@ -53,7 +53,7 @@ export function MediaPreview({ connectionId, prefix }: { connectionId: string; p
         </p>
       )}
       {src && problem !== 'failed' && (
-        <div className="overflow-hidden rounded-xl border border-line bg-fill/60">
+        <div className="overflow-hidden rounded-lg border border-line bg-fill/60">
           {kind === 'image' && (
             // eslint-disable-next-line @next/next/no-img-element -- customer media must not pass through the image optimiser
             <img key={src} src={src} alt={name} onError={failed} className="mx-auto max-h-[28rem] w-auto object-contain" />

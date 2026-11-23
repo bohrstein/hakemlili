@@ -12,10 +12,10 @@ import { cn } from './cn';
 export function Table({ label, className, children }: { label?: string; className?: string; children: ReactNode }) {
   return (
     <div
-      className={cn('relative overflow-x-auto rounded-xl border border-line bg-surface', className)}
+      className={cn('relative overflow-x-auto rounded-lg border border-line bg-surface', className)}
       {...(label ? { role: 'region', 'aria-label': label, tabIndex: 0 } : {})}
     >
-      <table className="w-full border-collapse text-left text-sm">{children}</table>
+      <table className="w-full border-collapse text-left text-[0.8125rem]">{children}</table>
     </div>
   );
 }
@@ -38,7 +38,7 @@ export function TH({ numeric = false, className, scope = 'col', ...rest }: ThHTM
     <th
       {...rest}
       scope={scope}
-      className={cn('border-b border-line px-4 py-3 text-[0.8125rem] font-normal whitespace-nowrap text-muted', numeric && 'text-right', className)}
+      className={cn('h-9 border-b border-line bg-fill px-3 text-[0.8125rem] font-medium whitespace-nowrap text-ink', numeric && 'text-right', className)}
     />
   );
 }
@@ -49,7 +49,7 @@ export function TD({ numeric = false, className, ...rest }: TdHTMLAttributes<HTM
       {...rest}
       // One line per cell: a table too wide for the screen scrolls inside its frame instead of breaking words. A column of
       // long text opts out with `whitespace-normal`.
-      className={cn('border-b border-line px-4 py-3.5 align-middle whitespace-nowrap', numeric && 'text-right font-mono text-[0.8125rem] tabular-nums', className)}
+      className={cn('border-b border-line px-3 py-2.5 align-middle whitespace-nowrap', numeric && 'text-right font-mono tabular-nums', className)}
     />
   );
 }

@@ -1,13 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_NAME } from '@hakemli/core';
-import { Brand } from '../Brand';
+import { Badge } from '../Badge';
+import { Brand, BrandMark } from '../Brand';
+import { Card } from '../Card';
 import { CodeBlock } from '../CodeBlock';
 import { Button, buttonClass } from '../Button';
 import { EmptyState } from '../EmptyState';
 import { Field, Input, Select, Textarea } from '../Field';
 import { FrameStrip } from '../FrameStrip';
 import { Progress } from '../Progress';
+import { DataSquare, SectionTitle } from '../SectionTitle';
 import { Segmented } from '../Segmented';
 import { Tiles } from '../Tiles';
 import { StandalonePage } from '../StandalonePage';
@@ -234,10 +237,12 @@ describe('Tiles', () => {
 });
 
 describe('Brand and motif', () => {
-  it('names the product once; the mark beside it is decoration', () => {
+  it('names the product once, as the label of the logo; the mark alone is decoration', () => {
     const markup = html(<Brand />);
     expect(markup.split(PRODUCT_NAME)).toHaveLength(2);
-    expect(markup).toMatch(/<span aria-hidden="true"[^>]*>\s*<span/);
+    expect(markup).toMatch(new RegExp(`^<svg role="img" aria-label="${PRODUCT_NAME}"`));
+    expect(html(<BrandMark />)).toMatch(/^<svg aria-hidden="true"/);
+    expect(html(<BrandMark />)).not.toContain(PRODUCT_NAME);
   });
 
   it('draws as many frames as asked, marks the chosen ones, and stays out of the reading order', () => {
@@ -273,5 +278,37 @@ describe('EmptyState', () => {
     const markup = html(<EmptyState title="Henüz çalışma yok" />);
     expect(markup).not.toContain('bg-mark');
     expect(markup.indexOf('aria-hidden="true"')).toBeLessThan(markup.indexOf('<h2'));
+  });
+});
+
+describe('Badge', () => {
+  it('is a word, never a control, and says its tone in its words', () => {
+    const markup = html(<Badge tone="new">Yeni</Badge>);
+    expect(markup).toMatch(/^<span\b/);
+    expect(markup).toContain('>Yeni</span>');
+    expect(markup).not.toMatch(/<button|role=/);
+  });
+});
+
+describe('Card', () => {
+  it('is a div unless it is named as something else', () => {
+    expect(html(<Card>İçerik</Card>)).toMatch(/^<div\b/);
+    expect(html(<Card as="section">İçerik</Card>)).toMatch(/^<section\b/);
+    expect(html(<Card as="li">İçerik</Card>)).toMatch(/^<li\b/);
+  });
+});
+
+describe('SectionTitle', () => {
+  it('is a heading of the rank it is given, and its square is hidden from a screen reader', () => {
+    const markup = html(<SectionTitle level={3}>Zeka</SectionTitle>);
+    expect(markup).toMatch(/^<h3\b/);
+    expect(markup).toContain('>Zeka</span></h3>');
+    expect(markup).toMatch(/<span aria-hidden="true"[^>]*bg-ink/);
+    expect(html(<SectionTitle>Zeka</SectionTitle>)).toMatch(/^<h2\b/);
+  });
+
+  it('paints its square in a data colour when it heads a chart of that colour', () => {
+    expect(html(<SectionTitle color="data-3">Maliyet</SectionTitle>)).toMatch(/<span aria-hidden="true"[^>]*bg-data-3/);
+    expect(html(<DataSquare color="data-2" />)).toMatch(/bg-data-2/);
   });
 });

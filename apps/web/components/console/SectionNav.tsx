@@ -5,13 +5,13 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@hakemli/ui';
 
 /**
- * The pages of a console section, as links under the console's line: a view is an address. Drawn like tabs, with the
- * marker under the page you are on.
+ * The pages of a console section, as links under the console's line: a view is an address. Drawn like tabs: a grey
+ * track, and the page you are on lifted off it.
  */
 export function SectionNav({ label, links }: { label: string; links: { href: string; label: string }[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] shadow-[inset_0_-1px_0_var(--hk-line)]">
+    <nav aria-label={label} className="inline-flex max-w-full gap-1 self-start overflow-x-auto overflow-y-hidden rounded-lg bg-fill p-1 [scrollbar-width:none]">
       {links.map((link) => {
         const current = pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
@@ -20,12 +20,12 @@ export function SectionNav({ label, links }: { label: string; links: { href: str
             href={link.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'relative inline-flex h-10 shrink-0 items-center rounded-md px-3 text-sm whitespace-nowrap transition-colors duration-100 focus-visible:-outline-offset-2 focus-visible:shadow-none pointer-coarse:min-h-11',
-              current ? 'font-medium text-ink' : 'text-muted hover:text-ink',
+              'inline-flex h-8 shrink-0 items-center rounded-md px-3.5 text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-100 focus-visible:-outline-offset-2 pointer-coarse:min-h-11',
+              // The page you are on is a white sheet lifted off the grey track, as a tab is.
+              current ? 'bg-surface text-ink shadow-raised' : 'text-muted hover:text-ink',
             )}
           >
             {link.label}
-            <span aria-hidden className={cn('absolute inset-x-3 bottom-0 h-[3px] origin-left rounded-full bg-mark transition-transform duration-200 ease-out', current ? 'scale-x-100' : 'scale-x-0')} />
           </Link>
         );
       })}

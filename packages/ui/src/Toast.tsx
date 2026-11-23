@@ -105,7 +105,7 @@ function ToastCard({ toast, dismissLabel, onDismiss }: { toast: ToastItem; dismi
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
-      className="flex items-start gap-3 rounded-xl border border-line bg-surface py-3.5 pr-2.5 pl-4 shadow-overlay transition-[opacity,translate] duration-200 ease-out starting:translate-y-2 starting:opacity-0"
+      className="flex items-start gap-3 rounded-lg border border-line bg-surface py-3.5 pr-2.5 pl-4 shadow-overlay transition-[opacity,translate] duration-200 ease-out starting:translate-y-2 starting:opacity-0"
     >
       {ToneIcon && <ToneIcon aria-hidden weight="fill" className={cn('mt-px size-[1.125rem] shrink-0', colour)} />}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

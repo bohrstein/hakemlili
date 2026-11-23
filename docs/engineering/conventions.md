@@ -66,73 +66,104 @@ testable, and it stays the rule.
 
 ## UI
 
-The look is "ink and mark": cool paper, near-black ink, and one highlighter yellow. The idea, the screens it is meant
-for and the pictures of them are in `../design/direction.md`. Read it before building a screen.
+The look is "the analysis theme" (D-045): white paper, black ink, hairline borders and nothing else on the interface,
+so that the data carries the colour. Its reference is the look of artificialanalysis.ai, rebuilt with free faces and
+our own tokens; nothing of that site (its files, faces, marks or pictures) is copied. The idea, the screens it is
+meant for and the pictures of them are in `../design/direction.md`. Every token and component is live on `/dev/ui`,
+with a page skeleton to start a screen from.
 
-Four rules carry the whole thing:
+Five rules carry the whole thing:
 
-1. **Yellow marks; it never acts.** The marker says where you are (current navigation item, open tab, progress) and
-   what you chose (the picked answer, the selected tile). It is never a button and never decoration.
-2. **Actions are ink.** The primary button is ink on paper and paper on ink. One per view.
-3. **Green and red are outcomes.** A positive and a negative answer, success and failure. Nothing else is green or red,
+1. **The interface is black and white.** Paper is white, ink is black, sheets are told apart by a hairline, not a
+   shadow. No neutral carries a colour of its own.
+2. **Colour is data.** Six data colours paint the series of a chart and the square before a section title
+   (`SectionTitle`, `DataSquare`). They never carry meaning alone: every series is named in a legend or a label.
+3. **One violet.** The marker (`mark`) shows what you chose: the picked answer, the selected tile, a selection, what
+   is done of a task. A page may also promote one action in it (`Button variant="accent"`). The committed action is
+   ink (`primary`), one per view; where you are is a black pill on a grey track (navigation, a view switch).
+4. **Green and red are outcomes.** A positive and a negative answer, success and failure. Nothing else is green or red,
    and a tone is always shown by a glyph or a word as well as by colour.
-4. **The desk is the room.** Its root carries `data-theme="dark"`, whatever the theme around it: media is judged on a
+5. **The desk is the room.** Its root carries `data-theme="dark"`, whatever the theme around it: media is judged on a
    neutral dark surround with no colour from the interface.
 
 ### Tokens
 
-Fourteen colours, each with a paper (light) and a room (dark) value.
+Twenty-four colours, each with a paper (light) and a room (dark) value.
 
 | Token | Paper | Room | Use |
 |---|---|---|---|
-| `canvas` | `#f2f3f4` | `#0b0c0d` | The page |
-| `surface` | `#fcfcfd` | `#131517` | Sheets: tables, fields, dialogs |
-| `fill` | `#e8eaed` | `#1e2124` | Hover, tracks, the row the keyboard is on |
-| `line` | `#dfe2e6` | `#272b30` | Hairlines between things; skeletons |
-| `line-strong` | `#878d97` | `#626973` | The outline of a control: 3:1 on the page and on a sheet |
-| `ink` | `#101214` | `#eff1f3` | Text; the focus ring |
-| `muted` | `#555b65` | `#9da4ae` | Secondary text. With `ink`, reads on every surface (4.5:1 or better) |
-| `dim` | `#7e858f` | `#6b727c` | Placeholders and decoration only: below body-text contrast on purpose |
-| `mark` | `#f2ce3c` | `#f2ce3c` | The marker. A fill, never a line or text, on paper |
-| `on-mark` | `#101214` | `#101214` | Text on the marker |
-| `primary` | `#101214` | `#eff1f3` | The committed action |
-| `on-primary` | `#fcfcfd` | `#0b0c0d` | Text on it |
-| `good`, `bad` | `#0a7347`, `#c62f29` | `#3fcf8e`, `#ff6f66` | Outcomes |
+| `canvas` | `#ffffff` | `#111111` | The page |
+| `surface` | `#ffffff` | `#181818` | Sheets: cards, tables, fields, dialogs |
+| `fill` | `#f1f2f4` | `#232323` | Table headers, tracks, hover, soft buttons, the row the keyboard is on |
+| `line` | `#d9d9d9` | `#2e2e2e` | Hairlines: card and field borders, rows. At 60 % it is the track of a pill group |
+| `line-strong` | `#949494` | `#737373` | A field under the pointer; dashed outlines. 3:1 on the page and on a sheet |
+| `ink` | `#000000` | `#f5f5f5` | Text; the focus ring |
+| `muted` | `#6b6b6b` | `#a3a3a3` | Secondary text. Reads on every surface (4.5:1 or better) |
+| `dim` | `#949494` | `#6e6e6e` | Placeholders and decoration only: below body-text contrast on purpose |
+| `mark` | `#8842fd` | `#b48cff` | The marker: what you chose; one promoted action. A line, a fill or a word |
+| `on-mark` | `#ffffff` | `#111111` | Text on the marker |
+| `primary` | `#000000` | `#f5f5f5` | The committed action; where you are in navigation |
+| `on-primary` | `#ffffff` | `#111111` | Text on it |
+| `brand`, `on-brand` | `#000000`, `#ffffff` | `#2e2e2e`, `#f5f5f5` | The logo's pill, and its letters and mark |
+| `accent` | `#741a66` | `#e676fd` | A label that is news: an update, a change, a note. Text, never a fill |
+| `good`, `bad` | `#127436`, `#c81e1e` | `#5cc98a`, `#ff8a80` | Outcomes |
+| `data-1` to `data-6` | `#8842fd`, `#fde002`, `#ff7734`, `#b1fdeb`, `#e676fd`, `#ceff73` | the same | Series of a chart, the square before a title, the new badge (`data-4`) |
+| `on-data` | `#000000` | `#000000` | Text on a light data colour (2 to 6); `data-1` is the marker and takes `on-mark` |
 
+- The reference's own values are kept except where they would not read: its secondary text (`#787878`, 4.4:1) became
+  `#6b6b6b`, its red (`#ef4444`, 3.8:1) became `#c81e1e`, and its green is darkened, so every text colour is 4.5:1 or
+  more on every surface. It has no dark theme; the room is drawn from the same greys.
 - The tokens live in `packages/ui/src/theme.css` (what the browser uses) and `packages/ui/src/tokens.ts` (the same
-  values as data, for a chart, the browser's theme colour and the tab icon). A test keeps the two equal and checks
-  every contrast claim above in both themes.
+  values as data, for a chart, the browser's theme colour, the tab icon and the share pages, which cannot load the
+  stylesheet). A test keeps the two equal and checks every contrast claim above in both themes, that the neutrals are
+  grey, and that the six data colours are six hues.
 - **Only the tokens exist.** Tailwind's default palette and shadows are removed in the theme, so `bg-red-500` and
   `shadow-xl` produce nothing, and a test reads every source file of every app and package and fails on a colour
   written by hand (a hex value, `rgb()`, a palette class, black or white, a default shadow) outside the two token files.
-- **Themes.** The system's preference decides; `data-theme="light"` or `"dark"` on any element overrides it for that
-  element and everything inside. One variable (`--hk-dark`) is the whole switch, and each token is worked out again on
-  every themed element, so a dark desk sits inside a paper console.
+- **Themes.** The system's preference decides, unless the person picks paper or the room in the account menu
+  (`ThemeChoice`): the choice is kept in the `hk_theme` cookie and the server writes it as `data-theme` on the page, so
+  nothing flashes. `data-theme="light"` or `"dark"` on any element overrides the theme for that element and everything
+  inside. One variable (`--hk-dark`) is the whole switch, and each token is worked out again on every themed element,
+  so a dark desk sits inside a paper console.
 - **No component branches on the theme.** There is no `dark:` class in this codebase. If a component needs to look
   different in the room, the tokens are wrong or a token is missing.
-- Shadows: `shadow-raised` and `shadow-overlay` only, and only on things that float. Sheets are told apart by a
-  hairline and their fill.
+- Shadows: `shadow-raised` (a tab or a segment lifted off its track) and `shadow-overlay` (a dialog, a menu, a toast)
+  only. Cards and tables have a hairline and no shadow.
 
 ### Type, shape, motion
 
-- **Faces:** Bricolage Grotesque for titles and large figures (`type-title`, `type-heading`, `type-numeral`, or
-  `font-display`), Geist for the interface, Geist Mono for numbers and keys. Loaded through `next/font` in each app's
-  `app/fonts.ts`, with the `latin-ext` subset for Turkish.
-- **Scale:** body text is 14 px, labels and hints 13 px, reading text 16 px. A page title uses `type-title`, a section
-  or dialog title `type-heading`, the one headline figure of a results view `type-numeral` at `text-7xl` or larger.
-- **Controls** are 40 px tall, small ones 32 px, and at least 44 px on a touch screen (`pointer-coarse:min-h-11`).
+- **Faces:** Newsreader, a serif, for titles (`type-title`, `type-heading`, `font-serif`), at its regular weight;
+  Geist for the interface and for large figures (`type-numeral`); Geist Mono for numbers in tables and for keys. They
+  stand in for the reference's Victor Serif and Suisse Intl, which are not free to use. Loaded through `next/font` in
+  each app's `app/fonts.ts`, with the `latin-ext` subset for Turkish.
+- **Scale:** body and interface text is 14 px (`text-sm`), tables, labels and hints 13 px, reading text 16 px
+  (`text-base`). A page title uses `type-title`, a section, card or dialog title `type-heading` (or `SectionTitle`,
+  which adds the square), the one headline figure of a results view `type-numeral` at `text-7xl` or larger.
+- **Measure:** a paragraph stops near 65 characters (`max-w-[65ch]` or less).
+- **Controls** are 36 px tall, small ones 32 px, and at least 44 px on a touch screen (`pointer-coarse:min-h-11`).
   Text fields are 16 px on a phone so iOS does not zoom.
-- **Corners:** controls `rounded-lg`, sheets and media `rounded-xl`, dialogs `rounded-2xl`, key caps 6 px.
+- **Corners:** buttons, fields, cards, tables and code `rounded-lg` (8 px); dialogs `rounded-xl`; pills (navigation,
+  view switches) `rounded-full`; tabs inside their track `rounded-md`; badges, chart bars and data squares square.
+- **Navigation and switches:** console sections and view switches are pills on a grey track (`bg-line/60`), the
+  current one a black pill. A section's pages and tabs are a grey track (`bg-fill`) with the current one a white sheet
+  lifted off it (`Tabs`, `SectionNav`).
+- **Buttons:** `primary` black, `accent` violet (one promoted action), `secondary` white with a hairline, `soft` grey
+  (filters, tools), `ghost`, and `danger` (a word in red).
 - **Keyboard first:** every action on the desk has a key, shown on the control (`<Kbd>`, or the `kbd` prop of `Button`
   and `Tab`; the caller binds the key). A key cap takes its colours from the text around it.
-- **Focus:** one ring everywhere, set in the theme: an ink line with the marker hugging the control inside it. A
-  component may move it inside its box, never remove it.
+- **Lines:** a field and a card have the hairline (`line`); a field darkens to `line-strong` under the pointer. Its
+  label above names it.
+- **Focus:** one ring everywhere, set in the theme: a 2 px ink line just outside the control. A component may move it
+  inside its box, never remove it.
 - **Motion:** 100 to 200 ms, once, for a state that changed. Nothing loops. `prefers-reduced-motion` turns all of it
   off, in the theme.
 - **States:** empty, loading and error states are designed (`EmptyState`, `Skeleton`), not left to defaults. A page
   that is loading shows a skeleton in the shape of its content, not a spinner.
 - **Layout:** a grid that is one column on a phone says so (`grid-cols-1`), or one long word makes the page wider than
   the screen. Console navigation is one line across the top, not a sidebar.
+- **The logo** is `Brand` (and `BrandMark` for the mark alone), drawn from `packages/ui/src/logo.ts`: the one SVG in the
+  product that is not an icon, the outlines of the chosen MarketingX concept with its pill and squares redrawn exact.
+  The share pages use the same data through `logoSvg`, and each app's `icon.tsx` draws the mark.
 - **Icons:** Phosphor, and only through `@hakemli/ui`: `packages/ui/src/icons.ts` names every glyph the product uses
   (one import line each), so an app cannot drift into a second family. Sized with a class. No hand-drawn SVG. Prefer
   a word or a key cap to an icon.
@@ -144,7 +175,8 @@ Fourteen colours, each with a paper (light) and a room (dark) value.
 ### Base components (`@hakemli/ui`)
 
 `Button` (and `buttonClass` for a link that looks like one), `Field` with `Input`, `Textarea`, `Select` and `FileInput`, `Table`
-(`THead`, `TBody`, `TR`, `TH`, `TD`), `Tabs` (`TabList`, `Tab`, `TabPanel`), `Segmented`, `Tiles`, `Progress`, `Dialog`,
+(`THead`, `TBody`, `TR`, `TH`, `TD`), `Tabs` (`TabList`, `Tab`, `TabPanel`), `Segmented`, `Tiles`, `Card`, `Badge`,
+`SectionTitle` and `DataSquare`, `Progress`, `Dialog`,
 `ToastProvider` and `useToast`, `EmptyState`, `Skeleton` and `SkeletonText`, `Kbd`, `Brand` and `BrandMark`,
 `FrameStrip`, `StandalonePage`, `CodeBlock`, and `cn` for class names.
 

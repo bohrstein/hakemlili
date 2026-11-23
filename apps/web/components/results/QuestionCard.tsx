@@ -123,7 +123,7 @@ export function QuestionCard({
 
   const headingId = `question-${question.key}`;
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-6 rounded-xl border border-line bg-surface p-5 sm:p-7">
+    <section aria-labelledby={headingId} className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-5 sm:p-7">
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="flex items-baseline gap-2 text-[0.8125rem] text-muted">

@@ -30,7 +30,7 @@ export function OrgSwitcher({ orgs, current }: { orgs: readonly Membership[]; cu
         aria-label={t('label')}
         value={current.slug}
         onChange={(event) => router.push(orgPath(event.target.value))}
-        className="h-9 max-w-[14rem] appearance-none truncate rounded-lg border border-line-strong bg-surface pr-8 pl-3 text-sm text-ink transition-colors duration-100 hover:border-ink"
+        className="h-9 max-w-[14rem] appearance-none truncate rounded-lg border border-line bg-surface pr-8 pl-3 text-sm text-ink transition-colors duration-100 hover:border-line-strong"
       >
         {orgs.map((org) => (
           <option key={org.id} value={org.slug}>

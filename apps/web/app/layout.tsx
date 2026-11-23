@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { PRODUCT_NAME } from '@hakemli/core';
 import { COLORS } from '@hakemli/ui';
-import { bricolage, geist, geistMono } from './fonts';
+import { THEME_COOKIE, parseTheme } from '@/lib/theme';
+import { geist, geistMono, newsreader } from './fonts';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,8 +29,10 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
+  // The person's own choice of theme, if they made one: written here so the page is never painted in the other first.
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale} className={`${geist.variable} ${bricolage.variable} ${geistMono.variable}`}>
+    <html lang={locale} data-theme={theme ?? undefined} className={`${geist.variable} ${newsreader.variable} ${geistMono.variable}`}>
       <body className="min-h-dvh">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

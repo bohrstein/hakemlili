@@ -285,6 +285,10 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-11-23: D-045: the analysis theme (after artificialanalysis.ai): white and black with hairlines, serif titles,
+  pills, one violet marker, six data colours, `Card`, `Badge`, `SectionTitle`; a person's own theme in the account
+  menu. On branch `design/analysis-theme`. The logo: a black pill with three frames and the name, chosen from twelve
+  MarketingX vector concepts (`docs/design/logos/`).
 - 2026-11-16: `P2-08` done. The `hakemli` command line, the blind-copy plan and the agent skill. The part of Phase 2
   that needs no company is done.
 - 2026-11-16: `P2-07` done. Organization keys (D-044, approved): checked in the database, acting as a member of their
