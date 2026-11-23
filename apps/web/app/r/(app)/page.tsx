@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { formatMoney, isLocale } from '@hakemli/core';
 import { myPanels, reviewerTasks } from '@hakemli/db';
 import { Badge, Card, EmptyState, SectionTitle, buttonClass, cn } from '@hakemli/ui';
 import { CodeEntry } from '@/components/reviewer/JoinPanel';
@@ -23,6 +24,7 @@ export default async function ReviewerTasks() {
   const [tasks, panels] = await Promise.all([reviewerTasks(supabase), myPanels(supabase)]);
   const t = await getTranslations('reviewer.tasks');
   const format = await getFormatter();
+  const locale = await getLocale();
   const open = tasks.filter((task) => task.left > 0);
 
   return (
@@ -56,6 +58,10 @@ export default async function ReviewerTasks() {
                     {t('left', { left: format.number(task.left) })}
                     {task.secondsPerTask !== null && <span className="text-muted"> · {t('perTask', { seconds: task.secondsPerTask })}</span>}
                   </p>
+                  {/* What a task pays, before it is taken (docs/product/money.md). */}
+                  {task.rewardMinor !== null && task.currency !== null && (
+                    <p className="text-sm text-good">{t('reward', { amount: formatMoney(task.rewardMinor, task.currency, isLocale(locale) ? locale : 'tr') })}</p>
+                  )}
                 </div>
                 {me.ready ? (
                   <Link href={deskPath(task.study)} className={buttonClass({ variant: 'primary' }, 'w-full justify-center sm:w-auto')}>

@@ -6,3 +6,4 @@ export * from './overrides';
 export * from './suggest';
 export * from './document';
 export * from './board';
+export * from './reward';

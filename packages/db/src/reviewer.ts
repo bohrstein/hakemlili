@@ -96,7 +96,18 @@ export async function requestDeletion(client: RpcClient): Promise<void> {
 
 export type MyPanel = { panel: string; org: string; code: string; state: 'requested' | 'active' | 'removed'; joinedAt: string };
 export type JoinedPanel = { panel: string; org: string; code: string; state: 'requested' | 'active' | 'removed' };
-export type ReviewerTask = { study: string; name: string; org: string; panel: string; done: number; left: number; secondsPerTask: number | null };
+export type ReviewerTask = {
+  study: string;
+  name: string;
+  org: string;
+  panel: string;
+  done: number;
+  left: number;
+  secondsPerTask: number | null;
+  /** The reward of one task in minor units, frozen with the study (0023); null for a study that pays nothing. */
+  rewardMinor: number | null;
+  currency: string | null;
+};
 
 const memberState = z.enum(['requested', 'active', 'removed']);
 
@@ -120,8 +131,10 @@ const taskShape = z.array(
       panel: z.string(),
       done: z.number().int().nonnegative(),
       left: z.number().int().nonnegative(),
-      // Written by the spec when the study froze its estimate (P1B-05); text in JSON, as `#>>` gives it.
+      // Written by the spec when the study froze its estimate and reward (0023); text in JSON, as `#>>` gives it.
       seconds_per_task: z.union([z.string().regex(/^\d+$/), z.number().int()]).nullable(),
+      reward_minor: z.union([z.string().regex(/^\d+$/), z.number().int()]).nullable(),
+      currency: z.string().nullable(),
     })
     .strict(),
 );
@@ -137,5 +150,46 @@ export async function reviewerTasks(client: RpcClient): Promise<ReviewerTask[]> 
     done: row.done,
     left: row.left,
     secondsPerTask: row.seconds_per_task === null ? null : Number(row.seconds_per_task),
+    rewardMinor: row.reward_minor === null ? null : Number(row.reward_minor),
+    currency: row.currency,
   }));
+}
+
+/** What the caller earned: totals by state in minor units, the next day something becomes payable, and a line per study. */
+export type ReviewerEarnings = {
+  currency: string;
+  pending: number;
+  payable: number;
+  paid: number;
+  nextPayableAt: string | null;
+  studies: { study: string; name: string; org: string; answers: number; pending: number; payable: number; paid: number; void: number; lastAt: string }[];
+};
+
+const minor = z.number().int().nonnegative();
+const earningsShape = z
+  .object({
+    currency: z.string(),
+    pending: minor,
+    payable: minor,
+    paid: minor,
+    next_payable_at: instant.nullable(),
+    studies: z.array(
+      z
+        .object({ study: z.string().uuid(), name: z.string(), org: z.string(), answers: minor, pending: minor, payable: minor, paid: minor, void: minor, last_at: instant })
+        .strict(),
+    ),
+  })
+  .strict();
+
+/** The caller's earnings; reading them matures what is due. */
+export async function reviewerEarnings(client: RpcClient): Promise<ReviewerEarnings> {
+  const data = shaped(earningsShape, await call(client, 'reviewer_earnings'));
+  return {
+    currency: data.currency,
+    pending: data.pending,
+    payable: data.payable,
+    paid: data.paid,
+    nextPayableAt: data.next_payable_at,
+    studies: data.studies.map((row) => ({ study: row.study, name: row.name, org: row.org, answers: row.answers, pending: row.pending, payable: row.payable, paid: row.paid, void: row.void, lastAt: row.last_at })),
+  };
 }

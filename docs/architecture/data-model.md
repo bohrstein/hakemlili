@@ -90,7 +90,13 @@ no shared mode), in core and in `study_spec_problem`; `private.desk_study` admit
 panel; `console_panels`, `console_panel_create`, `console_panel`, `console_panel_invite_create`,
 `console_panel_invite_revoke`, `console_panel_member_remove` (editors and up change; any member reads; all audited);
 `reviewer_panel_join(code)` (one answer for any code that opens nothing), `reviewer_panels()`, `reviewer_tasks()`;
-`ops_panel_member_approve` until the staff screens. A reviewer
+`ops_panel_member_approve` until the staff screens. As built (`0023_earnings.sql`): a panel study's spec carries
+`reward` (`per_task_minor`, whole kuruş up to 1,000 TL, `TRY`) and `estimate` (`seconds_per_task`), written by core's
+`withPanelTerms` from the form at 3 TL a minute (the console and the command line both save through it); no other study
+may carry them. `earnings` is written by a trigger on `responses` (one row per answer to a panel study, pending for seven
+days) and goes with an undone answer; `private.earnings_mature(user)` turns due rows payable when they are read;
+`reviewer_earnings()`; `reviewer_tasks()` with each study's reward; `console_study_spend(study)` (reward, answers,
+spent, planned; no reviewer named). A reviewer
 reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
 
 | Table | Key columns | Notes | Task |
@@ -102,7 +108,7 @@ reads only their own rows; a company reads none of them and sees reviewers only 
 | `panels` | `org_id`, `slug`, `name`, `join_mode` (`code`,`request`), `created_by` | An organization's own panel | `P1B-03` |
 | `panel_members` | `org_id`, `panel_id`, `user_id`, `code` (`R-` and four characters, unique per panel), `state` (`requested`,`active`,`removed`), `joined_at` | The company sees the code, never the address | `P1B-03` |
 | `panel_invites` | `org_id`, `panel_id`, `hash` unique, `prefix`, `max_uses`, `uses`, `expires_at`, `revoked_at` | The code's sha256, never the code | `P1B-03` |
-| `earnings` | `response_id` unique, `user_id`, `org_id`, `study_id`, `amount_minor` bigint, `currency`, `state` (`pending`,`payable`,`paid`,`void`), `payable_at`, `void_reason`, `payout_id` | Written by `desk_submit` for a panel study; `paid` and `payout_id` wait for payouts | `P1B-05` |
+| `earnings` | `response_id` unique (cascades with the answer), `user_id`, `org_id`, `study_id`, `amount_minor` bigint, `currency`, `state` (`pending`,`payable`,`paid`,`void`), `payable_at`, `void_reason` (`quality`,`study_withdrawn`), `payout_id` | Written by a trigger on `responses` for a panel study; read by the person only; `paid` and `payout_id` wait for payouts | `P1B-05` |
 | `response_segments` | pk `response_id`; `org_id`, `study_id`, `participant` (`member`,`reviewer`,`anonymous`), `age`, `gender`, `city`, `education`, `occupation` | Copied when the answer is written; no client reads it | `P1B-11` |
 | `study_links` | `org_id`, `study_id`, `hash` unique, `prefix`, `per_person_cap`, `revoked_at` | A public link's sha256 | `P1B-12` |
 | `link_visitors` | pk (`study_id`,`user_id`); `org_id`, `age`, `gender`, `opened_at` | Who opened a public link; the optional traits | `P1B-12` |

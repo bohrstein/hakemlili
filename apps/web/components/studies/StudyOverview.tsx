@@ -2,10 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { hasRole, specText, studyMinutes, type Question } from '@hakemli/core';
-import { DbError, getDataset, getStudy, listFields, previewStudy, setStudyStatus, type Membership, type StudyRecord, type StudyStatus as Status } from '@hakemli/db';
+import { hasRole, specText, studyMinutes, type Question, formatMoney, isLocale } from '@hakemli/core';
+import { DbError, getDataset, getStudy, listFields, previewStudy, setStudyStatus, type Membership, type StudyRecord, type StudyStatus as Status, type StudySpend } from '@hakemli/db';
 import { ArrowLeftIcon, Button, CodeBlock, Dialog, buttonClass, cn, useToast } from '@hakemli/ui';
 import { deskPath, orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
@@ -23,7 +23,7 @@ const PREVIEW_KEY = 'P';
  * its spec, the desk as a reviewer sees it, and the moves left in its life (docs/product/studies.md, "Lifecycle").
  * Changing a published study means duplicating it: the copy is a draft with the same spec.
  */
-export function StudyOverview({ org, viewer, initial }: { org: Membership; viewer: string; initial: StudyRecord }) {
+export function StudyOverview({ org, viewer, initial, spend = null }: { org: Membership; viewer: string; initial: StudyRecord; spend?: StudySpend | null }) {
   const t = useTranslations('studies.overview');
   const tStudies = useTranslations('studies');
   const tCommon = useTranslations('common');
@@ -64,6 +64,8 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
   const responsesPerTask = typeof spec.responses_per_task === 'number' ? spec.responses_per_task : 1;
   const shared = spec.response_mode === 'shared';
   const panelSlug = (study.spec as { audience?: { kind?: string; panel?: string } }).audience?.kind === 'panel' ? ((study.spec as { audience: { panel?: string } }).audience.panel ?? '') : null;
+  const locale = useLocale();
+  const moneyLocale = isLocale(locale) ? locale : 'tr';
   const pairing = spec.pairing as { compare?: string[]; all_pairs?: true; hidden_reference?: string } | undefined;
   const date = (value: string | null) => (value ? format.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'short' }) : null);
 
@@ -156,6 +158,16 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
             <Figure label={t('audience')} text>
               {panelSlug === null ? t('internal') : t('panelAudience', { name: panelSlug })}
             </Figure>
+            {spend && spend.rewardMinor !== null && spend.currency !== null && (
+              <>
+                <Figure label={t('reward')}>{formatMoney(spend.rewardMinor, spend.currency, moneyLocale)}</Figure>
+                <Figure label={t('spent')}>
+                  {spend.plannedMinor === null
+                    ? formatMoney(spend.spentMinor, spend.currency, moneyLocale)
+                    : t('spentOf', { spent: formatMoney(spend.spentMinor, spend.currency, moneyLocale), planned: formatMoney(spend.plannedMinor, spend.currency, moneyLocale) })}
+                </Figure>
+              </>
+            )}
             {pairing?.compare && <Figure label={t('pairing')}>{pairing.compare.join(' · ')}</Figure>}
             {pairing?.hidden_reference && <Figure label={t('hiddenReference')}>{pairing.hidden_reference}</Figure>}
             {pairing?.all_pairs && (

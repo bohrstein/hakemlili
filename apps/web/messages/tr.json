@@ -1116,7 +1116,9 @@
         "audience": "Kitle",
         "none": "–",
         "problems": "{count, plural, other {# sorun}} var",
-        "warnings": "Bilmeniz gerekenler"
+        "warnings": "Bilmeniz gerekenler",
+        "reward": "Görev başına ödül",
+        "rewardTotal": "Toplam ödül"
       },
       "warnings": {
         "noTasks": "Bu seçim hiç görev üretmiyor. Veriyi, eşleştirmeyi ya da formu değiştirin.",
@@ -1221,7 +1223,10 @@
         "confirm": "Kapat"
       },
       "hiddenReference": "Gizli referans",
-      "panelAudience": "Panel · {name}"
+      "panelAudience": "Panel · {name}",
+      "reward": "Görev başına ödül",
+      "spent": "Ödenen",
+      "spentOf": "{spent} / {planned}"
     },
     "tabs": {
       "label": "Çalışma",
@@ -1508,13 +1513,22 @@
         "active": "Aktif",
         "requested": "Onay bekliyor",
         "removed": "Çıkarıldın"
-      }
+      },
+      "reward": "Görev başına {amount}"
     },
     "earnings": {
       "title": "Kazanç",
       "lead": "Ücretli çalışmalarda verdiğin her cevabın karşılığı.",
       "emptyTitle": "Henüz kazancın yok",
-      "emptyBody": "Ücretli bir çalışmada verdiğin her cevap burada görünür; yedi gün sonra ödenebilir olur."
+      "emptyBody": "Ücretli bir çalışmada verdiğin her cevap burada görünür; yedi gün sonra ödenebilir olur.",
+      "payable": "Ödenebilir",
+      "payoutNotYet": "Ödeme yöntemi henüz yok; ödenebilir tutar burada birikir.",
+      "pending": "Bekliyor",
+      "nextOn": "İlki {date} tarihinde ödenebilir olur",
+      "paid": "Ödendi",
+      "byStudy": "Çalışmalar",
+      "studyLine": "{org} · {answers, plural, one {# cevap} other {# cevap}} · son {date}",
+      "pendingPart": "{amount} bekliyor"
     },
     "profile": {
       "title": "Profil",

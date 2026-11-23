@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptConsent, joinPanel, myPanels, requestDeletion, reviewerProfile, reviewerTasks, reviewerWhoami, saveProfile, withdrawConsent } from '../reviewer';
+import { acceptConsent, joinPanel, myPanels, requestDeletion, reviewerEarnings, reviewerProfile, reviewerTasks, reviewerWhoami, saveProfile, withdrawConsent } from '../reviewer';
 import { DbError, type RpcClient } from '../rpc';
 
 const USER = '22222222-2222-4222-8222-222222222222';
@@ -102,9 +102,38 @@ describe('panels and tasks', () => {
   });
 
   it('lists the tasks left, with the estimate when the study froze one', async () => {
-    const row = { study: STUDY, name: 'Görseller', org: 'Acme', panel: 'İzmir', done: 1, left: 3, seconds_per_task: null };
-    expect(await reviewerTasks(client({ data: [row] }))).toEqual([{ study: STUDY, name: 'Görseller', org: 'Acme', panel: 'İzmir', done: 1, left: 3, secondsPerTask: null }]);
-    expect((await reviewerTasks(client({ data: [{ ...row, seconds_per_task: '30' }] })))[0]?.secondsPerTask).toBe(30);
+    const row = { study: STUDY, name: 'Görseller', org: 'Acme', panel: 'İzmir', done: 1, left: 3, seconds_per_task: null, reward_minor: null, currency: null };
+    expect(await reviewerTasks(client({ data: [row] }))).toEqual([{ study: STUDY, name: 'Görseller', org: 'Acme', panel: 'İzmir', done: 1, left: 3, secondsPerTask: null, rewardMinor: null, currency: null }]);
+    const paid = (await reviewerTasks(client({ data: [{ ...row, seconds_per_task: '30', reward_minor: '150', currency: 'TRY' }] })))[0];
+    expect(paid).toMatchObject({ secondsPerTask: 30, rewardMinor: 150, currency: 'TRY' });
     await expect(reviewerTasks(client({ data: [{ ...row, seconds_per_task: 'soon' }] }))).rejects.toMatchObject({ code: 'unexpected' });
+  });
+});
+
+describe('reviewerEarnings', () => {
+  it('returns the totals in minor units and a line per study', async () => {
+    const c = client({
+      data: {
+        currency: 'TRY',
+        pending: 300,
+        payable: 150,
+        paid: 0,
+        next_payable_at: '2026-12-01T10:00:00+00:00',
+        studies: [{ study: STUDY, name: 'Görseller', org: 'Acme', answers: 3, pending: 300, payable: 150, paid: 0, void: 0, last_at: '2026-11-24T10:00:00+00:00' }],
+      },
+    });
+    expect(await reviewerEarnings(c)).toEqual({
+      currency: 'TRY',
+      pending: 300,
+      payable: 150,
+      paid: 0,
+      nextPayableAt: '2026-12-01T10:00:00+00:00',
+      studies: [{ study: STUDY, name: 'Görseller', org: 'Acme', answers: 3, pending: 300, payable: 150, paid: 0, void: 0, lastAt: '2026-11-24T10:00:00+00:00' }],
+    });
+    expect(c.calls).toEqual([{ fn: 'reviewer_earnings', args: undefined }]);
+  });
+
+  it('refuses an amount that is not a whole number of minor units', async () => {
+    await expect(reviewerEarnings(client({ data: { currency: 'TRY', pending: 1.5, payable: 0, paid: 0, next_payable_at: null, studies: [] } }))).rejects.toMatchObject({ code: 'unexpected' });
   });
 });

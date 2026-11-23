@@ -25,6 +25,9 @@ import {
   suggestedPair,
   suggestedSet,
   validateSpec,
+  formatMoney,
+  panelTerms,
+  withPanelTerms,
   type FormDefinition,
   type Layout,
   type Locale,
@@ -269,7 +272,8 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
   // ── checks ─────────────────────────────────────────────────────────────────────────────────────────────────────────
   const check = useMemo(() => validateSpec(spec), [spec]);
   const resolved = useStable(check.ok ? check.form : null);
-  const settled = useSettled(check.ok ? { spec, form: check.form } : null);
+  // What is checked and saved: a panel study with its form's estimate and reward, as the command line saves it (D-046).
+  const settled = useSettled(check.ok ? { spec: withPanelTerms(spec, check.form), form: check.form } : null);
   const validation = useQuery({
     queryKey: ['study-validate', org.id, settled],
     queryFn: () => validateStudy(browserSupabase(), org.id, settled?.spec, settled?.form as FormDefinition),
@@ -315,7 +319,7 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
 
   const persist = async (): Promise<string> => {
     if (!check.ok) throw new DbError('invalid');
-    const id = await saveStudy(browserSupabase(), org.id, { ...(studyId ? { id: studyId } : {}), spec, form: check.form });
+    const id = await saveStudy(browserSupabase(), org.id, { ...(studyId ? { id: studyId } : {}), spec: withPanelTerms(spec, check.form), form: check.form });
     setStudyId(id);
     setSaved(spec);
     return id;
@@ -391,6 +395,8 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
   // Who answers: the team, or one of the organization's panels (D-046). A panel study is a queue of independent answers.
   const audience = object(spec.audience) && (spec.audience as { kind?: unknown }).kind === 'panel' ? (spec.audience as { kind: 'panel'; panel?: string }) : null;
   const audiencePanel = audience ? (panels.find((p) => p.slug === audience.panel) ?? null) : null;
+  // What a panel study pays per task, from its form at the hypothesis rate (docs/product/money.md).
+  const terms = audience && check.ok ? panelTerms(check.form) : null;
 
   // What the dry run and the form say a person should know before publishing.
   const warnings: string[] = [];
@@ -694,7 +700,8 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
                   value === 'panel' && panels[0]
                     ? // A panel study is a queue: independent answers, no groups.
                       withKey(withKey(withKey(current, 'audience', { kind: 'panel', panel: panels[0].slug }), 'response_mode', undefined), 'grouping', undefined)
-                    : withKey(current, 'audience', undefined),
+                    : // The team is not paid: no reward, no frozen estimate.
+                      withKey(withKey(withKey(current, 'audience', undefined), 'estimate', undefined), 'reward', undefined),
                 )
               }
               className="lg:grid-cols-2"
@@ -798,6 +805,14 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
             <Figure label={t('summary.audience')} text>
               {audience ? t('audience.panelSummary', { name: audiencePanel?.name ?? audience.panel ?? '' }) : t('audience.internal')}
             </Figure>
+            {terms && (
+              <>
+                <Figure label={t('summary.reward')}>{formatMoney(terms.reward.per_task_minor, terms.reward.currency, isLocale(locale) ? locale : 'tr')}</Figure>
+                <Figure label={t('summary.rewardTotal')}>
+                  {tasks !== null ? formatMoney(terms.reward.per_task_minor * tasks * responsesPerTask, terms.reward.currency, isLocale(locale) ? locale : 'tr') : t('summary.none')}
+                </Figure>
+              </>
+            )}
           </dl>
 
           {problems.length > 0 && (

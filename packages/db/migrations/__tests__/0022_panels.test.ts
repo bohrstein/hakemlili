@@ -1,4 +1,4 @@
-import { CONSENT_KINDS, CURRENT_CONSENTS, validateSpec } from '@hakemli/core';
+import { CONSENT_KINDS, CURRENT_CONSENTS, panelTerms, validateSpec, withPanelTerms } from '@hakemli/core';
 import { describe, expect, it } from 'vitest';
 import { saveConnection } from '../../src/connections';
 import { beginImport, createDataset } from '../../src/datasets';
@@ -61,11 +61,12 @@ const join = (t: Tx, person: Person, value: string) => t.as(person).then(() => t
 
 const SINGLE = { name: 'Görseller', dataset: 'images', slice: {}, form: { preset: 'binary' } };
 
+/** Saves as the console does: a panel study with its form's estimate and reward (0023), any other without. */
 async function publish(t: Tx, w: World, spec: Record<string, unknown>): Promise<string> {
   const checked = validateSpec(spec);
   if (!checked.ok) throw new Error(JSON.stringify(checked.problems));
   await t.as(w.editor);
-  const study = await saveStudy(t.rpc, w.org, { spec, form: checked.form });
+  const study = await saveStudy(t.rpc, w.org, { spec: withPanelTerms(spec, checked.form), form: checked.form });
   await publishStudy(t.rpc, study);
   return study;
 }
@@ -96,7 +97,7 @@ describe('a study\'s audience', () => {
       const checked = validateSpec({ ...SINGLE, name: 'Yabancı', audience: { kind: 'panel', panel: theirs.slug } });
       if (!checked.ok) throw new Error('spec');
       await t.as(w.editor);
-      expect(await codeOf(saveStudy(t.rpc, w.org, { spec: { ...SINGLE, name: 'Yabancı', audience: { kind: 'panel', panel: theirs.slug } }, form: checked.form }))).toBe('invalid');
+      expect(await codeOf(saveStudy(t.rpc, w.org, { spec: withPanelTerms({ ...SINGLE, name: 'Yabancı', audience: { kind: 'panel', panel: theirs.slug } }, checked.form), form: checked.form }))).toBe('invalid');
     }));
 
   it('is a queue for a panel: groups and a shared decision are refused, as core refuses them', () =>
@@ -114,7 +115,8 @@ describe('a study\'s audience', () => {
         expect(await t.value(`select private.study_spec_problem($1::jsonb, 'single')`, [JSON.stringify(spec)])).toBe('audience');
       }
       expect(await t.value(`select private.study_spec_problem($1::jsonb, 'single')`, [JSON.stringify({ ...SINGLE, audience: { kind: 'link' } })])).toBe('audience');
-      expect(await t.value(`select private.study_spec_problem($1::jsonb, 'single')`, [JSON.stringify({ ...SINGLE, audience })])).toBeNull();
+      // A panel study carries its reward (0023).
+      expect(await t.value(`select private.study_spec_problem($1::jsonb, 'single')`, [JSON.stringify({ ...SINGLE, audience, reward: { per_task_minor: 25, currency: 'TRY' } })])).toBeNull();
       // The column holds nothing else either.
       const study = await publish(t, w, { ...SINGLE, name: 'Kolon' });
       await t.admin();
@@ -270,8 +272,15 @@ describe('a panel study on the desk', () => {
       const { value, study } = await setUp(t);
       const ayse = await reviewer(t, 'ayse@example.com');
       await join(t, ayse, value);
+      const checked = validateSpec(SINGLE);
+      if (!checked.ok) throw new Error('spec');
+      const terms = panelTerms(checked.form);
+      // The estimate and reward the study froze (0023), as text, the way `#>>` reads them out of the spec.
       expect(await t.value(`select public.reviewer_tasks()`)).toEqual([
-        { study, name: 'Görseller', org: 'acme', panel: 'İzmir paneli', done: 0, left: 4, seconds_per_task: null },
+        {
+          study, name: 'Görseller', org: 'acme', panel: 'İzmir paneli', done: 0, left: 4,
+          seconds_per_task: String(terms.estimate.seconds_per_task), reward_minor: String(terms.reward.per_task_minor), currency: 'TRY',
+        },
       ]);
       const queue = await deskQueue(t.rpc, study);
       expect(queue).toHaveLength(4);

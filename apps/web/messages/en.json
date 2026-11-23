@@ -1116,7 +1116,9 @@
         "audience": "Audience",
         "none": "–",
         "problems": "{count, plural, one {# problem} other {# problems}}",
-        "warnings": "Worth knowing"
+        "warnings": "Worth knowing",
+        "reward": "Reward per task",
+        "rewardTotal": "Total reward"
       },
       "warnings": {
         "noTasks": "This selection makes no tasks. Change the data, the pairing or the form.",
@@ -1221,7 +1223,10 @@
         "confirm": "Close"
       },
       "hiddenReference": "Hidden reference",
-      "panelAudience": "Panel · {name}"
+      "panelAudience": "Panel · {name}",
+      "reward": "Reward per task",
+      "spent": "Earned",
+      "spentOf": "{spent} of {planned}"
     },
     "tabs": {
       "label": "Study",
@@ -1508,13 +1513,22 @@
         "active": "Active",
         "requested": "Awaiting approval",
         "removed": "Removed"
-      }
+      },
+      "reward": "{amount} a task"
     },
     "earnings": {
       "title": "Earnings",
       "lead": "What each answer in a paid study earns you.",
       "emptyTitle": "No earnings yet",
-      "emptyBody": "Every answer in a paid study appears here and becomes payable seven days later."
+      "emptyBody": "Every answer in a paid study appears here and becomes payable seven days later.",
+      "payable": "Payable",
+      "payoutNotYet": "There is no way to be paid out yet; the payable amount builds up here.",
+      "pending": "Waiting",
+      "nextOn": "The first of it becomes payable on {date}",
+      "paid": "Paid",
+      "byStudy": "Studies",
+      "studyLine": "{org} · {answers, plural, one {# answer} other {# answers}} · last {date}",
+      "pendingPart": "{amount} waiting"
     },
     "profile": {
       "title": "Profile",

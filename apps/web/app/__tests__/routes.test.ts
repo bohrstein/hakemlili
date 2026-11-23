@@ -191,6 +191,7 @@ const REVIEWER_READS = [
   'JoinedPanel',
   'myPanels',
   'reviewerTasks',
+  'reviewerEarnings',
 ];
 
 const reviewerPages = pageFiles(join(APP, 'r')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));

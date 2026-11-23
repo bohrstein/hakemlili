@@ -1,8 +1,10 @@
 # Money
 
 Numbers in this document are starting hypotheses approved by the user unless marked otherwise. Tax and legal points are
-unverified until the accountant and the lawyer answer (`../plan/open-questions.md`). Nothing here is built before
-Phase 1b, and the company must exist first.
+unverified until the accountant and the lawyer answer (`../plan/open-questions.md`). The earnings record is built before
+the company (D-046, `P1B-05`): a panel study freezes a reward per task from its estimate at 3 TL a minute
+(`packages/core/src/studies/reward.ts`), and every answer to it earns that reward, pending for seven days, then payable.
+Paying out, invoices and the price shown to a company are not built.
 
 ## Structure
 
