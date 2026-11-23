@@ -50,6 +50,8 @@ const DEFINER: Record<string, string> = {
   'private.live_link': 'reads a link by the hash of a secret for a visitor, who can read no table',
   'private.study_audience_from_spec': 'a trigger on studies: checks a panel of the study\'s organization, whatever the caller may read',
   'private.earn_for_response': 'a trigger on responses: writes the earning, which no client may write',
+  'private.segment_of': 'reads the answering person\'s account and profile, which no member may read, to copy their bands',
+  'private.segment_response': 'a trigger on responses: writes the answer\'s segment, which no client may write',
   'private.signup_gate': 'a trigger on auth.users, run by Supabase Auth',
   'private.verified_email': 'reads the confirmed address from auth.users',
   'public.console_claim_memberships': 'turns invitations into memberships, which members cannot write',

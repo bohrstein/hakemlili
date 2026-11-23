@@ -1,5 +1,5 @@
 import { createFormatter, createTranslator } from 'next-intl';
-import { AGREEMENT_MIN_UNITS, PRODUCT_NAME, agreementLevel, agreementMetric, compare, directional, endsLines, headline, insightRows, isPlainMeasure, notEnough, picksSetItems, rankLines, scoreLines, segments, significance, togetherLines, spreadKeys, spreadName, type InsightMeasure, type InsightRow, type Locale, type Question, type ResultsSnapshot, type SnapshotQuestion } from '@hakemli/core';
+import { AGREEMENT_MIN_UNITS, PRODUCT_NAME, agreementLevel, agreementMetric, compare, directional, endsLines, headline, insightRows, isPlainMeasure, notEnough, picksSetItems, rankLines, scoreLines, segments, significance, togetherLines, spreadKeys, spreadName, type InsightMeasure, type InsightRow, type Locale, type Question, type ResultsSnapshot, type SnapshotQuestion, provinceName, segmentOf } from '@hakemli/core';
 import { logoSvg } from '@hakemli/ui/logo';
 import { COLORS, type ColorToken } from '@hakemli/ui/tokens';
 import en from '../messages/en.json';
@@ -61,6 +61,21 @@ tr:last-child td{border-bottom:0}
 footer{color:var(--muted);font-size:13px}
 `;
 
+/**
+ * The words for a segment's value (D-046): a gender, an education, an occupation and a kind of participant from the
+ * catalog, a province by its name; an age range is already words. Null for any other dimension.
+ */
+function segmentValue(t: ReturnType<typeof tools>['t'], dimension: string, value: unknown): string | null {
+  const key = segmentOf(dimension);
+  if (key === null || value === null || value === undefined) return null;
+  const code = String(value);
+  if (key === 'city') return provinceName(code) ?? code;
+  if (key === 'age') return code;
+  // The path is built from a code the database checked; an unknown one shows as itself.
+  const path = `segmentValues.${key}.${code}` as Parameters<typeof t>[0];
+  return t.has(path) ? t(path) : code;
+}
+
 /** The words, numbers and dates of one language. */
 function tools(locale: Locale) {
   const t = createTranslator({ locale, messages: CATALOGS[locale], namespace: 'snapshot' });
@@ -70,9 +85,14 @@ function tools(locale: Locale) {
 
 export function snapshotHtml(snapshot: ResultsSnapshot, locale: Locale): string {
   const { t, format } = tools(locale);
-  const dimensionName = (dimension: string) =>
-    snapshot.dimensions[dimension] ?? (dimension === 'variant' || dimension === 'import' ? t(`dimensions.${dimension}`) : dimension.replace(/^field:/, ''));
-  const filters = Object.entries(snapshot.view.filters).map(([dimension, values]) => `${dimensionName(dimension)}: ${(values ?? []).map((value) => (value === null ? t('empty') : String(value))).join(', ')}`);
+  const dimensionName = (dimension: string) => {
+    const segment = segmentOf(dimension);
+    if (segment) return t(`segments.${segment}`);
+    return snapshot.dimensions[dimension] ?? (dimension === 'variant' || dimension === 'import' ? t(`dimensions.${dimension}`) : dimension.replace(/^field:/, ''));
+  };
+  const filters = Object.entries(snapshot.view.filters).map(
+    ([dimension, values]) => `${dimensionName(dimension)}: ${(values ?? []).map((value) => (value === null ? t('empty') : (segmentValue(t, dimension, value) ?? String(value)))).join(', ')}`,
+  );
   const view = [snapshot.view.by ? t('by', { name: dimensionName(snapshot.view.by) }) : null, filters.length > 0 ? t('filters', { list: filters.join('; ') }) : null].filter(Boolean);
   const cards = snapshot.questions.map((question, index) => card(snapshot, question, index + 1, dimensionName, t, format)).join('\n');
   return `<!doctype html>
@@ -264,7 +284,7 @@ function breakdown(question: SnapshotQuestion, top: NonNullable<ReturnType<typeo
   const body = compared
     .map(({ row, value, difference }) => {
       const group = row.group[by];
-      const groupName = group === null || group === undefined ? `<span class="dim">${escape(t('empty'))}</span>` : escape(String(group));
+      const groupName = group === null || group === undefined ? `<span class="dim">${escape(t('empty'))}</span>` : escape(segmentValue(t, by, group) ?? String(group));
       // Too few for a number is said in its place; between that and thirty, a number only points a direction.
       const small = directional(row.n) && !notEnough(row.n) ? `<span class="small">${escape(t('directional'))}</span> ` : '';
       // A group of fewer than five answers shows no number and no difference.

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { hasRole, type InsightDimension } from '@hakemli/core';
+import { SEGMENT_KEYS, hasRole, segmentOf, type InsightDimension } from '@hakemli/core';
 import { getDataset, listFields, type Membership, type StudyRecord } from '@hakemli/db';
 import { ArrowLeftIcon, Button, Field, Select, XIcon } from '@hakemli/ui';
 import { StudyStatus } from '@/components/studies/StudyStatus';
@@ -17,6 +17,7 @@ import { browserSupabase } from '@/lib/supabase/browser';
 import { FreezeDialog } from './FreezeDialog';
 import { Leads } from './Leads';
 import { QuestionCard } from './QuestionCard';
+import { useSegmentWords } from './segmentWords';
 
 const without = (filters: ResultsView['filters'], dimension: InsightDimension): ResultsView['filters'] =>
   Object.fromEntries(Object.entries(filters).filter(([key]) => key !== dimension));
@@ -49,27 +50,34 @@ export function Results({ org, study }: { org: Membership; study: StudyRecord })
   }, [params, pair]);
   const setView = (next: ResultsView) => router.replace(`${pathname}${viewSearch(next)}`, { scroll: false });
 
+  // A person is named only among the organization's own members; a panel's answers break down by the people's bands
+  // instead, in groups of five or more (D-046).
+  const internal = (study.spec.audience as { kind?: string } | undefined)?.kind !== 'panel';
   const dimensions: InsightDimension[] = [
     ...(fields.data ?? []).filter((field) => field.isDimension).map((field) => `field:${field.key}` as const),
     ...(pair ? [] : (['variant'] as const)),
     'import',
-    'reviewer',
+    ...(internal ? (['reviewer'] as const) : SEGMENT_KEYS.map((key) => `segment:${key}` as const)),
   ];
+  const segmentWords = useSegmentWords();
   const dimensionName = (dimension: InsightDimension) => {
     if (dimension.startsWith('field:')) {
       const key = dimension.slice('field:'.length);
       return fields.data?.find((field) => field.key === key)?.label ?? key;
     }
+    const segment = segmentOf(dimension);
+    if (segment) return t(`segments.${segment}`);
     return t(`dimensions.${dimension as 'variant' | 'import' | 'reviewer'}`);
   };
   const filters = Object.entries(view.filters) as [InsightDimension, (string | number | boolean | null)[]][];
   const [freezing, setFreezing] = useState(false);
   const edits = hasRole(org.role, 'editor');
-  const valueName = (value: string | number | boolean | null) => (value === null ? t('table.empty') : String(value));
+  const valueName = (dimension: InsightDimension) => (value: string | number | boolean | null) => (value === null ? t('table.empty') : (segmentWords(dimension, value) ?? String(value)));
   const viewText = [
     view.by ? t('freeze.viewBy', { name: dimensionName(view.by) }) : t('freeze.viewWhole'),
-    ...filters.map(([dimension, values]) => `${dimensionName(dimension)}: ${values.map(valueName).join(', ')}`),
+    ...filters.map(([dimension, values]) => `${dimensionName(dimension)}: ${values.map(valueName(dimension)).join(', ')}`),
   ].join(' · ');
+  const bySegment = (view.by !== null && segmentOf(view.by) !== null) || filters.some(([dimension]) => segmentOf(dimension) !== null);
 
   return (
     <div className="flex flex-col gap-8">
@@ -103,6 +111,7 @@ export function Results({ org, study }: { org: Membership; study: StudyRecord })
               ))}
             </Select>
           </Field>
+          {bySegment && <p className="w-full text-[0.8125rem] text-muted sm:order-last">{t('segmentNote')}</p>}
           {edits && (
             <Button className="sm:order-last sm:ml-auto" onClick={() => setFreezing(true)}>
               {t('freeze.action')}
@@ -113,7 +122,7 @@ export function Results({ org, study }: { org: Membership; study: StudyRecord })
               <span className="text-[0.8125rem] text-muted">{t('filters')}</span>
               <ul className="flex flex-wrap items-center gap-2">
                 {filters.map(([dimension, values]) => {
-                  const name = `${dimensionName(dimension)}: ${values.map(valueName).join(', ')}`;
+                  const name = `${dimensionName(dimension)}: ${values.map(valueName(dimension)).join(', ')}`;
                   return (
                     <li key={dimension} className="flex h-9 max-w-full items-center gap-1 rounded-lg border border-line-strong bg-surface pr-1 pl-3 text-sm text-ink">
                       <span className="truncate">{name}</span>

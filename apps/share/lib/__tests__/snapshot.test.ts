@@ -49,6 +49,28 @@ describe('snapshotHtml', () => {
     expect(html).toContain('15 Kasım 2026');
   });
 
+  it('names a breakdown by the people\'s bands and their values in words, a province by its name (D-046)', () => {
+    const bySegment = snapshot({
+      view: { by: 'segment:gender', filters: { 'segment:city': ['35'], 'segment:participant': ['reviewer'] } },
+      dimensions: {},
+      questions: [
+        snapshotQuestion(binary as never, 'single', {
+          overall: [{ group: {}, n: 12, counts: { good: 8, bad: 4 } }],
+          breakdown: [{ group: { 'segment:gender': 'female' }, n: 7, counts: { good: 5, bad: 2 } }, { group: { 'segment:gender': 'male' }, n: 5, counts: { good: 3, bad: 2 } }],
+          spread: null,
+        }),
+      ],
+    });
+    const tr = snapshotHtml(bySegment, 'tr');
+    expect(tr).toContain('Kırılım: Cinsiyet');
+    expect(tr).toContain('Kadın');
+    expect(tr).toContain('Erkek');
+    expect(tr).toContain('İl: İzmir');
+    expect(tr).toContain('Katılımcı: Reviewer');
+    expect(tr).not.toContain('female');
+    expect(snapshotHtml(bySegment, 'en')).toContain('Woman');
+  });
+
   it('runs nothing and escapes every word that came from the study', () => {
     const html = snapshotHtml(snapshot(), 'tr');
     expect(html).not.toMatch(/<script/i);

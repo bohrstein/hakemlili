@@ -204,3 +204,14 @@ As built (`P1A-13`, D-037): an editor freezes the view on a results page ("G√∂r√
   page says so.
 - Anonymous answers (Phase 2) are shown separately from verified reviewers.
 - Automatically highlighted differences are leads to look at, not conclusions.
+
+## Segments (P1B-11, D-046)
+
+A panel study's results break down and filter by the answering people's bands: age range, gender, province, education,
+occupation, and the kind of participant (a member of the company, a reviewer, someone without an account). The bands
+are copied when an answer is written (`response_segments`), so a later change of profile leaves past results as they
+were. Whenever a segment is a dimension or a filter, a group of fewer than five people is left out of every measure,
+and the answer says how many groups were left out; a filter that narrows to fewer than five leaves nothing. A panel
+study is never broken down by reviewer address, and its text answers name nobody. The results page offers the
+segments in place of the reviewer for a panel study and says that small groups are not shown; the frozen page names
+the bands in words. Core: `SEGMENT_KEYS`, `segmentOf`, `MIN_SEGMENT_PEOPLE`.

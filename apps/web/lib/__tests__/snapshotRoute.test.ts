@@ -24,7 +24,7 @@ function answer(query: InsightQuery): RawInsight {
     const group: Record<string, string> = query.by ? { 'field:family': 'ugc' } : {};
     return [{ group, n: 1, entries: [entry] }];
   })();
-  return { measure: query.measure, question: query.question, rows };
+  return { measure: query.measure, question: query.question, rows, hidden: 0 };
 }
 
 function deps(overrides: Partial<SnapshotDeps> = {}): SnapshotDeps & { published: ReportInput[] } {
@@ -86,7 +86,7 @@ describe('freezeView', () => {
     const counts: RawInsightRow = { group: {}, n: 2, items: { m1: { best: 2 }, m3: { worst: 2 } } };
     const d = deps({
       study: async () => study({ form: { ...ranking, questions: [...ranking.questions, ends] } as never }),
-      insight: vi.fn(async (query: InsightQuery) => ({ measure: query.measure, question: query.question, rows: [query.measure === 'rank' ? places : query.measure === 'win_rate' ? duels : counts] })),
+      insight: vi.fn(async (query: InsightQuery) => ({ measure: query.measure, question: query.question, rows: [query.measure === 'rank' ? places : query.measure === 'win_rate' ? duels : counts], hidden: 0 })),
     });
     expect((await freezeView(STUDY, { title: 'Sıra', by: null, filters: {} }, d)).status).toBe(201);
     expect(vi.mocked(d.insight).mock.calls.map(([query]) => `${query.question}:${query.measure}`)).toEqual(['order:rank', 'order:win_rate', 'ends:best_worst']);
@@ -103,7 +103,7 @@ describe('freezeView', () => {
     const counts: RawInsightRow = { group: {}, n: 2, scores: { orig: { n: 2, mean: 95, sd: 7, median: 95 }, m1: { n: 2, mean: 50, sd: 14, median: 50 } }, reference: 'orig', against: { m1: { n: 2, mean: -45, sd: 7 } }, reference_high: 2 };
     const d = deps({
       study: async () => study({ form: mushra as never }),
-      insight: vi.fn(async (query: InsightQuery) => ({ measure: query.measure, question: query.question, rows: [counts] })),
+      insight: vi.fn(async (query: InsightQuery) => ({ measure: query.measure, question: query.question, rows: [counts], hidden: 0 })),
     });
     expect((await freezeView(STUDY, { title: 'Ses', by: null, filters: {} }, d)).status).toBe(201);
     expect(vi.mocked(d.insight).mock.calls.map(([query]) => `${query.question}:${query.measure}`)).toEqual(['scores:scores', 'scores:agreement']);

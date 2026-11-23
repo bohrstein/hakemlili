@@ -10,8 +10,17 @@ import type { AgreementMetric } from '../stats/agreement';
 export const INSIGHT_MEASURES = ['share', 'mean', 'distribution', 'win_rate', 'frequency', 'rank', 'best_worst', 'scores', 'agreement', 'cooccurrence', 'list'] as const;
 export type InsightMeasure = (typeof INSIGHT_MEASURES)[number];
 
-/** A field of the item (slot a's in a pair), its variant, the label of the import that last wrote it, or the reviewer. */
-export type InsightDimension = `field:${string}` | 'variant' | 'import' | 'reviewer';
+/**
+ * A field of the item (slot a's in a pair), its variant, the label of the import that last wrote it, the reviewer (an
+ * internal study's only), or a band of the answering person (D-046): shown only in groups of five people or more.
+ */
+export const SEGMENT_KEYS = ['age', 'gender', 'city', 'education', 'occupation', 'participant'] as const;
+export type SegmentKey = (typeof SEGMENT_KEYS)[number];
+export type InsightDimension = `field:${string}` | 'variant' | 'import' | 'reviewer' | `segment:${SegmentKey}`;
+export const segmentOf = (dimension: string): SegmentKey | null =>
+  dimension.startsWith('segment:') && (SEGMENT_KEYS as readonly string[]).includes(dimension.slice(8)) ? (dimension.slice(8) as SegmentKey) : null;
+/** The fewest people a segment's group is shown for (docs/architecture/security.md); the database applies it. */
+export const MIN_SEGMENT_PEOPLE = 5;
 export type InsightScalar = string | number | boolean | null;
 
 export type InsightQuery = {
@@ -22,7 +31,7 @@ export type InsightQuery = {
   filters?: Partial<Record<InsightDimension, InsightScalar[]>>;
 };
 
-export const DIMENSION = /^(field:[A-Za-z_][A-Za-z0-9_.-]{0,63}|variant|import|reviewer)$/;
+export const DIMENSION = /^(field:[A-Za-z_][A-Za-z0-9_.-]{0,63}|variant|import|reviewer|segment:(age|gender|city|education|occupation|participant))$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const dimension = z.string().regex(DIMENSION);

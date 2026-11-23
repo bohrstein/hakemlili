@@ -89,6 +89,52 @@
         "low": "düşük"
       },
       "note": "Krippendorff alfa: 1 tam uyum, 0 tesadüfün vereceği kadar. 0,8 ve üstüne güvenilir, 0,667 ile 0,8 arası ihtiyatlı sonuç verir."
+    },
+    "segments": {
+      "age": "Yaş",
+      "gender": "Cinsiyet",
+      "city": "İl",
+      "education": "Eğitim",
+      "occupation": "Meslek",
+      "participant": "Katılımcı"
+    },
+    "segmentValues": {
+      "gender": {
+        "female": "Kadın",
+        "male": "Erkek",
+        "other": "Diğer",
+        "undisclosed": "Belirtmek istemiyorum"
+      },
+      "education": {
+        "primary": "İlkokul",
+        "middle": "Ortaokul",
+        "high_school": "Lise",
+        "associate": "Ön lisans",
+        "bachelor": "Lisans",
+        "master": "Yüksek lisans",
+        "doctorate": "Doktora"
+      },
+      "occupation": {
+        "student": "Öğrenci",
+        "technology": "Yazılım ve teknoloji",
+        "design": "Tasarım ve yaratıcı işler",
+        "marketing_media": "Pazarlama ve medya",
+        "education": "Eğitim",
+        "health": "Sağlık",
+        "finance": "Finans",
+        "public_sector": "Kamu",
+        "sales_service": "Satış ve hizmet",
+        "manufacturing": "Üretim ve sanayi",
+        "self_employed": "Serbest çalışıyorum",
+        "retired": "Emekli",
+        "not_working": "Çalışmıyorum",
+        "other": "Diğer"
+      },
+      "participant": {
+        "member": "Şirket üyesi",
+        "reviewer": "Reviewer",
+        "anonymous": "Hesapsız"
+      }
     }
   }
 }

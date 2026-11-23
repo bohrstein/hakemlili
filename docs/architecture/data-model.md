@@ -96,7 +96,13 @@ panel; `console_panels`, `console_panel_create`, `console_panel`, `console_panel
 may carry them. `earnings` is written by a trigger on `responses` (one row per answer to a panel study, pending for seven
 days) and goes with an undone answer; `private.earnings_mature(user)` turns due rows payable when they are read;
 `reviewer_earnings()`; `reviewer_tasks()` with each study's reward; `console_study_spend(study)` (reward, answers,
-spent, planned; no reviewer named). A reviewer
+spent, planned; no reviewer named). As built (`0024_segments.sql`): `response_segments` is written by a trigger on
+`responses` (participant `member`, `reviewer` or `anonymous`; a reviewer's age range at the time of the answer, from
+`private.age_band`, core's `ageBand`, and gender, province, education and occupation), backfilled for earlier answers,
+read by no client; withdrawing the consent to the profile clears the bands of past answers. `console_insight` takes
+`segment:age|gender|city|education|occupation|participant` as dimensions and filters, leaves out every group with fewer
+than five people whenever a segment is used, says how many groups it left out (`hidden`), and refuses a breakdown or
+filter by reviewer, and names no reviewer in a list, for a study that is not the organization's own. A reviewer
 reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
 
 | Table | Key columns | Notes | Task |

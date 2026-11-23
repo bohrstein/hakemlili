@@ -1370,7 +1370,21 @@
       "difference": "fark {difference} ({low} … {high})",
       "counts": "{n} ve {rest} yanıt",
       "look": "Bu gruba bak"
-    }
+    },
+    "segments": {
+      "age": "Yaş",
+      "gender": "Cinsiyet",
+      "city": "İl",
+      "education": "Eğitim",
+      "occupation": "Meslek",
+      "participant": "Katılımcı"
+    },
+    "participants": {
+      "member": "Şirket üyesi",
+      "reviewer": "Reviewer",
+      "anonymous": "Hesapsız"
+    },
+    "segmentNote": "Kişi bilgisine göre bakarken 5 kişiden az gruplar gösterilmez."
   },
   "reports": {
     "title": "Raporlar",

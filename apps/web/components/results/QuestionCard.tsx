@@ -35,6 +35,7 @@ import { Bars } from './Bars';
 import { DifferenceBar } from './DifferenceBar';
 import { DrillDown, type AnswerPick } from './DrillDown';
 import { SplitBar } from './SplitBar';
+import { useSegmentWords } from './segmentWords';
 import { useInsight } from './useInsight';
 
 type Drill = { filters: ResultsView['filters']; pick: AnswerPick | null };
@@ -620,6 +621,7 @@ function Breakdown({
 }) {
   const t = useTranslations('results');
   const format = useFormatter();
+  const segmentWords = useSegmentWords();
   if (loading) return <Skeleton className="h-40" />;
   if (failed || !rows)
     return (
@@ -634,7 +636,7 @@ function Breakdown({
   const plain = isPlainMeasure(measure);
   const scale = Math.max(plain ? 0.5 : 0.1, ...compared.map((entry) => Math.abs(entry.difference ?? 0)));
   const differenceText = (difference: number) => format.number(plain ? difference : difference * 100, { signDisplay: 'exceptZero', minimumFractionDigits: 1, maximumFractionDigits: plain ? 2 : 1 });
-  const groupName = (value: InsightScalar | undefined) => (value === null || value === undefined ? t('table.empty') : String(value));
+  const groupName = (value: InsightScalar | undefined) => (value === null || value === undefined ? t('table.empty') : (segmentWords(by, value) ?? String(value)));
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-[0.8125rem] text-muted">{t('byDimension', { name: dimensionName(by) })}</h3>
