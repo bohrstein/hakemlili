@@ -42,6 +42,9 @@ export const orgPath = (slug: string, ...rest: string[]): string => ['/c', encod
 export const reviewerPath = (...rest: string[]): string => ['/r', ...rest.map(encodeURIComponent)].join('/');
 export const REVIEWER_SIGN_IN = '/r/giris';
 
+/** A page of our own staff's screens (P1B-04): the quality queue and panel requests. Not public; staff only. */
+export const opsPath = (...rest: string[]): string => ['/ops', ...rest.map(encodeURIComponent)].join('/');
+
 /** A study's public link (D-046). */
 export const publicTestPath = (token: string): string => `/t/${encodeURIComponent(token)}`;
 

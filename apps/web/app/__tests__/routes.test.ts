@@ -240,3 +240,34 @@ describe('the public test pages', () => {
     }
   });
 });
+
+/**
+ * Our own staff's screens (P1B-04): every page asks for one of our staff itself, so a page moved out of the layout stays
+ * closed, and reads through the staff functions only, never a console or reviewer function.
+ */
+const OPS_PAGES = ['ops', 'ops/kalite', 'ops/paneller'];
+const OPS_READS = ['DbError', 'qualityQueue', 'decideFlag', 'QualityFlag', 'panelRequests', 'decidePanelRequest', 'PanelRequest'];
+
+describe('the staff pages', () => {
+  const pages = pageFiles(join(APP, 'ops')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));
+
+  it('are the ones listed here; each asks for our staff, or only redirects', () => {
+    expect(pages.map(({ page }) => page).sort()).toEqual([...OPS_PAGES].sort());
+    const layout = readFileSync(join(APP, 'ops', 'layout.tsx'), 'utf8');
+    expect(layout).toMatch(/requireStaff\(/);
+    for (const { page, source } of pages) {
+      if (/@hakemli\/db/.test(source)) expect(source, page).toMatch(/requireStaff\(/);
+      else expect(source, page).toMatch(/redirect\(opsPath\(/);
+    }
+  });
+
+  it('read through the staff functions only', () => {
+    for (const { file, source } of [join(APP, 'ops'), join(APP, '..', 'components', 'ops')].flatMap(sourceFiles)) {
+      expect(source, file).not.toMatch(/requireOrg\(|requireReviewer\(|\.rpc\('(console|reviewer)_/);
+      for (const match of source.matchAll(/import (?:type )?\{([^}]*)\} from '@hakemli\/db'/g)) {
+        const names = (match[1] ?? '').split(',').map((name) => name.trim().replace(/^type /, '')).filter(Boolean);
+        for (const name of names) expect(OPS_READS, `${file}: ${name}`).toContain(name);
+      }
+    }
+  });
+});

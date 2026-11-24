@@ -90,7 +90,7 @@ no shared mode), in core and in `study_spec_problem`; `private.desk_study` admit
 panel; `console_panels`, `console_panel_create`, `console_panel`, `console_panel_invite_create`,
 `console_panel_invite_revoke`, `console_panel_member_remove` (editors and up change; any member reads; all audited);
 `reviewer_panel_join(code)` (one answer for any code that opens nothing), `reviewer_panels()`, `reviewer_tasks()`;
-`ops_panel_member_approve` until the staff screens. As built (`0023_earnings.sql`): a panel study's spec carries
+`ops_panel_member_approve` for the service role (our staff decide on `/ops` since `P1B-04`). As built (`0023_earnings.sql`): a panel study's spec carries
 `reward` (`per_task_minor`, whole kuruş up to 1,000 TL, `TRY`) and `estimate` (`seconds_per_task`), written by core's
 `withPanelTerms` from the form at 3 TL a minute (the console and the command line both save through it); no other study
 may carry them. `earnings` is written by a trigger on `responses` (one row per answer to a panel study, pending for seven
@@ -111,7 +111,15 @@ a session may call besides the share and key functions), `desk_link_open(token)`
 `console_study_link_create`, `console_study_link_revoke`, `console_study_links`; `desk_study`'s link branch (a visitor,
 while a link is live). The sign-up gate also takes the address an anonymous session is confirming (`email_change`),
 which is how Auth does it. The audience check of 0022 is added `not valid`, so applying the migrations again over a
-database with link studies works. A reviewer
+database with link studies works. As built (`0026_quality.sql`): `quality_events` is written by a trigger on
+`responses` for a panel or link study: `too_fast` below the larger of the form's `minViewMs` and a quarter of the
+frozen estimate, as the desk measures time; `same_side` at every twelfth pick of a pair (a tie or "both bad" is no
+pick) when eleven or twelve of the person's last twelve were on one side of the screen (from `assignments.presented`).
+No client reads a flag. `private.earnings_mature` holds back an earning under an open or confirmed flag. Our staff are
+`private.staff` (`ops_staff_add(email)`, service role); `staff_whoami`, `staff_quality_queue`,
+`staff_quality_decide(event, confirmed|dismissed)` (confirmed voids the earning with `quality`),
+`staff_panel_requests`, `staff_panel_decide(panel, code, approve|reject)`; each decision audited in the organization it
+touches. A reviewer
 reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
 
 | Table | Key columns | Notes | Task |
@@ -127,8 +135,8 @@ reads only their own rows; a company reads none of them and sees reviewers only 
 | `response_segments` | pk `response_id`; `org_id`, `study_id`, `participant` (`member`,`reviewer`,`anonymous`), `age`, `gender`, `city`, `education`, `occupation` | Copied when the answer is written; no client reads it | `P1B-11` |
 | `study_links` | `org_id`, `study_id`, `hash` unique, `prefix`, `per_person_cap`, `revoked_at` | A public link's sha256 | `P1B-12` |
 | `link_visitors` | pk (`study_id`,`user_id`); `org_id`, `age`, `gender`, `opened_at` | Who opened a public link; the optional traits | `P1B-12` |
-| `quality_events` | `response_id`, `org_id`, `study_id`, `kind` (`too_fast`,`same_side`), `state` (`open`,`confirmed`,`dismissed`), `decided_by`, `decided_at` | Raised by `desk_submit`, decided by staff | `P1B-04` |
-| `staff` | pk `user_id`; `added_at` | Hakemli's own people, added by the service role | `P1B-04` |
+| `quality_events` | `response_id` (one per kind), `org_id`, `study_id`, `user_id`, `kind` (`too_fast`,`same_side`), `detail`, `state` (`open`,`confirmed`,`dismissed`), `decided_by`, `decided_at` | Raised by a trigger on `responses`, decided by staff; no client reads it | `P1B-04` |
+| `private.staff` | pk `user_id`; `added_at` | Hakemli's own people, added by the service role; in the private schema | `P1B-04` |
 
 ## Later phases (outline only)
 

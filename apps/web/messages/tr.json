@@ -1792,5 +1792,65 @@
     "gone": "Bağlantı iptal edilmiş, çalışma kapanmış ya da adres yanlış olabilir. Bağlantıyı gönderen kişiye sorun.",
     "keepTitle": "Hesap açmadan cevaplıyorsun.",
     "keepBody": "Cevapların seninle kalsın istersen <link>bir e-posta adresiyle hesap aç</link>."
+  },
+  "ops": {
+    "frame": {
+      "skip": "İçeriğe geç",
+      "label": "Ekip ekranları",
+      "team": "Ekip",
+      "quality": "Kalite",
+      "panels": "Panel başvuruları",
+      "leave": "Uygulamaya dön"
+    },
+    "quality": {
+      "title": "Kalite kuyruğu",
+      "lead": "Panel ve bağlantı çalışmalarında işaretlenen cevaplar, en eskisi önce. Açık bir işaret, cevabın kazancını ödenebilir olmaktan alıkoyar. Onaylanan işaret kazancı iptal eder; bırakılan işaret kazancın olgunlaşmasına izin verir. Çoğunluktan farklı düşünmek hiçbir zaman bir işaret değildir.",
+      "emptyTitle": "Açık işaret yok",
+      "emptyBody": "Çok hızlı verilen ya da hep aynı tarafı seçen bir cevap gelince burada görünür.",
+      "table": {
+        "signal": "İşaret",
+        "study": "Çalışma",
+        "reviewer": "Reviewer",
+        "earning": "Kazanç",
+        "when": "Ne zaman",
+        "actions": "İşlemler"
+      },
+      "kinds": {
+        "too_fast": "Çok hızlı",
+        "same_side": "Hep aynı taraf"
+      },
+      "detail": {
+        "too_fast": "{took} sn sürdü; en az {floor} sn beklenirdi",
+        "same_side": "Son {of} seçimin {most} tanesi {side}"
+      },
+      "left": "solda",
+      "right": "sağda",
+      "anonymous": "Hesapsız ziyaretçi",
+      "dismiss": "Bırak",
+      "confirm": "Onayla",
+      "confirmTitle": "İşaret onaylansın mı?",
+      "confirmBody": "Bu cevabın kazancı iptal edilir. Bu işlem geri alınamaz.",
+      "confirmedToast": "İşaret onaylandı, kazanç iptal edildi.",
+      "dismissedToast": "İşaret bırakıldı."
+    },
+    "panels": {
+      "title": "Panel başvuruları",
+      "lead": "Onayla katılım isteyen panellere kodla başvuran kişiler. Şirket bu kişileri yalnız koduyla görür; adres ve profil yalnız burada, karar için görünür.",
+      "emptyTitle": "Bekleyen başvuru yok",
+      "emptyBody": "Onayla katılım isteyen bir panele biri kodla başvurunca burada görünür.",
+      "table": {
+        "panel": "Panel",
+        "reviewer": "Kişi",
+        "profile": "Profil",
+        "when": "Başvuru",
+        "actions": "İşlemler"
+      },
+      "ready": "Hazır",
+      "notReady": "Profil eksik",
+      "approve": "Onayla",
+      "reject": "Reddet",
+      "approvedToast": "{code} panele alındı.",
+      "rejectedToast": "{code} reddedildi."
+    }
   }
 }

@@ -3,7 +3,7 @@ import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import type { Role } from '@hakemli/core';
-import { DbError, reviewerWhoami, whoami, type Membership, type ReviewerMe, type Whoami } from '@hakemli/db';
+import { DbError, reviewerWhoami, staffWhoami, whoami, type Membership, type ReviewerMe, type Whoami } from '@hakemli/db';
 import { orgAccess } from '@/lib/access';
 import { AUTH_CONFIGURED } from '@/lib/env';
 import { REVIEWER_SIGN_IN, orgPath } from '@/lib/paths';
@@ -52,4 +52,14 @@ export async function requireReviewer(next?: string): Promise<ReviewerMe> {
   const me = await currentReviewer();
   if (me && !me.anonymous) return me;
   return redirect(next ? `${REVIEWER_SIGN_IN}?next=${encodeURIComponent(next)}` : REVIEWER_SIGN_IN);
+}
+
+/**
+ * One of our own staff, for a page of /ops (P1B-04). Nobody signed in goes to sign in; anyone else signed in gets a 404,
+ * as for an organization they are not in: /ops does not say it exists.
+ */
+export async function requireStaff(next?: string): Promise<Whoami> {
+  const me = await requireUser(next);
+  const { staff } = await staffWhoami(await serverSupabase());
+  return staff ? me : notFound();
 }

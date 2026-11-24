@@ -15,10 +15,12 @@ vi.mock('@/lib/env', () => ({ AUTH_CONFIGURED: true }));
 
 const whoamiMock = vi.fn<() => Promise<Whoami | null>>();
 const reviewerMock = vi.fn<() => Promise<ReviewerMe | null>>();
+const staffMock = vi.fn<() => Promise<{ staff: boolean }>>();
 vi.mock('@hakemli/db', async (original) => ({
   ...(await original<typeof import('@hakemli/db')>()),
   whoami: () => whoamiMock(),
   reviewerWhoami: () => reviewerMock(),
+  staffWhoami: () => staffMock(),
 }));
 
 const ME: Whoami = {
@@ -111,5 +113,28 @@ describe('requireReviewer', () => {
     expect(await requireReviewer('/r')).toEqual(REVIEWER);
     reviewerMock.mockResolvedValue({ ...REVIEWER, member: true });
     expect((await (await load()).requireReviewer('/r')).member).toBe(true);
+  });
+});
+
+describe('requireStaff', () => {
+  it('sends a visitor without a session to sign in, and asks nothing else', async () => {
+    whoamiMock.mockResolvedValue(null);
+    const { requireStaff } = await load();
+    await expect(requireStaff('/ops/kalite')).rejects.toThrow('REDIRECT /login?next=%2Fops%2Fkalite');
+    expect(staffMock).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 to anyone signed in who is not one of our staff, owner of an organization or not', async () => {
+    whoamiMock.mockResolvedValue(ME);
+    staffMock.mockResolvedValue({ staff: false });
+    const { requireStaff } = await load();
+    await expect(requireStaff('/ops')).rejects.toThrow('NOT_FOUND');
+  });
+
+  it('gives one of our staff the page', async () => {
+    whoamiMock.mockResolvedValue(ME);
+    staffMock.mockResolvedValue({ staff: true });
+    const { requireStaff } = await load();
+    expect(await requireStaff('/ops')).toEqual(ME);
   });
 });

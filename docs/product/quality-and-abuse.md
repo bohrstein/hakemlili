@@ -13,9 +13,14 @@ Principle: **money goes only to a verified person; anonymous participation is me
 | Minimum view time | Answers stay locked until `minViewMs` has passed | 1a |
 | Gold tasks | Tasks with a known answer mixed into the stream | 1b |
 | Consistency repeat | The same pair shown again in the opposite order | 1b |
-| Same-side pattern | Always choosing the left (or right) item. Meaningful because side order is random | 1b |
-| Speed pattern | Answers far faster than the form's median | 1b |
+| Same-side pattern | Always choosing the left (or right) item. Meaningful because side order is random. As built (`P1B-04`): at every twelfth pick of a pair, eleven or twelve of the person's last twelve on one side; a tie is no pick | 1b |
+| Speed pattern | Answers far faster than the form's median. As built (`P1B-04`): faster than the form's `minViewMs` or a quarter of the study's frozen estimate, whichever is longer | 1b |
 | Agreement | Several reviewers per task; agreement is measured, not enforced | 1b |
+
+As built (`P1B-04`, `0026_quality.sql`): the two signals are raised as flags on answers to panel and link studies,
+never on an organization's own study. An open flag holds the answer's earning back from becoming payable; our staff
+decide it on `/ops/kalite`: confirmed voids the earning (`quality`), dismissed lets it mature. Gold tasks and
+consistency repeats come with `P1B-13`; until then a flag is a reason to look, not a verdict.
 
 ### Subjective tasks
 

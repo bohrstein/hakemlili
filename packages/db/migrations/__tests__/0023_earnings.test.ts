@@ -61,6 +61,19 @@ const codeOf = async (work: Promise<unknown>) => {
   return null;
 };
 
+/**
+ * A test runs in one transaction, where the clock stands still and every answer would take no time, which 0026 flags as
+ * too fast. This lets `seconds` pass for the person before their next answer, as the desk measures it.
+ */
+async function wait(t: Tx, person: Person, seconds: number) {
+  await t.admin();
+  await t.rows(
+    `update public.assignments set issued_at = issued_at - make_interval(secs => $2), answered_at = answered_at - make_interval(secs => $2) where user_id = $1`,
+    [person.id, seconds],
+  );
+  await t.as(person);
+}
+
 const earnings = (t: Tx) => t.value<{ pending: number; payable: number; paid: number; next_payable_at: string | null; studies: Record<string, unknown>[] }>(`select public.reviewer_earnings()`);
 
 describe('a panel study\'s reward', () => {
@@ -130,7 +143,9 @@ describe('earnings', () => {
       const { study, form } = await publish(t, w, { ...SINGLE, audience: { kind: 'panel', panel: w.panel } });
       const ayse = await reviewer(t, w, 'ayse@example.com');
       const queue = await deskQueue(t.rpc, study);
+      await wait(t, ayse, 60);
       await submitAnswers(t.rpc, queue[0]!.task, { verdict: 'good' });
+      await wait(t, ayse, 60);
       await submitAnswers(t.rpc, queue[1]!.task, { verdict: 'good' });
       const reward = panelTerms(form).reward.per_task_minor;
       expect((await earnings(t)).next_payable_at).not.toBeNull();

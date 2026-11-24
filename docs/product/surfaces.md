@@ -11,7 +11,7 @@ Four places, one desk. The company sees in preview exactly what a reviewer sees,
 | Phase | 0 | 1a | 1b (built early, D-046) | 1a (reports); public tests are on the app origin, `/t/...` (D-046) | 1b |
 | Device | Desktop first | Desktop and keyboard in 1a; phone first in 2 | Phone first | Both | Desktop |
 | Language | Turkish; English with the second company | Language of the study | Turkish | Language of the study | Turkish |
-| Sees | Data, forms, results, budget | Only the assigned task | Own tasks and earnings | Only that report or test | Payouts, quality queue |
+| Sees | Data, forms, results, budget | Only the assigned task | Own tasks and earnings | Only that report or test | Quality queue and panel requests (`P1B-04`); payouts later |
 | Never sees | Reviewer identity (segments only) | Variant, others' answers, budget | Other reviewers, company budget | Anything else | Customer media beyond what a check needs |
 
 ## Console navigation
@@ -98,6 +98,17 @@ As built (`P1B-03`): `/r` lists the published studies of the panels the person i
 the way into each one's desk (a person who is not ready sees them but cannot start); then their panels with their code
 and state, and a field for a code. `/r/katil/<code>` shows the code and joins its panel when asked; every code that
 opens nothing gets one answer. A panel study is taken on the same desk as an internal one.
+
+## Ops (our staff)
+
+As built (`P1B-04`): `/ops` is for Hakemli's own staff (`private.staff`, added by the service role); anyone else signed
+in gets a 404, as for an organization they are not in, and a visitor without a session is sent to sign in. Desktop, two
+places as pills: Kalite (`/ops/kalite`), the open quality flags oldest first with the signal, the study and its
+organization, the reviewer's address and the earning, each dismissed or confirmed (confirming asks first: it voids the
+earning); Panel başvuruları (`/ops/paneller`), the people waiting to join a panel that asks for approval, with their
+address, readiness and profile bands, each approved or rejected. Every decision is audited in the organization it
+touches. The pages read through `staff_*` functions only (`app/__tests__/routes.test.ts`). Payout batches and balances
+come with `P1B-06`.
 
 ## Public link (D-046)
 

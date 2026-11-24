@@ -18,7 +18,8 @@
     "db:url": "tsx scripts/db.ts url",
     "local:migrate": "tsx scripts/local.ts migrate",
     "local:org": "tsx scripts/local.ts org",
-    "local:switches": "tsx scripts/local.ts switches"
+    "local:switches": "tsx scripts/local.ts switches",
+    "local:staff": "tsx scripts/local.ts staff"
   },
   "dependencies": {
     "@hakemli/core": "workspace:*",

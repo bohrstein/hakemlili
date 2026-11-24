@@ -1792,5 +1792,65 @@
     "gone": "The link may be revoked, the study closed, or the address wrong. Ask whoever sent it.",
     "keepTitle": "You are answering without an account.",
     "keepBody": "To keep your answers, <link>open an account with an e-mail address</link>."
+  },
+  "ops": {
+    "frame": {
+      "skip": "Skip to content",
+      "label": "Team screens",
+      "team": "Team",
+      "quality": "Quality",
+      "panels": "Panel requests",
+      "leave": "Back to the app"
+    },
+    "quality": {
+      "title": "Quality queue",
+      "lead": "Answers to panel and link studies that were flagged, oldest first. An open flag keeps the answer's earning from becoming payable. Confirming a flag voids the earning; dismissing it lets the earning mature. Disagreeing with the majority is never a flag.",
+      "emptyTitle": "No open flags",
+      "emptyBody": "An answer that came too fast, or that always picked the same side, shows up here.",
+      "table": {
+        "signal": "Flag",
+        "study": "Study",
+        "reviewer": "Reviewer",
+        "earning": "Earning",
+        "when": "When",
+        "actions": "Actions"
+      },
+      "kinds": {
+        "too_fast": "Too fast",
+        "same_side": "Same side"
+      },
+      "detail": {
+        "too_fast": "Took {took} s; at least {floor} s was expected",
+        "same_side": "{most} of the last {of} picks were {side}"
+      },
+      "left": "on the left",
+      "right": "on the right",
+      "anonymous": "Visitor without an account",
+      "dismiss": "Dismiss",
+      "confirm": "Confirm",
+      "confirmTitle": "Confirm this flag?",
+      "confirmBody": "The answer's earning is voided. This cannot be undone.",
+      "confirmedToast": "Flag confirmed; the earning is void.",
+      "dismissedToast": "Flag dismissed."
+    },
+    "panels": {
+      "title": "Panel requests",
+      "lead": "People who used a code to ask to join a panel that needs approval. The company sees them by code only; their address and profile show only here, to decide.",
+      "emptyTitle": "No requests waiting",
+      "emptyBody": "Someone who uses a code for a panel that needs approval shows up here.",
+      "table": {
+        "panel": "Panel",
+        "reviewer": "Person",
+        "profile": "Profile",
+        "when": "Asked",
+        "actions": "Actions"
+      },
+      "ready": "Ready",
+      "notReady": "Profile incomplete",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approvedToast": "{code} is in the panel.",
+      "rejectedToast": "{code} was rejected."
+    }
   }
 }

@@ -18,3 +18,4 @@ export * from './reports';
 export * from './panels';
 export * from './links';
 export * from './reviewer';
+export * from './staff';
