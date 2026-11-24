@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from './cn';
 import { Kbd } from './Kbd';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'soft' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md';
 
 const BASE =
@@ -11,17 +11,21 @@ const BASE =
   'disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45 ' +
   'pointer-coarse:min-h-11';
 
-// Actions are ink. Yellow is never a button: it marks where you are and what you chose.
+// The committed action is ink: black on paper, white in the room. `accent` is the marker's violet, for the one action a
+// page promotes (a report to open, a study to start); `secondary` is a white button with a hairline, `soft` a grey one
+// for filters and tools. Green and red stay outcomes: `danger` is a word in red, not a red block.
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'border-primary bg-primary text-on-primary hover:bg-primary/85 hover:border-primary/85',
-  secondary: 'border-line-strong bg-surface text-ink hover:bg-fill',
+  accent: 'border-mark bg-mark text-on-mark hover:bg-mark/90 hover:border-mark/90',
+  secondary: 'border-line bg-surface text-ink hover:bg-fill',
+  soft: 'border-line/60 bg-fill text-ink hover:bg-line/60',
   ghost: 'border-transparent text-muted hover:bg-fill hover:text-ink',
-  danger: 'border-bad/60 bg-surface text-bad hover:bg-bad/10',
+  danger: 'border-line bg-surface text-bad hover:border-bad/40 hover:bg-bad/5',
 };
 
 const SIZE: Record<ButtonSize, string> = {
   sm: 'h-8 px-3 text-[0.8125rem]',
-  md: 'h-10 px-4 text-sm',
+  md: 'h-9 px-3.5 text-sm',
 };
 
 /** The classes of a button, for a link that must look like one: `<Link className={buttonClass({ variant: 'primary' })}>`. */

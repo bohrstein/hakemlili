@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { PRODUCT_NAME } from '@hakemli/core';
 import { COLORS } from '@hakemli/ui';
-import { bricolage, geist, geistMono } from './fonts';
+import { geist, geistMono, newsreader } from './fonts';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${geist.variable} ${bricolage.variable} ${geistMono.variable}`}>
+    <html lang={locale} className={`${geist.variable} ${newsreader.variable} ${geistMono.variable}`}>
       <body className="min-h-dvh">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

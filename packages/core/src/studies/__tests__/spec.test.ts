@@ -73,8 +73,22 @@ describe('parseSpec', () => {
     expect(problems({ ...EXAMPLE, pairing: { all_pairs: false } })).toEqual(['bad_value@pairing.all_pairs']);
   });
 
-  it('allows only the audience of this phase, and one decision per task in shared mode', () => {
-    expect(problems({ ...EXAMPLE, audience: { kind: 'panel', panel: 'x' } })).toEqual(['bad_value@audience.kind', 'unknown_key@audience.panel']);
+  it('allows the organization\'s own members or one of its panels, and one decision per task in shared mode', () => {
+    // A panel by its slug (D-046); anything else is refused. A panel study is a queue, so these leave out the groups.
+    const queue: Record<string, unknown> = { ...EXAMPLE };
+    delete queue.grouping;
+    expect(problems({ ...queue, audience: { kind: 'panel', panel: 'izmir-panel' } })).toEqual([]);
+    expect(problems({ ...queue, audience: { kind: 'panel' } })).toEqual(['missing@audience.panel']);
+    expect(problems({ ...queue, audience: { kind: 'panel', panel: 'Not A Slug' } })).toEqual(['bad_value@audience.panel']);
+    expect(problems({ ...queue, audience: { kind: 'panel', panel: 'x', extra: 1 } })).toEqual(['unknown_key@audience.extra']);
+    expect(problems({ ...queue, audience: { kind: 'internal', panel: 'x' } })).toEqual(['unknown_key@audience.panel']);
+    expect(problems({ ...queue, audience: { kind: 'link' } })).toEqual([]);
+    expect(problems({ ...queue, audience: { kind: 'link', panel: 'x' } })).toEqual(['unknown_key@audience.panel']);
+    expect(problems({ ...queue, audience: { kind: 'everyone' } })).toEqual(['bad_value@audience.kind']);
+    expect(problems({ ...queue, audience: { kind: 'link' }, grouping: { size: 10 } })).toEqual(['bad_value@audience']);
+    // No groups, no shared decision.
+    expect(problems({ ...queue, audience: { kind: 'panel', panel: 'x' }, grouping: { size: 10 } })).toEqual(['bad_value@audience']);
+    expect(problems({ ...queue, audience: { kind: 'panel', panel: 'x' }, response_mode: 'shared', responses_per_task: 1 })).toEqual(['bad_value@audience']);
     expect(problems({ ...EXAMPLE, response_mode: 'shared' })).toEqual(['bad_value@responses_per_task']);
     expect(problems({ ...EXAMPLE, response_mode: 'shared', responses_per_task: 1 })).toEqual([]);
     expect(problems({ ...EXAMPLE, responses_per_task: 0 })).toEqual(['bad_value@responses_per_task']);

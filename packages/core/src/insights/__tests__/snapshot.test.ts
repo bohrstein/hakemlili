@@ -77,6 +77,10 @@ describe('isShareableView', () => {
     expect(isShareableView({ by: 'reviewer', filters: {} })).toBe(false);
     expect(isShareableView({ by: null, filters: { reviewer: ['ayse@example.com'] } })).toBe(false);
   });
+
+  it('lets a view by the people\'s bands leave: the database has already left out every group under five people', () => {
+    expect(isShareableView({ by: 'segment:gender', filters: { 'segment:age': ['25-34'] } })).toBe(true);
+  });
 });
 
 describe('parseSnapshot', () => {

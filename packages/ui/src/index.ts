@@ -27,4 +27,8 @@ export * from './Skeleton';
 export * from './Progress';
 export * from './FrameStrip';
 export * from './Brand';
+export * from './logo';
 export * from './StandalonePage';
+export * from './Badge';
+export * from './Card';
+export * from './SectionTitle';

@@ -17,6 +17,8 @@
     "local:stop": "supabase stop",
     "local:migrate": "pnpm --filter @hakemli/db local:migrate",
     "local:org": "pnpm --filter @hakemli/db local:org",
+    "local:switches": "pnpm --filter @hakemli/db local:switches",
+    "local:staff": "pnpm --filter @hakemli/db local:staff",
     "local:env": "bash scripts/local-env.sh"
   },
   "devDependencies": {

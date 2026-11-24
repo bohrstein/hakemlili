@@ -215,7 +215,7 @@ export function ConnectionDetail({
               </p>
             ) : (
               last.code && (
-                <div className="flex gap-3 rounded-xl border border-bad/40 bg-bad/5 p-4">
+                <div className="flex gap-3 rounded-lg border border-bad/40 bg-bad/5 p-4">
                   <WarningCircleIcon aria-hidden weight="fill" className="mt-0.5 size-[1.125rem] shrink-0 text-bad" />
                   <div className="flex flex-col gap-1">
                     <p className="text-sm font-medium text-ink">{t(`failures.${last.code}.title`)}</p>

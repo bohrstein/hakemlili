@@ -20,6 +20,10 @@ export const SPEC_LIMITS = {
   responsesPerTask: 20,
   groupSize: 1_000,
   balanceBy: 5,
+  /** A panel study's reward per task, in kuruş: at most 1,000 TL (D-046). */
+  rewardMinor: 100_000,
+  /** The estimate a panel study freezes, in seconds per task. */
+  secondsPerTask: 3_600,
 } as const;
 
 export const RESPONSE_MODES = ['independent', 'shared'] as const;
@@ -56,14 +60,23 @@ export type StudySpec = {
   /** A preset with overrides, or a full form definition (`resolveForm`). */
   form: Record<string, unknown>;
   pairing?: Pairing;
-  /** Who answers. Only `internal` (the organization's own members) until Phase 1b. */
-  audience: { kind: 'internal' };
+  /**
+   * Who answers: the organization's own members (`internal`), the people of one of its panels (`panel`, by the panel's
+   * slug), or whoever holds one of its public links (`link`), with or without an account (D-046). A panel or link study
+   * is a queue: independent answers and no groups.
+   */
+  audience: Audience;
+  /** A panel study's estimate and reward, frozen with it (`panelTerms`, D-046); none on any other study. */
+  estimate?: { seconds_per_task: number };
+  reward?: { per_task_minor: number; currency: 'TRY' };
   responses_per_task: number;
   response_mode: ResponseMode;
   grouping?: Grouping;
   /** The seed of the task order (and of the deal, unless `grouping.seed` says otherwise). */
   seed: string;
 };
+
+export type Audience = { kind: 'internal' } | { kind: 'panel'; panel: string } | { kind: 'link' };
 
 export type StudyProblemCode =
   | SliceProblemCode
@@ -159,7 +172,15 @@ const schema = z
     slice,
     form: z.record(z.unknown()),
     pairing: pairing.optional(),
-    audience: z.object({ kind: z.literal('internal') }).strict().default({ kind: 'internal' }),
+    audience: z
+      .discriminatedUnion('kind', [
+        z.object({ kind: z.literal('internal') }).strict(),
+        z.object({ kind: z.literal('panel'), panel: z.string().regex(DATASET_SLUG) }).strict(),
+        z.object({ kind: z.literal('link') }).strict(),
+      ])
+      .default({ kind: 'internal' }),
+    estimate: z.object({ seconds_per_task: z.number().int().min(1).max(SPEC_LIMITS.secondsPerTask) }).strict().optional(),
+    reward: z.object({ per_task_minor: z.number().int().min(1).max(SPEC_LIMITS.rewardMinor), currency: z.literal('TRY') }).strict().optional(),
     responses_per_task: z.number().int().min(1).max(SPEC_LIMITS.responsesPerTask).default(1),
     response_mode: z.enum(RESPONSE_MODES).default('independent'),
     grouping: grouping.optional(),
@@ -172,6 +193,13 @@ const schema = z
   .superRefine((spec, ctx) => {
     // One live decision per task: there is no second reviewer to ask.
     if (spec.response_mode === 'shared' && spec.responses_per_task !== 1) custom(ctx, 'bad_value', ['responses_per_task']);
+    // A panel study is a queue of independent answers: no groups to hold, no shared decision, so a panel's people never
+    // meet each other on the board (D-046).
+    if (spec.audience.kind !== 'internal' && (spec.grouping !== undefined || spec.response_mode === 'shared')) custom(ctx, 'bad_value', ['audience']);
+    // A reward is paid by a panel study only; the database asks a panel study for one (`withPanelTerms` writes it). A
+    // study open to a link freezes its estimate too, to tell a visitor how long it takes.
+    if (spec.audience.kind !== 'panel' && spec.reward !== undefined) custom(ctx, 'bad_value', ['reward']);
+    if (spec.audience.kind === 'internal' && spec.estimate !== undefined) custom(ctx, 'bad_value', ['estimate']);
   });
 
 function problemOf(issue: z.ZodIssue): StudyProblem {

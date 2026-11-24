@@ -89,6 +89,52 @@
         "low": "low"
       },
       "note": "Krippendorff's alpha: 1 is full agreement, 0 what chance would give. 0.8 or more can be relied on; 0.667 to 0.8 supports tentative conclusions."
+    },
+    "segments": {
+      "age": "Age",
+      "gender": "Gender",
+      "city": "Province",
+      "education": "Education",
+      "occupation": "Occupation",
+      "participant": "Participant"
+    },
+    "segmentValues": {
+      "gender": {
+        "female": "Woman",
+        "male": "Man",
+        "other": "Other",
+        "undisclosed": "Prefer not to say"
+      },
+      "education": {
+        "primary": "Primary school",
+        "middle": "Middle school",
+        "high_school": "High school",
+        "associate": "Associate degree",
+        "bachelor": "Bachelor’s degree",
+        "master": "Master’s degree",
+        "doctorate": "Doctorate"
+      },
+      "occupation": {
+        "student": "Student",
+        "technology": "Software and technology",
+        "design": "Design and creative work",
+        "marketing_media": "Marketing and media",
+        "education": "Education",
+        "health": "Health",
+        "finance": "Finance",
+        "public_sector": "Public sector",
+        "sales_service": "Sales and service",
+        "manufacturing": "Manufacturing and industry",
+        "self_employed": "Self-employed",
+        "retired": "Retired",
+        "not_working": "Not working",
+        "other": "Other"
+      },
+      "participant": {
+        "member": "Company member",
+        "reviewer": "Reviewer",
+        "anonymous": "Without an account"
+      }
     }
   }
 }

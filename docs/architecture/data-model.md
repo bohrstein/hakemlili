@@ -68,12 +68,82 @@ commit).
 
 As built (`0019_org_keys.sql`): owners and admins read both tables; only the functions below write them.
 
+## Phase 1b: the reviewer side (D-046)
+
+Tables of a person, not of an organization, have no `org_id`; the schema test lists each with its reason. As built
+(`0020_reviewers.sql`): the sign-up gate also admits an account asking for the reviewer door
+(`raw_user_meta_data.door = 'reviewer'`) while `reviewer_signup` is open and an anonymous session while `public_tests` is
+open, and runs again when an anonymous session takes an address (only through the reviewer door);
+`reviewer_whoami()` gives the caller's confirmed address, whether the session is anonymous (from the account row, not the
+token) and whether they belong to an organization; `ops_setting_set(key, value)` is ours. As built (`0021_profiles.sql`):
+`reviewer_profiles`, `consents` and `reviewer_requests` (a delete request, for ops once retention rules exist), each read
+only by its person; `private.current_consents()` names the current version of each text (core's `CURRENT_CONSENTS`, a
+test keeps them equal); `private.reviewer_ready(user)` is an account, a whole profile and a live acceptance of each
+current text; `reviewer_profile()`, `reviewer_profile_save(...)` (refused until the consent to the profile is live; an
+adult of at most a hundred), `reviewer_consent_accept(kind, version)` (the current version only),
+`reviewer_consent_withdraw(kind)` (the consent to the profile deletes the profile with it), `reviewer_request_delete()`;
+`reviewer_whoami()` gains `ready`. As built (`0022_panels.sql`): `panels`, `panel_members` (read only by the person
+who is one; the console reads them through `console_panel`, by code) and `panel_invites` (a code's sha256 and prefix;
+`XXXXX-XXXXX`, 50 bits, shown once); `studies.audience` is copied from the spec by a trigger and checked
+(`private.audience_ok`: internal, or a panel of the study's organization by slug); a panel study is a queue (no groups,
+no shared mode), in core and in `study_spec_problem`; `private.desk_study` admits a ready, active member of the study's
+panel; `console_panels`, `console_panel_create`, `console_panel`, `console_panel_invite_create`,
+`console_panel_invite_revoke`, `console_panel_member_remove` (editors and up change; any member reads; all audited);
+`reviewer_panel_join(code)` (one answer for any code that opens nothing), `reviewer_panels()`, `reviewer_tasks()`;
+`ops_panel_member_approve` for the service role (our staff decide on `/ops` since `P1B-04`). As built (`0023_earnings.sql`): a panel study's spec carries
+`reward` (`per_task_minor`, whole kuruş up to 1,000 TL, `TRY`) and `estimate` (`seconds_per_task`), written by core's
+`withPanelTerms` from the form at 3 TL a minute (the console and the command line both save through it); no other study
+may carry them. `earnings` is written by a trigger on `responses` (one row per answer to a panel study, pending for seven
+days) and goes with an undone answer; `private.earnings_mature(user)` turns due rows payable when they are read;
+`reviewer_earnings()`; `reviewer_tasks()` with each study's reward; `console_study_spend(study)` (reward, answers,
+spent, planned; no reviewer named). As built (`0024_segments.sql`): `response_segments` is written by a trigger on
+`responses` (participant `member`, `reviewer` or `anonymous`; a reviewer's age range at the time of the answer, from
+`private.age_band`, core's `ageBand`, and gender, province, education and occupation), backfilled for earlier answers,
+read by no client; withdrawing the consent to the profile clears the bands of past answers. `console_insight` takes
+`segment:age|gender|city|education|occupation|participant` as dimensions and filters, leaves out every group with fewer
+than five people whenever a segment is used, says how many groups it left out (`hidden`), and refuses a breakdown or
+filter by reviewer, and names no reviewer in a list, for a study that is not the organization's own. As built
+(`0025_public_tests.sql`): the audience `{kind: link}` (a queue, with a frozen estimate and no reward); `study_links`
+(a 32-character token, 160 bits, shown once, kept as its sha256 and first six characters; an optional cap of tasks a
+person, kept by a trigger on `assignments`); `link_visitors` (who opened a link, with an anonymous visitor's optional
+age range and gender, which become their answers' segment); `desk_link_peek(token)` (the one function a visitor without
+a session may call besides the share and key functions), `desk_link_open(token)`, `desk_link_traits(...)`,
+`console_study_link_create`, `console_study_link_revoke`, `console_study_links`; `desk_study`'s link branch (a visitor,
+while a link is live). The sign-up gate also takes the address an anonymous session is confirming (`email_change`),
+which is how Auth does it. The audience check of 0022 is added `not valid`, so applying the migrations again over a
+database with link studies works. As built (`0026_quality.sql`): `quality_events` is written by a trigger on
+`responses` for a panel or link study: `too_fast` below the larger of the form's `minViewMs` and a quarter of the
+frozen estimate, as the desk measures time; `same_side` at every twelfth pick of a pair (a tie or "both bad" is no
+pick) when eleven or twelve of the person's last twelve were on one side of the screen (from `assignments.presented`).
+No client reads a flag. `private.earnings_mature` holds back an earning under an open or confirmed flag. Our staff are
+`private.staff` (`ops_staff_add(email)`, service role); `staff_whoami`, `staff_quality_queue`,
+`staff_quality_decide(event, confirmed|dismissed)` (confirmed voids the earning with `quality`),
+`staff_panel_requests`, `staff_panel_decide(panel, code, approve|reject)`; each decision audited in the organization it
+touches. A reviewer
+reads only their own rows; a company reads none of them and sees reviewers only as groups of five or more.
+
+| Table | Key columns | Notes | Task |
+|---|---|---|---|
+| `private.settings` | pk `key`; `value`, `updated_at` | Switches of ours: `reviewer_signup`, `public_tests` (`open` or `closed`, closed unless set). In the private schema: no client reaches it. Set by `ops_setting_set` | `P1B-01` |
+| `reviewer_profiles` | pk `user_id`; `birth_year`, `gender`, `city` (plate code), `education`, `occupation`, `created_at`, `updated_at` | Self-declared; the person's own row | `P1B-02` |
+| `reviewer_requests` | `user_id`, `kind` (`delete`), `created_at`, `done_at` | What a person asked of us about their data | `P1B-02` |
+| `consents` | `user_id`, `kind` (`terms`,`privacy`,`demographics`), `version`, `accepted_at`, `withdrawn_at` | One row per acceptance; a withdrawal is stamped, never deleted | `P1B-02` |
+| `panels` | `org_id`, `slug`, `name`, `join_mode` (`code`,`request`), `created_by` | An organization's own panel | `P1B-03` |
+| `panel_members` | `org_id`, `panel_id`, `user_id`, `code` (`R-` and four characters, unique per panel), `state` (`requested`,`active`,`removed`), `joined_at` | The company sees the code, never the address | `P1B-03` |
+| `panel_invites` | `org_id`, `panel_id`, `hash` unique, `prefix`, `max_uses`, `uses`, `expires_at`, `revoked_at` | The code's sha256, never the code | `P1B-03` |
+| `earnings` | `response_id` unique (cascades with the answer), `user_id`, `org_id`, `study_id`, `amount_minor` bigint, `currency`, `state` (`pending`,`payable`,`paid`,`void`), `payable_at`, `void_reason` (`quality`,`study_withdrawn`), `payout_id` | Written by a trigger on `responses` for a panel study; read by the person only; `paid` and `payout_id` wait for payouts | `P1B-05` |
+| `response_segments` | pk `response_id`; `org_id`, `study_id`, `participant` (`member`,`reviewer`,`anonymous`), `age`, `gender`, `city`, `education`, `occupation` | Copied when the answer is written; no client reads it | `P1B-11` |
+| `study_links` | `org_id`, `study_id`, `hash` unique, `prefix`, `per_person_cap`, `revoked_at` | A public link's sha256 | `P1B-12` |
+| `link_visitors` | pk (`study_id`,`user_id`); `org_id`, `age`, `gender`, `opened_at` | Who opened a public link; the optional traits | `P1B-12` |
+| `quality_events` | `response_id` (one per kind), `org_id`, `study_id`, `user_id`, `kind` (`too_fast`,`same_side`), `detail`, `state` (`open`,`confirmed`,`dismissed`), `decided_by`, `decided_at` | Raised by a trigger on `responses`, decided by staff; no client reads it | `P1B-04` |
+| `private.staff` | pk `user_id`; `added_at` | Hakemli's own people, added by the service role; in the private schema | `P1B-04` |
+
 ## Later phases (outline only)
 
 | Phase | Tables |
 |---|---|
-| 1b | `reviewer_profiles`, `reviewer_identities` (encrypted), `panels`, `panel_members`, `panel_invites`, `quality_events`, `earnings`, `payout_batches`, `payouts`, `tax_documents`, `plans`, `subscriptions`, `invoices` |
-| 2 | `ledger_accounts`, `ledger_entries`, `risk_signals`, `holds`, `payout_methods`, anonymous session tables |
+| 1b (with payouts and billing) | `reviewer_identities` (encrypted), `payout_batches`, `payouts`, `tax_documents`, `plans`, `subscriptions`, `invoices` |
+| 2 | `ledger_accounts`, `ledger_entries`, `risk_signals`, `holds`, `payout_methods` |
 | 3 | `credit_topups`, `invoice_lines`, `webhooks`, connector tables for other clouds |
 
 ## Row-level security

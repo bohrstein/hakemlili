@@ -7,7 +7,7 @@ import type { Locale } from '../locale';
 import type { StudyProblem } from './spec';
 
 /** The keys of a spec in the order the document is written; keys the schema does not know follow in their own order. */
-export const SPEC_KEY_ORDER = ['name', 'language', 'dataset', 'slice', 'form', 'pairing', 'audience', 'responses_per_task', 'response_mode', 'grouping', 'seed'] as const;
+export const SPEC_KEY_ORDER = ['name', 'language', 'dataset', 'slice', 'form', 'pairing', 'audience', 'estimate', 'reward', 'responses_per_task', 'response_mode', 'grouping', 'seed'] as const;
 
 const object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 

@@ -7,21 +7,35 @@ export const THEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 
 export const COLORS = {
-  canvas: { light: '#f2f3f4', dark: '#0b0c0d' },
-  surface: { light: '#fcfcfd', dark: '#131517' },
-  fill: { light: '#e8eaed', dark: '#1e2124' },
-  line: { light: '#dfe2e6', dark: '#272b30' },
-  'line-strong': { light: '#878d97', dark: '#626973' },
-  ink: { light: '#101214', dark: '#eff1f3' },
-  muted: { light: '#555b65', dark: '#9da4ae' },
-  dim: { light: '#7e858f', dark: '#6b727c' },
-  mark: { light: '#f2ce3c', dark: '#f2ce3c' },
-  'on-mark': { light: '#101214', dark: '#101214' },
-  primary: { light: '#101214', dark: '#eff1f3' },
-  'on-primary': { light: '#fcfcfd', dark: '#0b0c0d' },
-  good: { light: '#0a7347', dark: '#3fcf8e' },
-  bad: { light: '#c62f29', dark: '#ff6f66' },
+  canvas: { light: '#ffffff', dark: '#111111' },
+  surface: { light: '#ffffff', dark: '#181818' },
+  fill: { light: '#f1f2f4', dark: '#232323' },
+  line: { light: '#d9d9d9', dark: '#2e2e2e' },
+  'line-strong': { light: '#949494', dark: '#737373' },
+  ink: { light: '#000000', dark: '#f5f5f5' },
+  muted: { light: '#6b6b6b', dark: '#a3a3a3' },
+  dim: { light: '#949494', dark: '#6e6e6e' },
+  mark: { light: '#8842fd', dark: '#b48cff' },
+  'on-mark': { light: '#ffffff', dark: '#111111' },
+  primary: { light: '#000000', dark: '#f5f5f5' },
+  'on-primary': { light: '#ffffff', dark: '#111111' },
+  brand: { light: '#000000', dark: '#2e2e2e' },
+  'on-brand': { light: '#ffffff', dark: '#f5f5f5' },
+  accent: { light: '#741a66', dark: '#e676fd' },
+  good: { light: '#127436', dark: '#5cc98a' },
+  bad: { light: '#c81e1e', dark: '#ff8a80' },
+  'data-1': { light: '#8842fd', dark: '#8842fd' },
+  'data-2': { light: '#fde002', dark: '#fde002' },
+  'data-3': { light: '#ff7734', dark: '#ff7734' },
+  'data-4': { light: '#b1fdeb', dark: '#b1fdeb' },
+  'data-5': { light: '#e676fd', dark: '#e676fd' },
+  'data-6': { light: '#ceff73', dark: '#ceff73' },
+  'on-data': { light: '#000000', dark: '#000000' },
 } as const;
+
+/** The six data colours in order: a chart's series, and the square before a section's title. */
+export const DATA_COLORS = ['data-1', 'data-2', 'data-3', 'data-4', 'data-5', 'data-6'] as const;
+export type DataColor = (typeof DATA_COLORS)[number];
 
 export type ColorToken = keyof typeof COLORS;
 

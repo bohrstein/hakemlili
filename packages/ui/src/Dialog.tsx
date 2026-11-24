@@ -46,9 +46,9 @@ export function Dialog({ open, onClose, title, description, footer, closeLabel, 
         if (event.target === event.currentTarget) onClose();
       }}
       className={cn(
-        'm-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-overlay',
+        'm-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay',
         'transition-[opacity,translate] duration-200 ease-out open:flex starting:open:translate-y-2 starting:open:opacity-0',
-        'backdrop:bg-canvas/75 backdrop:backdrop-blur-xs',
+        'backdrop:bg-ink/25',
         className,
       )}
     >
@@ -68,7 +68,7 @@ export function Dialog({ open, onClose, title, description, footer, closeLabel, 
         </button>
       </header>
       {children && <div className="overflow-y-auto px-6 py-5">{children}</div>}
-      {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-canvas/50 px-6 py-4">{footer}</footer>}
+      {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-fill/60 px-6 py-4">{footer}</footer>}
     </dialog>
   );
 }

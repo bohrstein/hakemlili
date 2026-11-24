@@ -54,11 +54,18 @@ pnpm install
 pnpm local:start
 pnpm local:migrate
 pnpm local:org deneme "Deneme Şirketi" owner@example.com
+pnpm local:switches open
 pnpm local:env
 pnpm dev
 ```
 
 1. Open <http://localhost:3030>, enter `owner@example.com`, read the code at <http://127.0.0.1:55424>, enter it.
+   A reviewer joins at <http://localhost:3030/r/giris> with any address while the switches are open
+   (`pnpm local:switches open`; D-046), and a study's public link (`/t/<token>`) is answered without an account (the
+   local Auth service allows anonymous sign-in, `supabase/config.toml`; after changing that file, `pnpm local:stop` and
+   `pnpm local:start`). The hosted project keeps both switches closed. Our own staff screens (`/ops`: the quality queue
+   and panel requests, `P1B-04`) open for an address that has signed in once and is then made staff with
+   `pnpm local:staff <e-mail>`; on the hosted project, `select public.ops_staff_add('<e-mail>')` in the SQL editor.
 2. **Veri → Bağlantılar:** add a connection (any bucket name, region and folder: nothing is read from it for text).
 3. **Veri → Veri setleri:** create a dataset on it, then **İçe aktar → Bilgisayarımda** and pick
    `samples/destek-yanitlari.jsonl`. Confirm the fields on the **Alanlar** tab.

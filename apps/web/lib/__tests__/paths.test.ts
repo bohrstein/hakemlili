@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { fromOurOwnPage, isPublicPath, orgPath, safeNext } from '../paths';
+import { REVIEWER_SIGN_IN, fromOurOwnPage, isPublicPath, orgPath, publicTestPath, reviewerPath, safeNext } from '../paths';
 
 describe('isPublicPath', () => {
   it('opens the sign-in pages and the key API, and nothing else', () => {
-    for (const path of ['/login', '/auth/complete', '/auth/signout', '/api/v1/whoami', '/api/v1/rpc/console_datasets']) expect(isPublicPath(path)).toBe(true);
+    for (const path of ['/login', '/auth/complete', '/auth/signout', '/api/v1/whoami', '/api/v1/rpc/console_datasets', '/r/giris']) expect(isPublicPath(path)).toBe(true);
     for (const path of ['/', '/c/acme', '/c/acme/settings/members', '/no-access', '/api/media', '/api/v1x', '/api/v2/whoami', '/api/studies/x/snapshot', '/loginx', '/authx', '/dev/ui']) expect(isPublicPath(path)).toBe(false);
+    // The reviewer app is closed but for its door (D-046).
+    for (const path of ['/r', '/r/kazanc', '/r/profil', '/r/girisx', '/rx']) expect(isPublicPath(path)).toBe(false);
   });
 
   it('opens the building tools on a development server only', () => {
@@ -65,5 +67,27 @@ describe('fromOurOwnPage', () => {
     expect(fromOurOwnPage(headers({ origin: OWN }), OWN)).toBe(true);
     expect(fromOurOwnPage(headers({ origin: 'null' }), OWN)).toBe(true);
     expect(fromOurOwnPage(headers({ origin: 'https://evil.example' }), OWN)).toBe(false);
+  });
+});
+
+describe('reviewerPath', () => {
+  it('builds the reviewer app\'s addresses, its home being /r', () => {
+    expect(reviewerPath()).toBe('/r');
+    expect(reviewerPath('kazanc')).toBe('/r/kazanc');
+    expect(reviewerPath('katil', 'a b/c')).toBe('/r/katil/a%20b%2Fc');
+    expect(REVIEWER_SIGN_IN).toBe('/r/giris');
+    // The door is no place to come back to after signing in.
+    expect(safeNext(REVIEWER_SIGN_IN)).toBeNull();
+    expect(safeNext(reviewerPath('kazanc'))).toBe('/r/kazanc');
+  });
+});
+
+describe('a public link', () => {
+  it('needs no session, and is a place to come back to after signing in (D-046)', () => {
+    expect(publicTestPath('abc def')).toBe('/t/abc%20def');
+    expect(isPublicPath('/t/abc')).toBe(true);
+    expect(isPublicPath('/tx')).toBe(false);
+    expect(safeNext('/t/abc')).toBe('/t/abc');
+    for (const path of ['/login', '/auth/complete', '/r/giris', '/api/v1/whoami']) expect(safeNext(path)).toBeNull();
   });
 });

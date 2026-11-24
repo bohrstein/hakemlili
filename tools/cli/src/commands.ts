@@ -4,7 +4,7 @@
  * command itself is a `UsageError`. `blind` needs no key: it reads and writes files only.
  */
 import { basename } from 'node:path';
-import { validateSpec } from '@hakemli/core';
+import { validateSpec, withPanelTerms } from '@hakemli/core';
 import {
   DbError,
   STUDY_STATUSES,
@@ -211,10 +211,12 @@ export async function run(argv: readonly string[], context: Context): Promise<Ou
       const [action, target, extra] = positional;
       if (action === 'validate' || action === 'save') {
         only(flags, action === 'save' ? ['id'] : []);
-        const spec = await readJson(context, target, 'spec');
+        const given = await readJson(context, target, 'spec');
         // Checked on this machine first, every problem at once, before the database is asked.
-        const check = validateSpec(spec);
+        const check = validateSpec(given);
         if (!check.ok) return { value: { ok: false, problems: check.problems }, failed: true };
+        // A panel study carries its form's estimate and reward, worked out here as the console does (D-046).
+        const spec = withPanelTerms(given as Record<string, unknown>, check.form);
         if (action === 'validate') {
           const validation = await validateStudy(client(context), await org(context), spec, check.form);
           return { value: validation, failed: !validation.ok };

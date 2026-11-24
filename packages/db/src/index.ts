@@ -15,3 +15,7 @@ export * from './desk';
 export * from './insights';
 export * from './keys';
 export * from './reports';
+export * from './panels';
+export * from './links';
+export * from './reviewer';
+export * from './staff';

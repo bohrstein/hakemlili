@@ -59,11 +59,12 @@ const ROW: Record<InsightMeasure, z.ZodType<RawInsightRow, z.ZodTypeDef, unknown
   }),
 };
 
-export type RawInsight = { measure: InsightMeasure; question: string; rows: RawInsightRow[] };
+/** `hidden`: groups left out because fewer than five people are in them (a segment's rule, 0024). */
+export type RawInsight = { measure: InsightMeasure; question: string; rows: RawInsightRow[]; hidden: number };
 
 /** One insight question, answered with counts per group, in group order. */
 export async function insight(client: RpcClient, query: InsightQuery): Promise<RawInsight> {
   const data = await call(client, 'console_insight', { p_query: query });
-  const answer = shaped(z.object({ measure: z.string(), question: z.string(), rows: z.array(z.unknown()) }), data);
-  return { measure: query.measure, question: answer.question, rows: shaped(z.array(ROW[query.measure]), answer.rows) };
+  const answer = shaped(z.object({ measure: z.string(), question: z.string(), rows: z.array(z.unknown()), hidden: z.number().int().nonnegative().default(0) }), data);
+  return { measure: query.measure, question: answer.question, rows: shaped(z.array(ROW[query.measure]), answer.rows), hidden: answer.hidden };
 }

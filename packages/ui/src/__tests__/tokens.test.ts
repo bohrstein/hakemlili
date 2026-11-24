@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { COLORS, THEMES, contrastRatio, relativeLuminance, type ColorToken } from '../tokens';
+import { COLORS, DATA_COLORS, THEMES, contrastRatio, relativeLuminance, type ColorToken } from '../tokens';
 
 const SRC = fileURLToPath(new URL('..', import.meta.url));
 const ROOT = fileURLToPath(new URL('../../../..', import.meta.url));
@@ -13,7 +13,7 @@ describe('tokens', () => {
   it('has the same colours in the stylesheet and in tokens.ts, in both themes', () => {
     // Each token is written once: the paper value, then the room value.
     const declared = Object.fromEntries(
-      [...css.matchAll(/--hk-([a-z-]+): color-mix\(in srgb, (#[0-9a-f]{6}), (#[0-9a-f]{6}) var\(--hk-dark\)\);/g)].map((m) => [m[1], { light: m[2], dark: m[3] }]),
+      [...css.matchAll(/--hk-([a-z0-9-]+): color-mix\(in srgb, (#[0-9a-f]{6}), (#[0-9a-f]{6}) var\(--hk-dark\)\);/g)].map((m) => [m[1], { light: m[2], dark: m[3] }]),
     );
     expect(declared).toEqual(COLORS);
   });
@@ -38,6 +38,42 @@ describe('tokens', () => {
 
   it('works the tokens out again on every themed element, so the desk can be the room inside a paper page', () => {
     expect(css).toMatch(/:root,\s*\[data-theme\]\s*\{\s*--hk-canvas:/);
+  });
+});
+
+/** How far a colour is from grey, 0 to 1 (the saturation of HSV). */
+function saturation(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+  const max = Math.max(r ?? 0, g ?? 0, b ?? 0);
+  return max === 0 ? 0 : (max - Math.min(r ?? 0, g ?? 0, b ?? 0)) / max;
+}
+
+/** The hue of a colour in degrees (HSV). */
+function hue(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const spread = max - Math.min(r, g, b);
+  const sixth = max === r ? ((g - b) / spread) % 6 : max === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+  return (sixth * 60 + 360) % 360;
+}
+
+/** The analysis theme (D-045): a black-and-white interface, so that colour belongs to the data. */
+describe.each(THEMES)('the analysis theme in the %s theme', (theme) => {
+  it('keeps the interface grey: no neutral carries a colour of its own', () => {
+    for (const name of ['canvas', 'surface', 'fill', 'line', 'line-strong', 'ink', 'muted', 'dim', 'primary', 'on-primary', 'brand', 'on-brand'] as const) {
+      expect(saturation(COLORS[name][theme]), name).toBeLessThanOrEqual(0.06);
+    }
+  });
+
+  it('carries black text on every light data colour (2 to 6), and the violet one takes the marker\'s text', () => {
+    for (const name of DATA_COLORS.slice(1)) expect(contrastRatio(COLORS['on-data'][theme], COLORS[name][theme]), name).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(COLORS['on-mark'].light, COLORS['data-1'][theme])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('has six data colours, each its own hue, the same in both themes', () => {
+    const hues = DATA_COLORS.map((name) => Math.round(hue(COLORS[name][theme])));
+    expect(new Set(hues).size).toBe(DATA_COLORS.length);
+    for (const name of DATA_COLORS) expect(COLORS[name].light).toBe(COLORS[name].dark);
   });
 });
 
@@ -67,8 +103,9 @@ describe.each(THEMES)('legibility in the %s theme', (theme) => {
     for (const surface of surfaces) expect(on(signal, surface)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('text reads on the primary action and on the marker', () => {
+  it('text reads on the primary action, on the marker and on the logo\'s pill', () => {
     expect(on('on-primary', 'primary')).toBeGreaterThanOrEqual(4.5);
+    expect(on('on-brand', 'brand')).toBeGreaterThanOrEqual(4.5);
     expect(on('on-mark', 'mark')).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -89,14 +126,25 @@ describe.each(THEMES)('legibility in the %s theme', (theme) => {
 });
 
 describe('the marker', () => {
-  it('is the same yellow in both themes, with the same dark text on it', () => {
-    expect(COLORS.mark.light).toBe(COLORS.mark.dark);
-    expect(COLORS['on-mark'].light).toBe(COLORS['on-mark'].dark);
+  it('is one violet in both themes, lighter in the room', () => {
+    expect(Math.abs(hue(COLORS.mark.light) - hue(COLORS.mark.dark))).toBeLessThanOrEqual(10);
+    expect(hue(COLORS.mark.light)).toBeGreaterThan(255);
+    expect(hue(COLORS.mark.light)).toBeLessThan(275);
+    expect(relativeLuminance(COLORS.mark.dark)).toBeGreaterThan(relativeLuminance(COLORS.mark.light));
   });
 
-  it('is a fill, never a line or text, on paper: too close to the page to carry meaning alone', () => {
-    expect(contrastRatio(COLORS.mark.light, COLORS.canvas.light)).toBeLessThan(3);
-    expect(contrastRatio(COLORS.mark.dark, COLORS.canvas.dark)).toBeGreaterThanOrEqual(3);
+  it('can be a line, a fill or a word: it stands out from the page (3:1) in both themes', () => {
+    for (const theme of THEMES) expect(contrastRatio(COLORS.mark[theme], COLORS.canvas[theme])).toBeGreaterThanOrEqual(3);
+  });
+
+  it('is the first data colour, so a chart and the interface agree on what violet means', () => {
+    expect(COLORS['data-1'].light).toBe(COLORS.mark.light);
+  });
+});
+
+describe.each(THEMES)('the accent in the %s theme', (theme) => {
+  it('reads as text on every surface: it labels, it does not fill', () => {
+    for (const surface of ['canvas', 'surface', 'fill'] as const) expect(contrastRatio(COLORS.accent[theme], COLORS[surface][theme])).toBeGreaterThanOrEqual(4.5);
   });
 });
 

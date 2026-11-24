@@ -45,7 +45,8 @@
       "captcha": "The security check could not finish. Reload the page and try again.",
       "unavailable": "The sign-in service did not answer. Try again in a minute.",
       "notConfigured": "The sign-in service is not set up in this environment."
-    }
+    },
+    "reviewerDoor": "To join as a reviewer, start here"
   },
   "noAccess": {
     "title": "This account belongs to no organization",
@@ -59,14 +60,22 @@
       "settings": "Settings",
       "data": "Data",
       "studies": "Studies",
-      "reports": "Reports"
+      "reports": "Reports",
+      "panel": "Panel"
     },
     "org": {
       "label": "Organization"
     },
     "user": {
       "menu": "Account",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "theme": {
+        "label": "Appearance",
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "toReviewer": "Reviewer app"
     },
     "toast": {
       "region": "Notifications",
@@ -1082,7 +1091,15 @@
         "sharedHint": "Each task has one decision; everyone sees it and may change it, and its history is kept.",
         "responses": "Responses per task",
         "responsesHint": "How many different people answer each task, 1 to 20.",
-        "responsesShared": "In shared mode each task has one decision."
+        "responsesShared": "In shared mode each task has one decision.",
+        "panel": "Panel",
+        "panelHint": "The people of one of your panels answer. Answers are independent, with no groups.",
+        "whichPanel": "Which panel",
+        "panelOption": "{name} ({active} active)",
+        "panelSummary": "Panel · {name}",
+        "noPanel": "To open it to a panel, first <link>create a panel</link>.",
+        "link": "Link",
+        "linkHint": "Anyone with the link answers, with or without an account. Nobody is paid; answers without an account are counted apart."
       },
       "advanced": {
         "title": "Groups and order",
@@ -1101,7 +1118,9 @@
         "audience": "Audience",
         "none": "–",
         "problems": "{count, plural, one {# problem} other {# problems}}",
-        "warnings": "Worth knowing"
+        "warnings": "Worth knowing",
+        "reward": "Reward per task",
+        "rewardTotal": "Total reward"
       },
       "warnings": {
         "noTasks": "This selection makes no tasks. Change the data, the pairing or the form.",
@@ -1205,12 +1224,41 @@
         "body": "A closed study takes no new responses and does not reopen. Its results stay as they are.",
         "confirm": "Close"
       },
-      "hiddenReference": "Hidden reference"
+      "hiddenReference": "Hidden reference",
+      "panelAudience": "Panel · {name}",
+      "reward": "Reward per task",
+      "spent": "Earned",
+      "spentOf": "{spent} of {planned}",
+      "linkAudience": "Link"
     },
     "tabs": {
       "label": "Study",
       "overview": "Overview",
       "results": "Results"
+    },
+    "links": {
+      "title": "Links",
+      "lead": "Anyone with a link takes this study, even without an account. A link is shown only when it is made.",
+      "create": "Create link",
+      "createLead": "If you like, limit how many tasks one person takes.",
+      "capLabel": "Most tasks a person",
+      "capHint": "Empty means no limit.",
+      "madeTitle": "Link ready",
+      "madeLead": "The link is shown only now. Copy it and share it.",
+      "link": "Link",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "done": "Done",
+      "empty": "No links yet.",
+      "visitors": "Opened by",
+      "cap": "Limit",
+      "noCap": "No limit",
+      "capOf": "{cap} tasks a person",
+      "revoke": "Revoke",
+      "revoked": "Link revoked.",
+      "revokedOn": "Revoked on {date}",
+      "actions": "Actions",
+      "prefix": "/t/{prefix}…"
     }
   },
   "results": {
@@ -1349,7 +1397,21 @@
       "difference": "difference {difference} ({low} … {high})",
       "counts": "{n} and {rest} answers",
       "look": "Look at this group"
-    }
+    },
+    "segments": {
+      "age": "Age",
+      "gender": "Gender",
+      "city": "Province",
+      "education": "Education",
+      "occupation": "Occupation",
+      "participant": "Participant"
+    },
+    "participants": {
+      "member": "Company member",
+      "reviewer": "Reviewer",
+      "anonymous": "Without an account"
+    },
+    "segmentNote": "When looking by people’s details, groups of fewer than five people are not shown."
   },
   "reports": {
     "title": "Reports",
@@ -1456,5 +1518,339 @@
       "html": "Uploaded report"
     },
     "snapshotOf": "From the study {study}"
+  },
+  "reviewer": {
+    "frame": {
+      "skip": "Skip to content",
+      "nav": {
+        "label": "Reviewer app",
+        "tasks": "Tasks",
+        "earnings": "Earnings",
+        "profile": "Profile"
+      },
+      "toConsole": "Company console"
+    },
+    "signIn": {
+      "title": "Join as a reviewer",
+      "lead": "We send a one-time code to your e-mail address. If you have no account, it is opened at your first sign-in.",
+      "note": "Joining is free. Paid studies are open to people in a panel.",
+      "codeLead": "We sent a six-digit code to {email}. It arrives within a few minutes.",
+      "keepTitle": "Keep your answers",
+      "keepLead": "Give an e-mail address; your account opens and the answers you gave without one stay with you."
+    },
+    "tasks": {
+      "title": "Tasks",
+      "lead": "Open tasks of the panels you joined and the links you were sent.",
+      "emptyTitle": "No open tasks right now",
+      "emptyBody": "When you join a panel or are sent a study link, its tasks are listed here.",
+      "notReadyTitle": "Complete your profile first",
+      "notReadyBody": "To take tasks, accept the three texts and fill in your profile. It takes a few minutes.",
+      "notReadyAction": "Complete your profile",
+      "from": "{org} · {panel}",
+      "left": "{left} tasks left",
+      "perTask": "about {seconds} s a task",
+      "start": "Start",
+      "continue": "Continue",
+      "panelsTitle": "Your panels",
+      "panelStates": {
+        "active": "Active",
+        "requested": "Awaiting approval",
+        "removed": "Removed"
+      },
+      "reward": "{amount} a task"
+    },
+    "earnings": {
+      "title": "Earnings",
+      "lead": "What each answer in a paid study earns you.",
+      "emptyTitle": "No earnings yet",
+      "emptyBody": "Every answer in a paid study appears here and becomes payable seven days later.",
+      "payable": "Payable",
+      "payoutNotYet": "There is no way to be paid out yet; the payable amount builds up here.",
+      "pending": "Waiting",
+      "nextOn": "The first of it becomes payable on {date}",
+      "paid": "Paid",
+      "byStudy": "Studies",
+      "studyLine": "{org} · {answers, plural, one {# answer} other {# answers}} · last {date}",
+      "pendingPart": "{amount} waiting"
+    },
+    "profile": {
+      "title": "Profile",
+      "lead": "Your account and what belongs to you.",
+      "account": "Account",
+      "email": "E-mail",
+      "signOut": "Sign out",
+      "details": "Profile details",
+      "edit": "Edit",
+      "save": "Save",
+      "saved": "Your profile is updated.",
+      "notGiven": "You have not filled in your profile yet.",
+      "complete": "Complete your profile",
+      "ready": "You are ready to take tasks.",
+      "notReady": "Complete your profile and consents to take tasks.",
+      "consentsTitle": "Consents",
+      "acceptedOn": "Accepted on {date}",
+      "missing": "Not accepted",
+      "withdraw": "Withdraw",
+      "acceptAgain": "Accept",
+      "withdrawTitle": "Withdraw the {title}?",
+      "withdrawBody": "You cannot take tasks until you accept it again.",
+      "withdrawBodyDemographics": "Your profile is deleted, and you cannot take tasks until you give it again.",
+      "withdrawn": "Consent withdrawn.",
+      "dataTitle": "Your data",
+      "dataLead": "You may download what Hakemli keeps about you, or ask for your account to be deleted.",
+      "download": "Download my data",
+      "deleteAsk": "Ask for my account to be deleted",
+      "deleteTitle": "Ask for your account to be deleted?",
+      "deleteBody": "Your request is recorded and our team deletes your account and profile. Your answers stay in statistics without your name.",
+      "deleteConfirm": "Ask for deletion",
+      "deleteRequested": "Your deletion request is received."
+    },
+    "genders": {
+      "female": "Woman",
+      "male": "Man",
+      "other": "Other",
+      "undisclosed": "Prefer not to say"
+    },
+    "education": {
+      "primary": "Primary school",
+      "middle": "Middle school",
+      "high_school": "High school",
+      "associate": "Associate degree",
+      "bachelor": "Bachelor’s degree",
+      "master": "Master’s degree",
+      "doctorate": "Doctorate"
+    },
+    "occupations": {
+      "student": "Student",
+      "technology": "Software and technology",
+      "design": "Design and creative work",
+      "marketing_media": "Marketing and media",
+      "education": "Education",
+      "health": "Health",
+      "finance": "Finance",
+      "public_sector": "Public sector",
+      "sales_service": "Sales and service",
+      "manufacturing": "Manufacturing and industry",
+      "self_employed": "Self-employed",
+      "retired": "Retired",
+      "not_working": "Not working",
+      "other": "Other"
+    },
+    "profileForm": {
+      "birthYear": "Year of birth",
+      "birthYearHint": "The year only. You must be over 18.",
+      "gender": "Gender",
+      "city": "Province",
+      "education": "Education",
+      "occupation": "Occupation",
+      "choose": "Choose",
+      "problems": {
+        "birthYear": "Write a year between {min} and {max}.",
+        "required": "Choose one."
+      }
+    },
+    "consent": {
+      "draft": "Draft",
+      "readFull": "Full text",
+      "accept": "I have read it and I accept",
+      "terms": {
+        "title": "Reviewer agreement",
+        "summary": "Voluntary participation, being over 18, keeping what you see confidential, and how earnings work.",
+        "body": "Your answers as a reviewer on Hakemli are used to evaluate pictures, videos, audio and texts that companies make.\n\nYou declare that you are over 18. Taking part is voluntary; you may stop taking tasks at any time.\n\nWhat you see in tasks may be unreleased. You do not save it, share it or use it for anything else.\n\nIn paid studies the reward of each task is shown before you take it. Earnings become payable seven days after the answer, if it passes the quality checks. Careless or automated answers earn nothing.\n\nThis text is a draft. When the legal text arrives you will be asked to accept again."
+      },
+      "privacy": {
+        "title": "Privacy notice",
+        "summary": "What we process about you, why and where; your rights.",
+        "body": "Data controller: its name and address are written here once the company exists.\n\nWhat is processed: your e-mail address; your year of birth, gender, province, education and occupation; your answers and the time they took.\n\nWhy: to open your account, show you suitable tasks, check the quality of answers, work out your earnings, and give companies statistics only as groups of at least five people. A company never sees you alone.\n\nThe data is kept on servers in Frankfurt (Germany), which counts as a transfer abroad.\n\nYour rights: you may see and correct your data, withdraw your consent and ask for your account to be deleted, all from the Profile page.\n\nRetention periods are not set yet. This text is a draft. When the legal text arrives you will be asked to accept again."
+      },
+      "demographics": {
+        "title": "Explicit consent to your profile",
+        "summary": "Processing your age, gender, province, education and occupation for statistics.",
+        "body": "Your year of birth, gender, province, education and occupation are processed so that results can be looked at by age, gender and similar groups.\n\nCompanies are shown them only as groups of at least five people.\n\nYou may withdraw your consent at any time. Your profile is then deleted, and you cannot take tasks until you give it again.\n\nThis text is a draft. When the legal text arrives you will be asked to accept again."
+      },
+      "acceptOf": "{title}: I have read it and I accept"
+    },
+    "onboarding": {
+      "title": "Before you start",
+      "lead": "To take tasks, accept the three texts and fill in your profile. Your profile is used only in groups of at least five people.",
+      "textsTitle": "Texts",
+      "profileTitle": "Profile",
+      "submit": "Save and start",
+      "mustAccept": "Accept all three texts to go on.",
+      "saved": "Your profile is saved. You are ready to take tasks."
+    },
+    "join": {
+      "title": "Join a panel",
+      "lead": "This code makes you part of a company’s panel. Once you join, that panel’s studies appear in your tasks.",
+      "join": "Join the panel",
+      "notFound": "This code is not valid, was revoked or has expired. Ask whoever gave it to you for a new one.",
+      "joinedTitle": "You joined the panel",
+      "joinedBody": "You are in {org}’s “{panel}” panel as {code}. The company sees you only by this code.",
+      "requestedTitle": "Your application is received",
+      "requestedBody": "You applied to {org}’s {panel} panel. Its tasks appear in your list once you are approved.",
+      "removedTitle": "You were removed from this panel",
+      "removedBody": "You cannot take tasks in this panel’s studies.",
+      "toTasks": "Back to tasks",
+      "codeLabel": "Do you have an invite code?",
+      "next": "Go on"
+    }
+  },
+  "panels": {
+    "title": "Panels",
+    "lead": "Your company’s own reviewers. A person joins with a code you give them; here they appear by a code, never by their address.",
+    "create": "Create panel",
+    "createTitle": "New panel",
+    "createLead": "Name the panel and choose how people join it.",
+    "name": "Name",
+    "joinLabel": "Joining",
+    "join": {
+      "code": "Join with a code",
+      "request": "Code and approval"
+    },
+    "joinHint": {
+      "code": "Anyone with the code joins at once.",
+      "request": "Someone who applies with the code joins once the Hakemli team approves."
+    },
+    "empty": {
+      "title": "No panels yet",
+      "body": "Create a panel and share its code; the people who join take your panel studies."
+    },
+    "table": {
+      "label": "Panels",
+      "name": "Panel",
+      "join": "Joining",
+      "active": "Active",
+      "requested": "Awaiting approval"
+    },
+    "back": "Panels",
+    "members": {
+      "title": "People",
+      "lead": "Each person is known in the panel by a code. No address, name or profile is shown.",
+      "empty": "Nobody has joined yet",
+      "emptyBody": "Create an invite code and share its link.",
+      "code": "Code",
+      "state": "State",
+      "joined": "Joined",
+      "actions": "Actions",
+      "states": {
+        "active": "Active",
+        "requested": "Awaiting approval",
+        "removed": "Removed"
+      },
+      "remove": "Remove from panel",
+      "removeTitle": "Remove {code} from the panel?",
+      "removeBody": "Their answers stay; they take no new tasks in this panel’s studies.",
+      "removed": "Person removed from the panel."
+    },
+    "invites": {
+      "title": "Invite codes",
+      "empty": "No invite codes yet.",
+      "code": "Code",
+      "uses": "Uses",
+      "expires": "Expires",
+      "prefix": "{prefix}-…",
+      "usesOf": "{uses} / {max}",
+      "never": "Never",
+      "revokedOn": "Revoked on {date}",
+      "revoke": "Revoke",
+      "revoked": "Code revoked."
+    },
+    "invite": {
+      "create": "Create invite code",
+      "lead": "People you share the code with join the panel. Limits are optional.",
+      "uses": "At most people",
+      "usesHint": "Empty means no limit.",
+      "days": "Valid for (days)",
+      "daysHint": "1 to 365; empty means no end.",
+      "madeTitle": "Code ready",
+      "madeLead": "The code is shown only now. Pass the code or the link to the people who will join.",
+      "code": "Invite code",
+      "link": "Joining link",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "done": "Done"
+    }
+  },
+  "publicTest": {
+    "title": "Open test",
+    "from": "{org} asks",
+    "lead": "A short evaluation. In each task you look at an output and answer the question.",
+    "leadTimed": "A short evaluation, about {minutes} minutes. In each task you look at an output and answer the question.",
+    "adult": "You must be over 18 to take part.",
+    "noAccountNote": "Without an account only your answers are kept, and your age range and gender if you give them. Taking part without an account is not paid.",
+    "startWithout": "Start without an account",
+    "start": "Start",
+    "withAccount": "Take part with your account",
+    "traitsTitle": "Tell us about yourself, if you like",
+    "traitsLead": "Your age range and gender help read the results by group. Both are optional; the company never sees you alone.",
+    "age": "Age range",
+    "gender": "Gender",
+    "preferNot": "Prefer not to say",
+    "continue": "Continue",
+    "skip": "Skip",
+    "goneTitle": "This link is not open",
+    "gone": "The link may be revoked, the study closed, or the address wrong. Ask whoever sent it.",
+    "keepTitle": "You are answering without an account.",
+    "keepBody": "To keep your answers, <link>open an account with an e-mail address</link>."
+  },
+  "ops": {
+    "frame": {
+      "skip": "Skip to content",
+      "label": "Team screens",
+      "team": "Team",
+      "quality": "Quality",
+      "panels": "Panel requests",
+      "leave": "Back to the app"
+    },
+    "quality": {
+      "title": "Quality queue",
+      "lead": "Answers to panel and link studies that were flagged, oldest first. An open flag keeps the answer's earning from becoming payable. Confirming a flag voids the earning; dismissing it lets the earning mature. Disagreeing with the majority is never a flag.",
+      "emptyTitle": "No open flags",
+      "emptyBody": "An answer that came too fast, or that always picked the same side, shows up here.",
+      "table": {
+        "signal": "Flag",
+        "study": "Study",
+        "reviewer": "Reviewer",
+        "earning": "Earning",
+        "when": "When",
+        "actions": "Actions"
+      },
+      "kinds": {
+        "too_fast": "Too fast",
+        "same_side": "Same side"
+      },
+      "detail": {
+        "too_fast": "Took {took} s; at least {floor} s was expected",
+        "same_side": "{most} of the last {of} picks were {side}"
+      },
+      "left": "on the left",
+      "right": "on the right",
+      "anonymous": "Visitor without an account",
+      "dismiss": "Dismiss",
+      "confirm": "Confirm",
+      "confirmTitle": "Confirm this flag?",
+      "confirmBody": "The answer's earning is voided. This cannot be undone.",
+      "confirmedToast": "Flag confirmed; the earning is void.",
+      "dismissedToast": "Flag dismissed."
+    },
+    "panels": {
+      "title": "Panel requests",
+      "lead": "People who used a code to ask to join a panel that needs approval. The company sees them by code only; their address and profile show only here, to decide.",
+      "emptyTitle": "No requests waiting",
+      "emptyBody": "Someone who uses a code for a panel that needs approval shows up here.",
+      "table": {
+        "panel": "Panel",
+        "reviewer": "Person",
+        "profile": "Profile",
+        "when": "Asked",
+        "actions": "Actions"
+      },
+      "ready": "Ready",
+      "notReady": "Profile incomplete",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approvedToast": "{code} is in the panel.",
+      "rejectedToast": "{code} was rejected."
+    }
   }
 }

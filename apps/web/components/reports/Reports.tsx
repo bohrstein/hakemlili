@@ -133,7 +133,7 @@ function ReportCard({ report, edits, onLink, onRevoke, onRemove }: { report: Rep
   const headingId = `report-${report.id}`;
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby={headingId} className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h2 id={headingId} className="type-heading break-words text-ink">

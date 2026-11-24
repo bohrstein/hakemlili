@@ -94,7 +94,7 @@ export function PreviewPanel({
           {message ? (
             <p className="rounded-lg border border-dashed border-line-strong px-4 py-6 text-center text-sm text-muted">{message}</p>
           ) : !tasks || !form || loading ? (
-            <Skeleton className="h-40 w-full rounded-xl lg:h-[30rem]" />
+            <Skeleton className="h-40 w-full rounded-lg lg:h-[30rem]" />
           ) : (
             <>
               {/* A phone gets the desk full screen only: one task is one screen. */}
@@ -107,7 +107,7 @@ export function PreviewPanel({
                 onPointerDown={(event) => {
                   if (event.target === event.currentTarget || !(event.target as Element).closest('button, input, textarea, select, a, video, audio')) event.currentTarget.focus();
                 }}
-                className="hidden h-[30rem] overflow-hidden rounded-xl border border-line focus-visible:outline-offset-2 lg:block"
+                className="hidden h-[30rem] overflow-hidden rounded-lg border border-line focus-visible:outline-offset-2 lg:block"
               >
                 {!full && <Desk form={form} tasks={tasks} labels={labels} mode="preview" keyboard={active} />}
               </div>

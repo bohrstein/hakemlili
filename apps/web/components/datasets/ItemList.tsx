@@ -79,7 +79,7 @@ function ItemCard({ item, connectionId }: { item: Item; connectionId: string }) 
   const fields = Object.entries(item.fields);
 
   return (
-    <article className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5">
+    <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5">
       <header className="flex flex-col gap-2">
         <h3 className="font-mono text-sm font-medium break-all text-ink">{item.id}</h3>
         {(item.case || item.variant) && (

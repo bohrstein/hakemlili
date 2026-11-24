@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasRole } from '@hakemli/core';
-import { getStudy, listDatasets } from '@hakemli/db';
+import { getStudy, listDatasets, listPanels, studySpend } from '@hakemli/db';
 import { StudyEditor } from '@/components/studies/StudyEditor';
+import { appOrigin } from '@/lib/origin';
 import { StudyOverview } from '@/components/studies/StudyOverview';
 import { orgPath } from '@/lib/paths';
 import { requireOrg } from '@/lib/session';
@@ -28,8 +29,11 @@ export default async function StudyPage({ params }: { params: Promise<{ org: str
   const study = await load(id);
   if (!study || study.orgId !== org.id) notFound();
   if (study.status === 'draft' && hasRole(org.role, 'editor')) {
-    const datasets = await listDatasets(await serverSupabase(), org.id);
-    return <StudyEditor key={study.id} org={org} viewer={me.userId} datasets={datasets} study={study} initialSpec={study.spec} />;
+    const supabase = await serverSupabase();
+    const [datasets, panels] = await Promise.all([listDatasets(supabase, org.id), listPanels(supabase, org.id)]);
+    return <StudyEditor key={study.id} org={org} viewer={me.userId} datasets={datasets} panels={panels} study={study} initialSpec={study.spec} />;
   }
-  return <StudyOverview key={study.id} org={org} viewer={me.userId} initial={study} />;
+  // What a panel study pays and has spent (D-046); a study that pays nothing shows no money.
+  const spend = await studySpend(await serverSupabase(), study.id);
+  return <StudyOverview key={study.id} org={org} viewer={me.userId} initial={study} spend={spend.rewardMinor === null ? null : spend} origin={await appOrigin()} />;
 }

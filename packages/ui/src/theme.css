@@ -1,6 +1,8 @@
 /*
- * Hakemli's look: ink and mark. Cool paper, near-black ink, and one highlighter yellow that says only two things:
- * where you are and what you chose. Actions are ink. Green and red mean an outcome and nothing else.
+ * Hakemli's look: the analysis theme (D-045). White paper, black ink, hairline borders and nothing else on the
+ * interface, so that the data carries the colour. One violet marks where you are and what you chose; six data colours
+ * paint charts and the small square before a section's title; titles are set in a serif. Green and red mean an outcome
+ * and nothing else. Its reference is the look of artificialanalysis.ai, rebuilt here with free faces and our own tokens.
  * There are two themes: "paper" (light) for the console, reports and the reviewer's home, and "room" (dark), a neutral
  * viewing room for the desk, where the media being judged must be the only colour on screen.
  * Rules and the token table: docs/engineering/conventions.md, "UI". The values are mirrored in tokens.ts and a test
@@ -21,7 +23,8 @@
   --shadow-*: initial;
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
+  --font-display: var(--font-newsreader), Georgia, Cambria, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
@@ -39,11 +42,21 @@
   --color-on-mark: var(--hk-on-mark);
   --color-primary: var(--hk-primary);
   --color-on-primary: var(--hk-on-primary);
+  --color-brand: var(--hk-brand);
+  --color-on-brand: var(--hk-on-brand);
+  --color-accent: var(--hk-accent);
   --color-good: var(--hk-good);
   --color-bad: var(--hk-bad);
+  --color-data-1: var(--hk-data-1);
+  --color-data-2: var(--hk-data-2);
+  --color-data-3: var(--hk-data-3);
+  --color-data-4: var(--hk-data-4);
+  --color-data-5: var(--hk-data-5);
+  --color-data-6: var(--hk-data-6);
+  --color-on-data: var(--hk-on-data);
 
   --shadow-raised: 0 1px 2px var(--hk-shadow);
-  --shadow-overlay: 0 1px 2px var(--hk-shadow), 0 24px 56px -16px var(--hk-shadow);
+  --shadow-overlay: 0 1px 2px var(--hk-shadow), 0 16px 40px -12px var(--hk-shadow);
 }
 
 @layer base {
@@ -77,22 +90,35 @@
    */
   :root,
   [data-theme] {
-    --hk-canvas: color-mix(in srgb, #f2f3f4, #0b0c0d var(--hk-dark));
-    --hk-surface: color-mix(in srgb, #fcfcfd, #131517 var(--hk-dark));
-    --hk-fill: color-mix(in srgb, #e8eaed, #1e2124 var(--hk-dark));
-    --hk-line: color-mix(in srgb, #dfe2e6, #272b30 var(--hk-dark));
-    --hk-line-strong: color-mix(in srgb, #878d97, #626973 var(--hk-dark));
-    --hk-ink: color-mix(in srgb, #101214, #eff1f3 var(--hk-dark));
-    --hk-muted: color-mix(in srgb, #555b65, #9da4ae var(--hk-dark));
-    --hk-dim: color-mix(in srgb, #7e858f, #6b727c var(--hk-dark));
-    --hk-mark: color-mix(in srgb, #f2ce3c, #f2ce3c var(--hk-dark));
-    --hk-on-mark: color-mix(in srgb, #101214, #101214 var(--hk-dark));
-    --hk-primary: color-mix(in srgb, #101214, #eff1f3 var(--hk-dark));
-    --hk-on-primary: color-mix(in srgb, #fcfcfd, #0b0c0d var(--hk-dark));
-    --hk-good: color-mix(in srgb, #0a7347, #3fcf8e var(--hk-dark));
-    --hk-bad: color-mix(in srgb, #c62f29, #ff6f66 var(--hk-dark));
-    /* Shadows carry their own strength: faint ink on paper, deep on the room. */
-    --hk-shadow: color-mix(in srgb, #1012141f, #020203b3 var(--hk-dark));
+    --hk-canvas: color-mix(in srgb, #ffffff, #111111 var(--hk-dark));
+    --hk-surface: color-mix(in srgb, #ffffff, #181818 var(--hk-dark));
+    --hk-fill: color-mix(in srgb, #f1f2f4, #232323 var(--hk-dark));
+    --hk-line: color-mix(in srgb, #d9d9d9, #2e2e2e var(--hk-dark));
+    --hk-line-strong: color-mix(in srgb, #949494, #737373 var(--hk-dark));
+    --hk-ink: color-mix(in srgb, #000000, #f5f5f5 var(--hk-dark));
+    --hk-muted: color-mix(in srgb, #6b6b6b, #a3a3a3 var(--hk-dark));
+    --hk-dim: color-mix(in srgb, #949494, #6e6e6e var(--hk-dark));
+    --hk-mark: color-mix(in srgb, #8842fd, #b48cff var(--hk-dark));
+    --hk-on-mark: color-mix(in srgb, #ffffff, #111111 var(--hk-dark));
+    --hk-primary: color-mix(in srgb, #000000, #f5f5f5 var(--hk-dark));
+    --hk-on-primary: color-mix(in srgb, #ffffff, #111111 var(--hk-dark));
+    /* The logo's pill and its letters: black and white on paper, a quiet grey pill in the room. */
+    --hk-brand: color-mix(in srgb, #000000, #2e2e2e var(--hk-dark));
+    --hk-on-brand: color-mix(in srgb, #ffffff, #f5f5f5 var(--hk-dark));
+    --hk-accent: color-mix(in srgb, #741a66, #e676fd var(--hk-dark));
+    --hk-good: color-mix(in srgb, #127436, #5cc98a var(--hk-dark));
+    --hk-bad: color-mix(in srgb, #c81e1e, #ff8a80 var(--hk-dark));
+    /* The data colours are fills: the same in both themes, and never the only sign of what they stand for. */
+    --hk-data-1: color-mix(in srgb, #8842fd, #8842fd var(--hk-dark));
+    --hk-data-2: color-mix(in srgb, #fde002, #fde002 var(--hk-dark));
+    --hk-data-3: color-mix(in srgb, #ff7734, #ff7734 var(--hk-dark));
+    --hk-data-4: color-mix(in srgb, #b1fdeb, #b1fdeb var(--hk-dark));
+    --hk-data-5: color-mix(in srgb, #e676fd, #e676fd var(--hk-dark));
+    --hk-data-6: color-mix(in srgb, #ceff73, #ceff73 var(--hk-dark));
+    /* Text on a light data colour (2 to 6), in both themes: the data colours do not change, so neither does this. */
+    --hk-on-data: color-mix(in srgb, #000000, #000000 var(--hk-dark));
+    /* Shadows carry their own strength: barely there on paper, deeper in the room. */
+    --hk-shadow: color-mix(in srgb, #0000000d, #000000a6 var(--hk-dark));
 
     color: var(--hk-ink);
   }
@@ -117,10 +143,9 @@
   }
 
   /*
-   * One focus ring for everything that takes focus: an ink line with the marker hugging the control inside it. The ink
-   * carries the contrast in both themes; the yellow says "you are here". A component may move the ring, never remove it.
-   * The ring colour is set on every element, focused or not: a control that animates its colours would otherwise fade
-   * the ring in from the text colour.
+   * One focus ring for everything that takes focus: a 2 px ink line just outside the control. Ink carries the contrast
+   * in both themes. A component may move the ring, never remove it. The ring colour is set on every element, focused or
+   * not: a control that animates its colours would otherwise fade the ring in from the text colour.
    */
   *,
   ::before,
@@ -131,7 +156,6 @@
   :focus-visible {
     outline: 2px solid var(--hk-ink);
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--hk-mark);
   }
 
   /*
@@ -149,11 +173,10 @@
     font-size: 0.6875rem;
     font-weight: 500;
     line-height: 1;
-    border-radius: 0.375rem;
+    border-radius: 0.25rem;
     color: color-mix(in oklab, currentColor 78%, transparent);
-    background: color-mix(in oklab, currentColor 7%, transparent);
-    border: 1px solid color-mix(in oklab, currentColor 30%, transparent);
-    box-shadow: inset 0 -1px 0 color-mix(in oklab, currentColor 30%, transparent);
+    background: color-mix(in oklab, currentColor 6%, transparent);
+    border: 1px solid color-mix(in oklab, currentColor 22%, transparent);
   }
 
   /* The page behind an open dialog stays where it is. */
@@ -163,36 +186,34 @@
 }
 
 /*
- * Type roles. Titles and large figures are set in the display face, slightly condensed; everything else is the
- * interface face at 14 px, with numbers in mono.
+ * Type roles. Titles are set in the serif at its regular weight: they lead by size, not by blackness. Large figures are
+ * the interface face, so a number reads like the numbers in a table. Everything else is the interface face, numbers in
+ * tables in mono.
  */
 @utility type-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.875rem, 1.45rem + 1.7vw, 2.75rem);
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
   line-height: 1.05;
-  font-weight: 650;
-  font-stretch: 88%;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-@utility type-heading {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.2;
-  font-weight: 620;
-  font-stretch: 92%;
+  font-weight: 400;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
+@utility type-heading {
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
 @utility type-numeral {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-stretch: 78%;
-  letter-spacing: -0.035em;
-  line-height: 0.9;
-  font-variant-numeric: lining-nums;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

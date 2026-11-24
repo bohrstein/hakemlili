@@ -5,7 +5,7 @@ import { cn } from './cn';
  * mark the region that is loading with `aria-busy` and a label instead.
  */
 export function Skeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cn('block animate-pulse rounded-lg bg-line', className)} />;
+  return <span aria-hidden className={cn('block animate-pulse rounded-md bg-fill', className)} />;
 }
 
 /** Lines of text that are loading; the last one is shorter, like a paragraph's. */

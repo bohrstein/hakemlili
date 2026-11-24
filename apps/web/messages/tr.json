@@ -45,7 +45,8 @@
       "captcha": "Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar deneyin.",
       "unavailable": "Giriş servisi yanıt vermedi. Bir dakika sonra tekrar deneyin.",
       "notConfigured": "Giriş servisi bu ortamda ayarlı değil."
-    }
+    },
+    "reviewerDoor": "Reviewer olarak katılmak için buradan başlayın"
   },
   "noAccess": {
     "title": "Bu hesap bir şirkete bağlı değil",
@@ -59,14 +60,22 @@
       "settings": "Ayarlar",
       "data": "Veri",
       "studies": "Çalışmalar",
-      "reports": "Raporlar"
+      "reports": "Raporlar",
+      "panel": "Panel"
     },
     "org": {
       "label": "Şirket"
     },
     "user": {
       "menu": "Hesap",
-      "signOut": "Çıkış yap"
+      "signOut": "Çıkış yap",
+      "theme": {
+        "label": "Görünüm",
+        "system": "Sistem",
+        "light": "Açık",
+        "dark": "Koyu"
+      },
+      "toReviewer": "Reviewer uygulaması"
     },
     "toast": {
       "region": "Bildirimler",
@@ -1082,7 +1091,15 @@
         "sharedHint": "Her görevin tek bir kararı olur; herkes görür ve değiştirebilir, geçmişi saklanır.",
         "responses": "Görev başına yanıt",
         "responsesHint": "Her görevi kaç farklı kişinin cevaplayacağı, 1 ile 20 arası.",
-        "responsesShared": "Ortak modda her görevin tek kararı olur."
+        "responsesShared": "Ortak modda her görevin tek kararı olur.",
+        "panel": "Panel",
+        "panelHint": "Bir panelinizin kişileri cevaplar. Cevaplar bağımsızdır, gruplama yoktur.",
+        "whichPanel": "Hangi panel",
+        "panelOption": "{name} ({active} aktif kişi)",
+        "panelSummary": "Panel · {name}",
+        "noPanel": "Bir panele açmak için önce <link>bir panel oluşturun</link>.",
+        "link": "Bağlantı",
+        "linkHint": "Bağlantıyı alan herkes çözer, hesapla ya da hesapsız. Ödeme yok; hesapsız cevaplar ayrı sayılır."
       },
       "advanced": {
         "title": "Gruplar ve sıra",
@@ -1101,7 +1118,9 @@
         "audience": "Kitle",
         "none": "–",
         "problems": "{count, plural, other {# sorun}} var",
-        "warnings": "Bilmeniz gerekenler"
+        "warnings": "Bilmeniz gerekenler",
+        "reward": "Görev başına ödül",
+        "rewardTotal": "Toplam ödül"
       },
       "warnings": {
         "noTasks": "Bu seçim hiç görev üretmiyor. Veriyi, eşleştirmeyi ya da formu değiştirin.",
@@ -1205,12 +1224,41 @@
         "body": "Kapanan çalışma yeni yanıt almaz ve geri açılmaz. Sonuçlar olduğu gibi kalır.",
         "confirm": "Kapat"
       },
-      "hiddenReference": "Gizli referans"
+      "hiddenReference": "Gizli referans",
+      "panelAudience": "Panel · {name}",
+      "reward": "Görev başına ödül",
+      "spent": "Ödenen",
+      "spentOf": "{spent} / {planned}",
+      "linkAudience": "Bağlantı"
     },
     "tabs": {
       "label": "Çalışma",
       "overview": "Özet",
       "results": "Sonuçlar"
+    },
+    "links": {
+      "title": "Bağlantılar",
+      "lead": "Bağlantıyı alan herkes bu çalışmayı çözer; hesabı olmayan da. Bir bağlantı yalnızca oluşturulduğunda görünür.",
+      "create": "Bağlantı oluştur",
+      "createLead": "İstersen bir kişinin en fazla kaç görev alacağını sınırla.",
+      "capLabel": "Kişi başına en fazla görev",
+      "capHint": "Boş bırakılırsa sınır yok.",
+      "madeTitle": "Bağlantı hazır",
+      "madeLead": "Bağlantı yalnızca şimdi görünür. Kopyalayıp paylaşın.",
+      "link": "Bağlantı",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı.",
+      "done": "Tamam",
+      "empty": "Henüz bağlantı yok.",
+      "visitors": "Açan kişi",
+      "cap": "Sınır",
+      "noCap": "Sınırsız",
+      "capOf": "Kişi başına {cap} görev",
+      "revoke": "İptal et",
+      "revoked": "Bağlantı iptal edildi.",
+      "revokedOn": "{date} tarihinde iptal edildi",
+      "actions": "İşlemler",
+      "prefix": "/t/{prefix}…"
     }
   },
   "results": {
@@ -1349,7 +1397,21 @@
       "difference": "fark {difference} ({low} … {high})",
       "counts": "{n} ve {rest} yanıt",
       "look": "Bu gruba bak"
-    }
+    },
+    "segments": {
+      "age": "Yaş",
+      "gender": "Cinsiyet",
+      "city": "İl",
+      "education": "Eğitim",
+      "occupation": "Meslek",
+      "participant": "Katılımcı"
+    },
+    "participants": {
+      "member": "Şirket üyesi",
+      "reviewer": "Reviewer",
+      "anonymous": "Hesapsız"
+    },
+    "segmentNote": "Kişi bilgisine göre bakarken 5 kişiden az gruplar gösterilmez."
   },
   "reports": {
     "title": "Raporlar",
@@ -1456,5 +1518,339 @@
       "html": "Yüklenen rapor"
     },
     "snapshotOf": "{study} çalışmasından"
+  },
+  "reviewer": {
+    "frame": {
+      "skip": "İçeriğe geç",
+      "nav": {
+        "label": "Reviewer uygulaması",
+        "tasks": "Görevler",
+        "earnings": "Kazanç",
+        "profile": "Profil"
+      },
+      "toConsole": "Şirket konsolu"
+    },
+    "signIn": {
+      "title": "Reviewer olarak katıl",
+      "lead": "E-posta adresine tek kullanımlık bir kod gönderiyoruz. Hesabın yoksa ilk girişte açılır.",
+      "note": "Katılmak ücretsiz. Ücretli çalışmalar bir panele katılanlara açılır.",
+      "codeLead": "{email} adresine altı haneli bir kod gönderdik. Birkaç dakika içinde gelir.",
+      "keepTitle": "Cevaplarını koru",
+      "keepLead": "Bir e-posta adresi ver; hesabın açılır ve hesapsız verdiğin cevaplar seninle kalır."
+    },
+    "tasks": {
+      "title": "Görevler",
+      "lead": "Katıldığın panellerin ve sana gönderilen bağlantıların açık görevleri.",
+      "emptyTitle": "Şu an açık görev yok",
+      "emptyBody": "Bir panele katıldığında ya da sana bir çalışma bağlantısı gönderildiğinde görevler burada listelenir.",
+      "notReadyTitle": "Önce profilini tamamla",
+      "notReadyBody": "Görev alabilmek için üç metni onaylaman ve profilini doldurman gerekiyor. Birkaç dakika sürer.",
+      "notReadyAction": "Profilini tamamla",
+      "from": "{org} · {panel}",
+      "left": "{left} görev kaldı",
+      "perTask": "görev başına yaklaşık {seconds} sn",
+      "start": "Başla",
+      "continue": "Devam et",
+      "panelsTitle": "Panellerin",
+      "panelStates": {
+        "active": "Aktif",
+        "requested": "Onay bekliyor",
+        "removed": "Çıkarıldın"
+      },
+      "reward": "Görev başına {amount}"
+    },
+    "earnings": {
+      "title": "Kazanç",
+      "lead": "Ücretli çalışmalarda verdiğin her cevabın karşılığı.",
+      "emptyTitle": "Henüz kazancın yok",
+      "emptyBody": "Ücretli bir çalışmada verdiğin her cevap burada görünür; yedi gün sonra ödenebilir olur.",
+      "payable": "Ödenebilir",
+      "payoutNotYet": "Ödeme yöntemi henüz yok; ödenebilir tutar burada birikir.",
+      "pending": "Bekliyor",
+      "nextOn": "İlki {date} tarihinde ödenebilir olur",
+      "paid": "Ödendi",
+      "byStudy": "Çalışmalar",
+      "studyLine": "{org} · {answers, plural, one {# cevap} other {# cevap}} · son {date}",
+      "pendingPart": "{amount} bekliyor"
+    },
+    "profile": {
+      "title": "Profil",
+      "lead": "Hesabın ve sana ait bilgiler.",
+      "account": "Hesap",
+      "email": "E-posta",
+      "signOut": "Çıkış yap",
+      "details": "Profil bilgileri",
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "saved": "Profilin güncellendi.",
+      "notGiven": "Profilini henüz doldurmadın.",
+      "complete": "Profilini tamamla",
+      "ready": "Görev almaya hazırsın.",
+      "notReady": "Görev alabilmek için profilini ve onaylarını tamamla.",
+      "consentsTitle": "Onaylar",
+      "acceptedOn": "{date} tarihinde kabul edildi",
+      "missing": "Onaylanmadı",
+      "withdraw": "Geri çek",
+      "acceptAgain": "Onayla",
+      "withdrawTitle": "{title} geri çekilsin mi?",
+      "withdrawBody": "Yeniden onaylayana kadar görev alamazsın.",
+      "withdrawBodyDemographics": "Profil bilgilerin silinir ve yeniden verene kadar görev alamazsın.",
+      "withdrawn": "Onay geri çekildi.",
+      "dataTitle": "Verilerin",
+      "dataLead": "Hakemli’nin sende tuttuğu bilgileri indirebilir ya da hesabının silinmesini isteyebilirsin.",
+      "download": "Verilerimi indir",
+      "deleteAsk": "Hesabımın silinmesini iste",
+      "deleteTitle": "Hesabının silinmesini istiyor musun?",
+      "deleteBody": "Talebin kaydedilir ve ekibimiz hesabını ve profilini siler. Verdiğin cevaplar istatistiklerde adsız olarak kalır.",
+      "deleteConfirm": "Silinmesini iste",
+      "deleteRequested": "Silme talebin alındı."
+    },
+    "genders": {
+      "female": "Kadın",
+      "male": "Erkek",
+      "other": "Diğer",
+      "undisclosed": "Belirtmek istemiyorum"
+    },
+    "education": {
+      "primary": "İlkokul",
+      "middle": "Ortaokul",
+      "high_school": "Lise",
+      "associate": "Ön lisans",
+      "bachelor": "Lisans",
+      "master": "Yüksek lisans",
+      "doctorate": "Doktora"
+    },
+    "occupations": {
+      "student": "Öğrenci",
+      "technology": "Yazılım ve teknoloji",
+      "design": "Tasarım ve yaratıcı işler",
+      "marketing_media": "Pazarlama ve medya",
+      "education": "Eğitim",
+      "health": "Sağlık",
+      "finance": "Finans",
+      "public_sector": "Kamu",
+      "sales_service": "Satış ve hizmet",
+      "manufacturing": "Üretim ve sanayi",
+      "self_employed": "Serbest çalışıyorum",
+      "retired": "Emekli",
+      "not_working": "Çalışmıyorum",
+      "other": "Diğer"
+    },
+    "profileForm": {
+      "birthYear": "Doğum yılı",
+      "birthYearHint": "Yalnızca yıl. 18 yaşından büyük olmalısın.",
+      "gender": "Cinsiyet",
+      "city": "İl",
+      "education": "Eğitim durumu",
+      "occupation": "Meslek",
+      "choose": "Seç",
+      "problems": {
+        "birthYear": "{min} ile {max} arasında bir yıl yazın.",
+        "required": "Bunu seçin."
+      }
+    },
+    "consent": {
+      "draft": "Taslak",
+      "readFull": "Metnin tamamı",
+      "accept": "Okudum, kabul ediyorum",
+      "terms": {
+        "title": "Reviewer sözleşmesi",
+        "summary": "Gönüllü katılım, 18 yaş beyanı, gördüğün içeriklerin gizliliği ve kazanç kuralları.",
+        "body": "Hakemli'de reviewer olarak verdiğin cevaplar, şirketlerin ürettiği görsel, video, ses ve metinleri değerlendirmek için kullanılır.\n\n18 yaşından büyük olduğunu beyan edersin. Katılım gönüllüdür; istediğin zaman görev almayı bırakabilirsin.\n\nGörevlerde gördüğün içerikler yayımlanmamış olabilir. Bunları kaydetmez, paylaşmaz ve başka bir amaçla kullanmazsın.\n\nÜcretli çalışmalarda her görevin ödülü görevden önce gösterilir. Kazanç, cevaptan yedi gün sonra ve kalite kontrollerinden geçerse ödenebilir olur. Dikkatsiz ya da otomatik verilmiş cevaplar kazanç doğurmaz.\n\nBu metin taslaktır. Hukuk metni geldiğinde yeniden onayın istenir."
+      },
+      "privacy": {
+        "title": "Aydınlatma metni",
+        "summary": "Hangi bilgilerini, neden ve nerede işlediğimiz; hakların.",
+        "body": "Veri sorumlusu: şirket kurulunca adı ve adresi buraya yazılacak.\n\nİşlenen bilgiler: e-posta adresin; doğum yılın, cinsiyetin, ilin, eğitim durumun ve mesleğin; verdiğin cevaplar ve bunlara harcanan süre.\n\nAmaç: hesabını açmak, sana uygun görevleri göstermek, cevapların kalitesini denetlemek, kazancını hesaplamak ve şirketlere yalnızca en az beş kişilik gruplar hâlinde istatistik sunmak. Şirketler seni tek başına hiçbir zaman göremez.\n\nVeriler Frankfurt'taki (Almanya) sunucularda saklanır; bu, yurt dışına aktarım sayılır.\n\nHakların: bilgilerini görebilir, düzeltebilir, onayını geri çekebilir ve hesabının silinmesini isteyebilirsin. Bunları Profil sayfasından yaparsın.\n\nSaklama süreleri henüz belirlenmedi. Bu metin taslaktır. Hukuk metni geldiğinde yeniden onayın istenir."
+      },
+      "demographics": {
+        "title": "Profil bilgilerine açık rıza",
+        "summary": "Yaş, cinsiyet, il, eğitim ve meslek bilgilerinin istatistik için işlenmesi.",
+        "body": "Doğum yılın, cinsiyetin, ilin, eğitim durumun ve mesleğin, sonuçların yaş, cinsiyet ve benzeri gruplara göre incelenebilmesi için işlenir.\n\nBu bilgiler şirketlere yalnızca en az beş kişilik gruplar hâlinde gösterilir.\n\nRızanı istediğin zaman geri çekebilirsin. O anda profil bilgilerin silinir ve yeniden verene kadar görev alamazsın.\n\nBu metin taslaktır. Hukuk metni geldiğinde yeniden onayın istenir."
+      },
+      "acceptOf": "{title}: okudum, kabul ediyorum"
+    },
+    "onboarding": {
+      "title": "Başlamadan önce",
+      "lead": "Görev alabilmek için üç metni onayla ve profilini doldur. Profilin yalnızca en az beş kişilik gruplar hâlinde kullanılır.",
+      "textsTitle": "Metinler",
+      "profileTitle": "Profil",
+      "submit": "Kaydet ve başla",
+      "mustAccept": "Devam etmek için üç metni de onaylayın.",
+      "saved": "Profilin kaydedildi. Görev almaya hazırsın."
+    },
+    "join": {
+      "title": "Panele katıl",
+      "lead": "Bu kod seni bir şirketin paneline katar. Katılınca o panelin çalışmaları görev listende görünür.",
+      "join": "Panele katıl",
+      "notFound": "Bu kod geçerli değil, iptal edilmiş ya da süresi dolmuş. Kodu veren kişiden yenisini isteyin.",
+      "joinedTitle": "Panele katıldın",
+      "joinedBody": "{org} şirketinin “{panel}” panelinde {code} koduyla yer alıyorsun. Şirket seni yalnızca bu kodla görür.",
+      "requestedTitle": "Başvurun alındı",
+      "requestedBody": "{org} şirketinin {panel} paneline başvurdun. Onaylandığında görevler listende görünür.",
+      "removedTitle": "Bu panelden çıkarıldın",
+      "removedBody": "Bu paneldeki çalışmalarda görev alamazsın.",
+      "toTasks": "Görevlere dön",
+      "codeLabel": "Davet kodun var mı?",
+      "next": "Devam"
+    }
+  },
+  "panels": {
+    "title": "Paneller",
+    "lead": "Şirketinizin kendi reviewer’ları. Bir kişi verdiğiniz kodla katılır; burada adresiyle değil koduyla görünür.",
+    "create": "Panel oluştur",
+    "createTitle": "Yeni panel",
+    "createLead": "Paneli adlandırın ve kişilerin nasıl katılacağını seçin.",
+    "name": "Ad",
+    "joinLabel": "Katılım",
+    "join": {
+      "code": "Kodla katılım",
+      "request": "Kod ve onayla"
+    },
+    "joinHint": {
+      "code": "Kodu olan herkes doğrudan katılır.",
+      "request": "Kodla başvuran kişi, Hakemli ekibi onaylayınca katılır."
+    },
+    "empty": {
+      "title": "Henüz panel yok",
+      "body": "Bir panel oluşturun, kodunu paylaşın; katılan kişiler panel çalışmalarınızı çözer."
+    },
+    "table": {
+      "label": "Paneller",
+      "name": "Panel",
+      "join": "Katılım",
+      "active": "Aktif",
+      "requested": "Onay bekleyen"
+    },
+    "back": "Paneller",
+    "members": {
+      "title": "Kişiler",
+      "lead": "Her kişi panelde bir kodla anılır. Adres, ad ya da profil gösterilmez.",
+      "empty": "Henüz kimse katılmadı",
+      "emptyBody": "Bir davet kodu oluşturun ve bağlantısını paylaşın.",
+      "code": "Kod",
+      "state": "Durum",
+      "joined": "Katılım",
+      "actions": "İşlemler",
+      "states": {
+        "active": "Aktif",
+        "requested": "Onay bekliyor",
+        "removed": "Çıkarıldı"
+      },
+      "remove": "Panelden çıkar",
+      "removeTitle": "{code} panelden çıkarılsın mı?",
+      "removeBody": "Verdiği cevaplar kalır; bu panelin çalışmalarında yeni görev alamaz.",
+      "removed": "Kişi panelden çıkarıldı."
+    },
+    "invites": {
+      "title": "Davet kodları",
+      "empty": "Henüz davet kodu yok.",
+      "code": "Kod",
+      "uses": "Kullanım",
+      "expires": "Son gün",
+      "prefix": "{prefix}-…",
+      "usesOf": "{uses} / {max}",
+      "never": "Süresiz",
+      "revokedOn": "{date} tarihinde iptal edildi",
+      "revoke": "İptal et",
+      "revoked": "Kod iptal edildi."
+    },
+    "invite": {
+      "create": "Davet kodu oluştur",
+      "lead": "Kodu paylaştığınız kişiler panele katılır. Sınır koymak isteğe bağlıdır.",
+      "uses": "En fazla kişi",
+      "usesHint": "Boş bırakılırsa sınır yok.",
+      "days": "Geçerlilik (gün)",
+      "daysHint": "1 ile 365 arası; boşsa süresiz.",
+      "madeTitle": "Kod hazır",
+      "madeLead": "Kod yalnızca şimdi görünür. Kodu ya da bağlantıyı katılacak kişilere iletin.",
+      "code": "Davet kodu",
+      "link": "Katılım bağlantısı",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı.",
+      "done": "Tamam"
+    }
+  },
+  "publicTest": {
+    "title": "Açık test",
+    "from": "{org} soruyor",
+    "lead": "Kısa bir değerlendirme. Her görevde bir çıktıya bakıp soruyu cevaplarsın.",
+    "leadTimed": "Kısa bir değerlendirme, yaklaşık {minutes} dakika. Her görevde bir çıktıya bakıp soruyu cevaplarsın.",
+    "adult": "Katılmak için 18 yaşından büyük olmalısın.",
+    "noAccountNote": "Hesap açmadan katılırsan yalnızca cevapların ve istersen yaş aralığın ile cinsiyetin saklanır. Hesapsız katılım ücretli değildir.",
+    "startWithout": "Hesap açmadan başla",
+    "start": "Başla",
+    "withAccount": "Hesabınla katıl",
+    "traitsTitle": "İstersen kendinden bahset",
+    "traitsLead": "Yaş aralığın ve cinsiyetin, sonuçların gruplara göre okunmasına yardım eder. İkisi de isteğe bağlı; şirket seni hiçbir zaman tek başına görmez.",
+    "age": "Yaş aralığı",
+    "gender": "Cinsiyet",
+    "preferNot": "Belirtmek istemiyorum",
+    "continue": "Devam",
+    "skip": "Geç",
+    "goneTitle": "Bu bağlantı açık değil",
+    "gone": "Bağlantı iptal edilmiş, çalışma kapanmış ya da adres yanlış olabilir. Bağlantıyı gönderen kişiye sorun.",
+    "keepTitle": "Hesap açmadan cevaplıyorsun.",
+    "keepBody": "Cevapların seninle kalsın istersen <link>bir e-posta adresiyle hesap aç</link>."
+  },
+  "ops": {
+    "frame": {
+      "skip": "İçeriğe geç",
+      "label": "Ekip ekranları",
+      "team": "Ekip",
+      "quality": "Kalite",
+      "panels": "Panel başvuruları",
+      "leave": "Uygulamaya dön"
+    },
+    "quality": {
+      "title": "Kalite kuyruğu",
+      "lead": "Panel ve bağlantı çalışmalarında işaretlenen cevaplar, en eskisi önce. Açık bir işaret, cevabın kazancını ödenebilir olmaktan alıkoyar. Onaylanan işaret kazancı iptal eder; bırakılan işaret kazancın olgunlaşmasına izin verir. Çoğunluktan farklı düşünmek hiçbir zaman bir işaret değildir.",
+      "emptyTitle": "Açık işaret yok",
+      "emptyBody": "Çok hızlı verilen ya da hep aynı tarafı seçen bir cevap gelince burada görünür.",
+      "table": {
+        "signal": "İşaret",
+        "study": "Çalışma",
+        "reviewer": "Reviewer",
+        "earning": "Kazanç",
+        "when": "Ne zaman",
+        "actions": "İşlemler"
+      },
+      "kinds": {
+        "too_fast": "Çok hızlı",
+        "same_side": "Hep aynı taraf"
+      },
+      "detail": {
+        "too_fast": "{took} sn sürdü; en az {floor} sn beklenirdi",
+        "same_side": "Son {of} seçimin {most} tanesi {side}"
+      },
+      "left": "solda",
+      "right": "sağda",
+      "anonymous": "Hesapsız ziyaretçi",
+      "dismiss": "Bırak",
+      "confirm": "Onayla",
+      "confirmTitle": "İşaret onaylansın mı?",
+      "confirmBody": "Bu cevabın kazancı iptal edilir. Bu işlem geri alınamaz.",
+      "confirmedToast": "İşaret onaylandı, kazanç iptal edildi.",
+      "dismissedToast": "İşaret bırakıldı."
+    },
+    "panels": {
+      "title": "Panel başvuruları",
+      "lead": "Onayla katılım isteyen panellere kodla başvuran kişiler. Şirket bu kişileri yalnız koduyla görür; adres ve profil yalnız burada, karar için görünür.",
+      "emptyTitle": "Bekleyen başvuru yok",
+      "emptyBody": "Onayla katılım isteyen bir panele biri kodla başvurunca burada görünür.",
+      "table": {
+        "panel": "Panel",
+        "reviewer": "Kişi",
+        "profile": "Profil",
+        "when": "Başvuru",
+        "actions": "İşlemler"
+      },
+      "ready": "Hazır",
+      "notReady": "Profil eksik",
+      "approve": "Onayla",
+      "reject": "Reddet",
+      "approvedToast": "{code} panele alındı.",
+      "rejectedToast": "{code} reddedildi."
+    }
   }
 }

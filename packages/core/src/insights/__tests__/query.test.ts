@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { presetForm } from '../../forms/presets';
-import { agreementMetric, measuresFor, parseInsightQuery } from '../query';
+import { SEGMENT_KEYS, agreementMetric, measuresFor, parseInsightQuery, segmentOf } from '../query';
 
 const STUDY = '7d1f3c2e-5a6b-4c8d-9e0f-1a2b3c4d5e6f';
 
@@ -22,6 +22,24 @@ describe('parseInsightQuery', () => {
     ]) {
       expect(parseInsightQuery(bad).ok, JSON.stringify(bad)).toBe(false);
     }
+  });
+});
+
+describe('segments', () => {
+  it('are six bands of the answering person, each a dimension and a filter', () => {
+    expect(SEGMENT_KEYS).toEqual(['age', 'gender', 'city', 'education', 'occupation', 'participant']);
+    for (const key of SEGMENT_KEYS) {
+      expect(parseInsightQuery({ study: STUDY, question: 'verdict', measure: 'share', by: [`segment:${key}`], filters: { [`segment:${key}`]: ['x'] } }).ok, key).toBe(true);
+    }
+    expect(parseInsightQuery({ study: STUDY, question: 'verdict', measure: 'share', by: ['segment:income'] }).ok).toBe(false);
+    expect(parseInsightQuery({ study: STUDY, question: 'verdict', measure: 'share', by: ['segment:'] }).ok).toBe(false);
+  });
+
+  it('are told apart from other dimensions', () => {
+    expect(segmentOf('segment:age')).toBe('age');
+    expect(segmentOf('segment:income')).toBeNull();
+    expect(segmentOf('field:segment:age')).toBeNull();
+    expect(segmentOf('reviewer')).toBeNull();
   });
 });
 

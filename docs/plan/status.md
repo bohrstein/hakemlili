@@ -9,11 +9,11 @@ States: `todo`, `doing`, `blocked`, `done`.
 
 - **Phase:** 0, reviewed but not closed. Everything an agent can build is built and tried against a local Supabase;
   two exit criteria wait on people ("Phase 0 review", below).
-- **Next task:** none an agent can start alone. The part of Phase 2 that needs no company is done (`P2-01` to `P2-08`;
-  D-042, D-043, D-044); the rest of Phase 2 waits on Phase 1b and the company. Phase 1a is built through `P1A-17` (`P1A-16` done, `P1A-17` built; D-040,
-  D-041); `P1A-03`, `P1A-12` and `P1A-17` wait on real buckets (H-17 for S3, H-19 for Google Cloud Storage). The old
-  Review Desk is not migrated (D-039): `P1A-14`'s tool stays unused until the user decides whether to remove it. Phase
-  1b is blocked on the company (H-10). `P0-10` once H-08 arrives.
+- **Next task:** `P1B-13`, then `P1B-09` (both "later" in D-046's order). The reviewer side of Phase 1b is built before the company (D-046, 2026-11-24): reviewer
+  accounts, consent, panels, earnings, segments in results and answering through a public link, in the order of
+  `implementation-plan.md`, on branch `feat/reviewer-side`. Going live with it waits on the company and the lawyer's
+  texts (D-046, "Not live until"). The part of Phase 2 that needs no company is done (`P2-01` to `P2-08`). Phase 1a is
+  built through `P1A-17`; `P1A-03`, `P1A-12` and `P1A-17` wait on real buckets (H-17, H-19). `P0-10` once H-08 arrives.
 - **Waiting on humans:** the real-bucket checks on a laptop (H-17, H-19); the hosted project and deploys for hubx's
   first real study (H-02 to H-06, H-09, H-14, H-20, then H-18); H-08 for `P0-10`; H-16 to send the advisers' questions.
 
@@ -131,8 +131,22 @@ cutover (H-15, H-18), and hubx's team using the product for one real study.
 
 ## Phase 1b
 
-Blocked until the company exists (H-10). Tasks `P1B-01` to `P1B-10` are listed in `implementation-plan.md`.
+The reviewer side is built before the company (D-046). Not live until the company, the lawyer's texts and the
+hosted settings exist; payouts are not built (the user's choice: the earnings record only).
 
+| Task | Title | State | Updated | Note |
+|---|---|---|---|---|
+| P1B-01 | Reviewer accounts and the reviewer frame | done | 2026-11-24 | Migration `0020_reviewers.sql`: our switches (`private.settings`, `ops_setting_set`, `pnpm local:switches`), the sign-up gate's reviewer door and anonymous session (each behind its switch) and its check on the step out of anonymity, `reviewer_whoami`. The web app: `/r/giris`, the reviewer frame (phone first, three places), the home page and the middleware sending non-members and signed-out visitors of `/r` to the reviewer app's door, the account menu's switch between console and reviewer app, sign-out by door. In the browser on the local stack: a new address opened an account at `/r/giris` (door recorded), landed in the frame at 1280 and 375 wide; against the local Auth service, the reviewer door refused while closed and opened while open, the console's door refused the same address. 21 tests added (db 18, web 3 suites extended); 2 mutations of the gate, both caught |
+| P1B-02 | Profile, privacy notice, consent | done | 2026-11-24 | Core `reviewer/` (the profile's codes, 81 provinces, the 18-year rule, `ageBand`, the texts and their versions). Migration `0021_profiles.sql`: profiles, versioned acceptances, delete requests, `reviewer_ready`. The web app: `/r/basla` (three draft texts, each ticked, then the profile), `/r/profil` (profile read and changed, each text accepted or withdrawn, a copy of one's data, a delete request), the tasks page asking a person who is not ready. In the browser on the local stack at 375 wide: an empty form named each missing field, unticked texts stopped the save, the full onboarding made the person ready; withdrawing the agreement made them not ready and kept the profile; accepting it again made them ready. 32 tests added (core 15, db 12, wrapper 5); 2 SQL mutations, both caught. The consent texts are drafts (`draft-1`) until the lawyer's |
+| P1B-03 | Panels and the `panel` audience | done | 2026-11-24 | Migration `0022_panels.sql`: panels, people by code, codes by hash, the audience copied from the spec and checked, a panel study as a queue, `desk_study`'s panel branch, the console's and the reviewer app's functions. Core: the audience `internal` or `panel`. The web app: Panel in the console (list, a panel's people and codes, a code shown once with its link), the editor's audience choice (which panel; decision mode and groups closed for it), the overview's audience and no team desk link for a panel study; `/r/katil/<code>`, the task list and panels on `/r`. In the browser on the local stack: a panel made, a code made and shown once; a panel study of twelve MX dev videos published through the command line; the reviewer joined with the link at 375 wide (code `R-…`), saw the study with 12 tasks left, rated two videos on the desk (the media played); the console showed the person only by code. 13 database tests and 6 wrapper tests added, core's audience test rewritten for D-046; 2 SQL mutations, both caught |
+| P1B-05 | Earnings and reward | done | 2026-11-24 | Core `studies/reward.ts` (`rewardPerTask` in whole kuruş rounded up, `panelTerms`, `withPanelTerms`; the spec's `estimate` and `reward`, a panel study's only). Migration `0023_earnings.sql`: a panel study must carry a reward, `earnings` written by a trigger on answers, lazy maturing to payable after seven days, `reviewer_earnings`, the task list with rewards, `console_study_spend`. The console and the command line save a panel study with its terms. The web app: `/r/kazanc` (payable as the large figure, waiting with the next day, a line per study), the reward on each task card, reward and spend on a study's overview, reward and total in the editor's summary. In the browser on the local stack: a paid panel study published through the command line froze 15 s and ₺0,75 a task; the reviewer saw the reward before starting, answered two at 375 wide, and saw ₺1,50 waiting; one earning moved a week back showed ₺0,75 payable; the company's overview showed ₺1,50 of ₺9,00 and no team desk link. 8 database tests, 5 core and 4 wrapper tests added; the 0022 tests now save panel studies with their terms; 2 SQL mutations, both caught |
+| P1B-11 | Demographic segments in results | done | 2026-11-24 | Migration `0024_segments.sql`: `response_segments` copied by a trigger and backfilled, `private.age_band` equal to core's `ageBand` (tested over a hundred years and three dates), `console_insight` with six segment dimensions and filters, the five-person rule in every measure with a count of the groups left out, no reviewer address for a panel study; withdrawing the consent to the profile clears past bands. Core: the segment dimensions. The web app: the segments in place of the reviewer on a panel study's results page, their values in words, a line on small groups; the frozen page names them in words. In the browser on the local stack: a panel study's results offered the six segments and no reviewer; broken down by gender, its one reviewer's group was left out with the line shown. 8 database tests, 3 core tests and 1 share test added; 2 SQL mutations, both caught. Seen with data in the database tests only: a group of five shown beside one left out (the local stack has one reviewer) |
+| P1B-12 | Public link and answering without an account | done | 2026-11-24 | Migration `0025_public_tests.sql`: the link audience, tokens kept as hashes, visitors with optional traits, the anonymous visitor's peek, `desk_study`'s link branch, a cap per person, the visitor's segment, and the gate taking an address Auth is confirming. `supabase/config.toml`: anonymous sign-in on, a code for an e-mail change. Core: the link audience (a queue with an estimate and no reward). The web app: `/t/<token>`, the anonymous start and traits, the keep-your-answers offer on the board and the reviewer door's keep mode, the editor's "Bağlantı" audience, links on a link study's overview, `safeNext` taking a public link. In the browser on the local stack at 375 wide: a link study published through the command line, a link made in the console and shown once; a visitor without a session read the intro, started without an account, gave 25-34 and a gender, rated a video on the desk; on the board the offer to keep the answers; at the reviewer door the address took a code and the same person became an account with its answer. Found against the local Auth service and fixed: Auth leaves anonymity before it moves the address out of `email_change`, so the gate refused the step; and applying every migration again over a link study broke 0022's audience check (now `not valid`). 12 database tests and 3 wrapper tests added; core's link cases; 2 SQL mutations, both caught |
+| P1B-04 | Quality v1 and the staff screens | done | 2026-11-24 | Migration `0026_quality.sql`: `quality_events` raised by a trigger on answers to panel and link studies (`too_fast` below the larger of `minViewMs` and a quarter of the frozen estimate; `same_side` at every twelfth pick of a pair, eleven or twelve of the last twelve on one side, a tie not counted), an earning held back under an open or confirmed flag, our staff in `private.staff` (`ops_staff_add`, `pnpm local:staff`), `staff_*` functions for the quality queue and panel requests, each decision audited. `@hakemli/db`'s `staff.ts`. The web app: `/ops` (404 for anyone not on our staff), Kalite and Panel başvuruları, `requireStaff`. In the browser on the local stack: the reviewer rated two paid tasks in about a second each (floor 3.75 s) and two flags appeared on `/ops/kalite` with the reviewer's address and ₺0,75; one dismissed (its earning still pending), one confirmed after the dialog (its earning void, `quality`); a request to join an approval panel appeared on `/ops/paneller` with readiness and bands (25-34 · Kadın · İzmir) and was approved (the person active); three audit rows named the staff member; a console owner who is not staff got a 404 at `/ops`. 8 database tests, 3 wrapper tests, 3 session tests and the staff pages in the route registry added; the 0023 test of maturing earnings now lets a minute pass before each answer (a test's clock stands still, so every answer would be too fast); 2 SQL mutations, both caught. Seen with data in the database tests only: a same-side flag (the local stack has no pair panel study) |
+| P1B-13 | Gold tasks and consistency repeats | todo | 2026-11-24 | |
+| P1B-09 | Price estimate and budget cap | todo | 2026-11-24 | |
+| P1B-06 | Cash payout batch | blocked | 2026-11-24 | The accountant, H-10, H-13 |
+| P1B-10 | Pilot metrics page | blocked | 2026-11-24 | The first paid study |
 
 ## Phase 2 (the part that needs no company, D-042)
 
@@ -147,8 +161,9 @@ Blocked until the company exists (H-10). Tasks `P1B-01` to `P1B-10` are listed i
 | P2-07 | Organization keys | done | 2026-11-16 | D-044 (approved). Migration `0019_org_keys.sql` (keys kept as their SHA-256, a key's own member counted by `is_member` and `has_role`, a day's budget, `api_open`, `api_functions`, `api_call`), `@hakemli/db`'s `listKeys`, `createKey`, `revokeKey`, `openKey` and `keyClient`, the web app's `/api/v1/whoami` and `/api/v1/rpc/:fn` (a bearer key, no session, limited per address, logged by prefix and code), Settings > API keys for owners and admins. In the browser on the local stack: a key made in Settings (name, role, limit checked first; the key shown once), the API called with it (its datasets and studies, another organization refused, an unknown argument 400, a malformed key 401 with `WWW-Authenticate`, a session cookie ignored), the list showing today's calls and the last use, a key revoked. 7 database tests and 16 web tests added, the route registry extended; 68 mutations (31 in TypeScript, 37 in SQL), 18 survivors: eleven closed by tests, seven by removing checks that changed nothing (the table already refused them). Found by them: a call short of an argument answered 503; it is now 400 |
 | P2-08 | CLI and agent skill | done | 2026-11-16 | `tools/cli` (`engineering/cli.md`): `hakemli` over the key API with `@hakemli/db`'s typed wrappers (whoami, connections, datasets, a dataset with its fields, variants and imports, dataset create, fields confirm, import of a local manifest, study validate, save, publish, status, results as JSON with intervals and agreement and nothing by reviewer), `hakemli blind` (a manifest with neutral names, the copy commands for the customer's own credentials, the map they keep; nothing overwritten), and the agent skill `tools/cli/skill/hakemli/SKILL.md`. Against the local stack with a key made in Settings: a dataset made, a manifest of twelve texts imported (one line refused and reported), a spec checked (its problems at once, then the dry run), saved, saved again, published, published again (`in_use`), paused and resumed, results of a set and of a slider study matching the pages' numbers, a breakdown by variant on a pair answered per measure as `invalid`, by reviewer refused; a blind plan imported: the plain manifest counted 6 paths naming a variant, the blind one 0. 64 tests; 73 mutations, 11 survivors: six closed by tests, five by removing code that changed nothing. Found by them: a line whose second output could not be renamed still planned the first one's copy; a line is now renamed whole or not at all. Found in the run against the local stack: the client read every refusal as an empty answer (zod's `unknown` takes a missing key); fixed and tested. Not done: publishing the CLI as a package (waits for a customer who asks); the copy script was not run against a real bucket (H-17) |
 
-Waiting on Phase 1b and the company: open registration and verification, bank and Pluxee payouts, the ledger, quotas
-and segments, anonymous public tests (`implementation-plan.md`, "Waiting on Phase 1b and the company").
+Waiting on Phase 1b and the company: phone and identity verification, bank and Pluxee payouts, the ledger, quotas
+(`implementation-plan.md`, "Waiting on Phase 1b and the company"). Open registration, segments and public tests moved
+to Phase 1b's reviewer side (D-046).
 
 ## Human steps
 
@@ -176,6 +191,12 @@ and segments, anonymous public tests (`implementation-plan.md`, "Waiting on Phas
 | H-17 | The real-bucket check on a laptop | todo | Closes `P0-08`, `P0-09`, `P1A-03` and `P1A-12`; an SSO login. For `P1A-12`: prepare the hubx report with eval-share's `pnpm share prepare`, upload it under a connection to the real bucket, open its link and play a clip and a picture |
 
 ## Follow-ups
+
+- **A study's overview names its panel by slug.** "Panel · izmir-test-paneli": the overview reads the spec, not the panel. Show the panel's name (`P1B-05`).
+
+- **The dry run does not name a missing panel.** `console_study_validate` says `ok` for a spec whose panel is not in the organization; saving refuses it (`invalid`). Add the check to the dry run when it is next redefined (`P1B-03`).
+
+- **Toasts cover the reviewer app's tab bar on a phone.** A toast sits at the bottom of the screen, over the three places, until it goes. Lift it above the bar in the reviewer frame if it gets in the way (`P1B-02`).
 
 Problems noticed while doing something else. Add a line; do not fix them inside an unrelated task.
 
@@ -285,6 +306,20 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-11-24: `P1B-04` done. Quality flags (too fast, same side) that hold an earning back, our staff's `/ops`; migration `0026`.
+- 2026-11-24: `P1B-12` done. Public links answered with or without an account, kept apart and never paid; migration `0025`.
+- 2026-11-24: `P1B-11` done. Results by age, gender, province, education, occupation and participant, in groups of five or more; migration `0024`.
+- 2026-11-24: `P1B-05` done. A panel study's frozen reward, the earnings record, the reviewer's earnings; migration `0023`.
+- 2026-11-24: `P1B-03` done. Panels, codes, the panel audience, the reviewer's task list; migration `0022`.
+- 2026-11-24: `P1B-02` done. Profile, three versioned draft texts, readiness; migration `0021`.
+- 2026-11-24: `P1B-01` done. Reviewer accounts at `/r/giris` behind a switch, the reviewer frame; migration `0020`.
+- 2026-11-24: D-046: the reviewer side of Phase 1b is built before the company: open reviewer accounts, consent,
+  panels, earnings (record only), segments of five or more in results, public links answered without an account.
+  Phase 1b detailed in `implementation-plan.md` (`P1B-01` to `P1B-13`).
+- 2026-11-23: D-045: the analysis theme (after artificialanalysis.ai): white and black with hairlines, serif titles,
+  pills, one violet marker, six data colours, `Card`, `Badge`, `SectionTitle`; a person's own theme in the account
+  menu. On branch `design/analysis-theme`. The logo: a black pill with three frames and the name, chosen from twelve
+  MarketingX vector concepts (`docs/design/logos/`).
 - 2026-11-16: `P2-08` done. The `hakemli` command line, the blind-copy plan and the agent skill. The part of Phase 2
   that needs no company is done.
 - 2026-11-16: `P2-07` done. Organization keys (D-044, approved): checked in the database, acting as a member of their

@@ -243,3 +243,23 @@ export type StudyPreview = { ok: true; tasks: PreviewTask[] } | { ok: false; pro
 export async function previewStudy(client: RpcClient, orgId: string, spec: unknown, form: FormDefinition, limit = 12): Promise<StudyPreview> {
   return shaped(previewShape, await call(client, 'console_study_preview', { p_org: orgId, p_spec: spec, p_form: form, p_limit: limit }));
 }
+
+/** What a study pays and has spent (0023): its reward per task, the answers that earned, their sum, and the whole plan. */
+export type StudySpend = { rewardMinor: number | null; currency: string | null; answers: number; spentMinor: number; plannedMinor: number | null };
+
+/** Any member of the study's organization; no reviewer is named. */
+export async function studySpend(client: RpcClient, studyId: string): Promise<StudySpend> {
+  const data = shaped(
+    z
+      .object({
+        reward_minor: z.number().int().positive().nullable(),
+        currency: z.string().nullable(),
+        answers: z.number().int().nonnegative(),
+        spent_minor: z.number().int().nonnegative(),
+        planned_minor: z.number().int().nonnegative().nullable(),
+      })
+      .strict(),
+    await call(client, 'console_study_spend', { p_study: studyId }),
+  );
+  return { rewardMinor: data.reward_minor, currency: data.currency, answers: data.answers, spentMinor: data.spent_minor, plannedMinor: data.planned_minor };
+}

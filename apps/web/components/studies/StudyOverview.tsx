@@ -2,15 +2,16 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { hasRole, specText, studyMinutes, type Question } from '@hakemli/core';
-import { DbError, getDataset, getStudy, listFields, previewStudy, setStudyStatus, type Membership, type StudyRecord, type StudyStatus as Status } from '@hakemli/db';
+import { hasRole, specText, studyMinutes, type Question, formatMoney, isLocale } from '@hakemli/core';
+import { DbError, getDataset, getStudy, listFields, previewStudy, setStudyStatus, type Membership, type StudyRecord, type StudyStatus as Status, type StudySpend } from '@hakemli/db';
 import { ArrowLeftIcon, Button, CodeBlock, Dialog, buttonClass, cn, useToast } from '@hakemli/ui';
 import { deskPath, orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
 import { PreviewPanel } from './PreviewPanel';
+import { StudyLinks } from './StudyLinks';
 import { StudyStatus } from './StudyStatus';
 import { StudyTabs } from './StudyTabs';
 import { useDuration, usePresetName } from './words';
@@ -23,7 +24,7 @@ const PREVIEW_KEY = 'P';
  * its spec, the desk as a reviewer sees it, and the moves left in its life (docs/product/studies.md, "Lifecycle").
  * Changing a published study means duplicating it: the copy is a draft with the same spec.
  */
-export function StudyOverview({ org, viewer, initial }: { org: Membership; viewer: string; initial: StudyRecord }) {
+export function StudyOverview({ org, viewer, initial, spend = null, origin = '' }: { org: Membership; viewer: string; initial: StudyRecord; spend?: StudySpend | null; origin?: string }) {
   const t = useTranslations('studies.overview');
   const tStudies = useTranslations('studies');
   const tCommon = useTranslations('common');
@@ -63,6 +64,10 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
   const spec = study.spec;
   const responsesPerTask = typeof spec.responses_per_task === 'number' ? spec.responses_per_task : 1;
   const shared = spec.response_mode === 'shared';
+  const panelSlug = (study.spec as { audience?: { kind?: string; panel?: string } }).audience?.kind === 'panel' ? ((study.spec as { audience: { panel?: string } }).audience.panel ?? '') : null;
+  const linked = (study.spec as { audience?: { kind?: string } }).audience?.kind === 'link';
+  const locale = useLocale();
+  const moneyLocale = isLocale(locale) ? locale : 'tr';
   const pairing = spec.pairing as { compare?: string[]; all_pairs?: true; hidden_reference?: string } | undefined;
   const date = (value: string | null) => (value ? format.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'short' }) : null);
 
@@ -106,8 +111,9 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
                 {t('duplicate')}
               </Link>
             )}
-            {/* Every member takes internal studies (surfaces.md, "Roles in a company"): the way to the desk, while it takes answers. */}
-            {(study.status === 'published' || study.status === 'paused') && (
+            {/* Every member takes internal studies (surfaces.md, "Roles in a company"): the way to the desk, while it takes answers.
+                A panel's study is its panel's to take, not the team's (D-046). */}
+            {(study.status === 'published' || study.status === 'paused') && panelSlug === null && !linked && (
               <Link href={deskPath(study.id)} className={buttonClass({ variant: 'secondary' })}>
                 {t('desk')}
               </Link>
@@ -122,7 +128,12 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          <section className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
+          {linked && study.status !== 'draft' && (
+            <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
+              <StudyLinks studyId={study.id} edits={hasRole(org.role, 'editor') && study.status !== 'closed'} origin={origin} />
+            </div>
+          )}
+          <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 sm:p-6">
             <h2 className="type-heading text-ink">{t('form')}</h2>
             <ol className="flex flex-col gap-3">
               {study.form.questions.map((question, index) => (
@@ -132,7 +143,7 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
             {study.form.show.fields.length > 0 && <p className="text-[0.8125rem] text-muted">{t('fields', { fields: study.form.show.fields.join(', ') })}</p>}
           </section>
 
-          <section className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
+          <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 sm:p-6">
             <div className="flex flex-col gap-1">
               <h2 className="type-heading text-ink">{t('spec')}</h2>
               <p className="text-[0.8125rem] text-muted">{tStudies('spec.copyBody')}</p>
@@ -141,7 +152,7 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
           </section>
         </div>
 
-        <aside aria-label={t('figures')} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 lg:sticky lg:top-24">
+        <aside aria-label={t('figures')} className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24">
           <h2 className="type-heading text-ink">{t('figures')}</h2>
           <dl className="flex flex-col gap-2.5 text-sm">
             <Figure label={t('tasks')}>{study.taskCount === null ? t('none') : format.number(study.taskCount)}</Figure>
@@ -152,8 +163,18 @@ export function StudyOverview({ org, viewer, initial }: { org: Membership; viewe
               {shared ? t('shared') : t('independent')}
             </Figure>
             <Figure label={t('audience')} text>
-              {t('internal')}
+              {linked ? t('linkAudience') : panelSlug === null ? t('internal') : t('panelAudience', { name: panelSlug })}
             </Figure>
+            {spend && spend.rewardMinor !== null && spend.currency !== null && (
+              <>
+                <Figure label={t('reward')}>{formatMoney(spend.rewardMinor, spend.currency, moneyLocale)}</Figure>
+                <Figure label={t('spent')}>
+                  {spend.plannedMinor === null
+                    ? formatMoney(spend.spentMinor, spend.currency, moneyLocale)
+                    : t('spentOf', { spent: formatMoney(spend.spentMinor, spend.currency, moneyLocale), planned: formatMoney(spend.plannedMinor, spend.currency, moneyLocale) })}
+                </Figure>
+              </>
+            )}
             {pairing?.compare && <Figure label={t('pairing')}>{pairing.compare.join(' · ')}</Figure>}
             {pairing?.hidden_reference && <Figure label={t('hiddenReference')}>{pairing.hidden_reference}</Figure>}
             {pairing?.all_pairs && (

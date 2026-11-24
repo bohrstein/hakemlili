@@ -37,11 +37,11 @@ export function Field({ label, hint, error, className, children }: { label: Reac
   );
 }
 
-// The outline is strong enough to find the field without its label (3:1 on every surface). 16 px on a phone so iOS
-// does not zoom into the field.
+// A white field with a hairline, darker under the pointer; its label above names it. 16 px on a phone so iOS does not
+// zoom into the field.
 const CONTROL =
-  'w-full rounded-lg border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-dim ' +
-  'transition-[border-color,background-color] duration-100 hover:border-ink aria-invalid:border-bad ' +
+  'w-full rounded-lg border border-line bg-surface px-3 text-base text-ink placeholder:text-dim ' +
+  'transition-[border-color,background-color] duration-100 hover:border-line-strong aria-invalid:border-bad ' +
   'disabled:pointer-events-none disabled:bg-fill disabled:text-muted sm:text-sm pointer-coarse:min-h-11';
 
 function useControl(id: string | undefined, describedBy: string | undefined, invalid: boolean | 'true' | 'false' | 'grammar' | 'spelling' | undefined) {
@@ -54,7 +54,7 @@ function useControl(id: string | undefined, describedBy: string | undefined, inv
 }
 
 export function Input({ className, id, 'aria-describedby': describedBy, 'aria-invalid': invalid, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...rest} {...useControl(id, describedBy, invalid)} className={cn(CONTROL, 'h-10', className)} />;
+  return <input {...rest} {...useControl(id, describedBy, invalid)} className={cn(CONTROL, 'h-9', className)} />;
 }
 
 export function Textarea({ className, id, 'aria-describedby': describedBy, 'aria-invalid': invalid, rows = 3, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -65,7 +65,7 @@ export function Textarea({ className, id, 'aria-describedby': describedBy, 'aria
 export function Select({ className, id, 'aria-describedby': describedBy, 'aria-invalid': invalid, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <span className="relative block">
-      <select {...rest} {...useControl(id, describedBy, invalid)} className={cn(CONTROL, 'h-10 appearance-none pr-9', className)}>
+      <select {...rest} {...useControl(id, describedBy, invalid)} className={cn(CONTROL, 'h-9 appearance-none pr-9', className)}>
         {children}
       </select>
       <CaretDownIcon aria-hidden weight="bold" className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-muted" />
@@ -94,14 +94,14 @@ export function FileInput({
     <label
       htmlFor={control.id}
       className={cn(
-        'flex h-10 w-full cursor-pointer items-center gap-3 rounded-lg border border-line-strong bg-surface pr-3 pl-1 text-sm transition-[border-color] duration-100 hover:border-ink pointer-coarse:min-h-11',
-        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:shadow-[0_0_0_2px_var(--hk-mark)] has-[[aria-invalid=true]]:border-bad',
+        'flex h-9 w-full cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface pr-3 pl-1 text-sm transition-[border-color] duration-100 hover:border-line-strong pointer-coarse:min-h-11',
+        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[[aria-invalid=true]]:border-bad',
         disabled && 'pointer-events-none bg-fill text-muted',
         className,
       )}
     >
       <input {...rest} {...control} type="file" disabled={disabled} className="sr-only" />
-      <span className="inline-flex h-8 shrink-0 items-center rounded-md border border-line-strong bg-canvas px-3 text-[0.8125rem] font-medium text-ink">{choose}</span>
+      <span className="inline-flex h-7 shrink-0 items-center rounded-md border border-line/60 bg-fill px-3 text-[0.8125rem] font-medium text-ink">{choose}</span>
       <span className={cn('min-w-0 truncate', fileName ? 'text-ink' : 'text-muted')}>{fileName ?? none}</span>
     </label>
   );

@@ -57,7 +57,7 @@ export function DrillDown({
           {row && row.n > sent.length && <p className="text-[0.8125rem] text-muted">{t('limit', { shown: format.number(sent.length), total: format.number(row.n) })}</p>}
           <ol className="flex flex-col gap-3">
             {entries.map((entry) => (
-              <li key={entry.response} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
+              <li key={entry.response} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
                 <div className={entry.items.length > 1 ? 'grid gap-3 sm:grid-cols-2' : 'flex flex-col gap-3'}>
                   {entry.items.map((id, index) => {
                     const output = entry.outputs[index];

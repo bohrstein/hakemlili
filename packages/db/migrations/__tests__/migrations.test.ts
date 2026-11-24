@@ -43,9 +43,19 @@ const DEFINER: Record<string, string> = {
   'private.audit': 'writes the append-only audit log, which no member may write',
   'private.dataset_org': 'reads a dataset\'s organization for a membership check, whatever the caller may see',
   'private.email_may_join': 'reads invitations and domains across organizations for the sign-up gate',
+  'private.has_account': 'reads auth.users: whether a person has an account rather than an anonymous session (D-046)',
   'private.has_role': 'reads memberships inside the policies that protect memberships',
   'private.is_member': 'same as has_role',
+  'private.reviewer_ready': 'reads a person\'s profile and consents, which only they may read, for the desk\'s checks (D-046)',
+  'private.link_cap': 'a trigger on assignments: reads a visitor\'s link to keep them under its cap',
+  'private.live_study_link': 'reads a study link by the hash of a token for a visitor, who can read no table',
   'private.live_link': 'reads a link by the hash of a secret for a visitor, who can read no table',
+  'private.study_audience_from_spec': 'a trigger on studies: checks a panel of the study\'s organization, whatever the caller may read',
+  'private.earn_for_response': 'a trigger on responses: writes the earning, which no client may write',
+  'private.flag_response': 'a trigger on responses: writes quality flags, which no client may write, from the person\'s other answers',
+  'private.is_staff': 'reads our staff list, which no client may read, for the staff functions\' checks',
+  'private.segment_of': 'reads the answering person\'s account and profile, which no member may read, to copy their bands',
+  'private.segment_response': 'a trigger on responses: writes the answer\'s segment, which no client may write',
   'private.signup_gate': 'a trigger on auth.users, run by Supabase Auth',
   'private.verified_email': 'reads the confirmed address from auth.users',
   'public.console_claim_memberships': 'turns invitations into memberships, which members cannot write',
@@ -65,6 +75,12 @@ const DEFINER: Record<string, string> = {
   'public.console_link_revoke': 'same',
   'public.console_member_remove': 'writes memberships, also when two changes race for the last owner',
   'public.console_member_set_role': 'same',
+  'public.console_panel': 'reads a panel\'s people by code, which members may not read directly',
+  'public.console_panel_create': 'writes a panel',
+  'public.console_panel_invite_create': 'writes a code\'s hash, which members cannot write',
+  'public.console_panel_invite_revoke': 'same',
+  'public.console_panel_member_remove': 'writes a panel\'s people',
+  'public.console_panels': 'counts a panel\'s people, which members may not read',
   'public.console_members': 'reads members\' addresses from auth.users',
   'public.console_report_publish': 'writes a report and its media, which members cannot write',
   'public.console_report_remove': 'removes a report',
@@ -76,10 +92,17 @@ const DEFINER: Record<string, string> = {
   'public.console_study_preview': 'reads the parts and shown fields of the first planned tasks after its own membership check',
   'public.console_study_publish': 'freezes a slice and writes a study\'s tasks and groups, which members cannot write',
   'public.console_study_save': 'writes a form and a study',
+  'public.console_study_spend': 'sums a study\'s earnings, which members may not read, without naming anyone',
+  'public.console_study_link_create': 'writes a link token\'s hash, which members cannot write',
+  'public.console_study_link_revoke': 'same',
+  'public.console_study_links': 'counts a link\'s visitors, which members may not read',
   'public.console_study_set_status': 'writes a study\'s status',
   'public.console_study_validate': 'selects across items, parts and fields after its own membership check',
   'public.desk_board': 'reads groups, assignments and holders\' addresses for a taker of the study',
   'public.desk_claim': 'takes a group and writes the caller\'s assignments, which takers cannot write',
+  'public.desk_link_open': 'reads a link by its token\'s hash and records the caller as its visitor, for a person who holds only the token',
+  'public.desk_link_peek': 'reads a live link\'s study by its token\'s hash for a visitor, who can read no table',
+  'public.desk_link_traits': 'writes the caller\'s own visit, which no client may write',
   'public.desk_media_grant': 'reads the task\'s parts and its dataset\'s connection for a taker of the study',
   'public.desk_queue': 'issues assignments and reads the parts and shown fields of the caller\'s tasks, never more',
   'public.desk_release': 'gives a group back',
@@ -88,7 +111,25 @@ const DEFINER: Record<string, string> = {
   'public.ops_org_add_domain': 'ours, service role only',
   'public.ops_migrate_counts': 'ours, service role only: counts a migrated study for the report',
   'public.ops_migrate_study': 'ours, service role only: writes a migrated study, its responses and their authors and times',
+  'public.ops_panel_member_approve': 'ours, service role only; our staff decide in staff_panel_decide (P1B-04)',
+  'public.ops_staff_add': 'ours, service role only: writes our staff list, in the private schema',
   'public.ops_org_create': 'ours, service role only',
+  'public.ops_setting_set': 'ours, service role only: writes a switch of the private schema (D-046)',
+  'public.reviewer_earnings': 'reads and matures the caller\'s earnings, which only triggers and functions write',
+  'public.reviewer_panel_join': 'reads a code by its hash and writes the caller into its panel, for a person who holds only the code',
+  'public.reviewer_panels': 'reads the caller\'s panels and their organizations\' names',
+  'public.reviewer_tasks': 'reads the studies of the caller\'s panels and counts their answers',
+  'public.reviewer_consent_accept': 'writes the caller\'s consent, which no client may write',
+  'public.reviewer_consent_withdraw': 'same; and deletes the caller\'s profile with the consent to it',
+  'public.reviewer_profile': 'reads the caller\'s account kind from auth.users with their profile and consents',
+  'public.reviewer_profile_save': 'writes the caller\'s profile, which no client may write',
+  'public.reviewer_request_delete': 'writes the caller\'s request',
+  'public.reviewer_whoami': 'reads the caller\'s own account row in auth.users: whether it is anonymous, its confirmed address',
+  'public.staff_panel_decide': 'writes a waiting panel member\'s state across organizations, for our staff only',
+  'public.staff_panel_requests': 'reads waiting panel members, their addresses and profile bands across organizations, for our staff only',
+  'public.staff_quality_decide': 'writes a flag\'s decision and voids its earning across organizations, for our staff only',
+  'public.staff_quality_queue': 'reads open flags with their studies, organizations and reviewers\' addresses, for our staff only',
+  'public.staff_whoami': 'reads our staff list for the caller',
   'public.share_media_ok': 'reads a link\'s report media and connection for a visitor holding a live link',
   'public.share_open': 'reads a sealed report and counts the opening for a visitor holding a live link',
 };
@@ -97,10 +138,19 @@ const DEFINER: Record<string, string> = {
 const PRIVATE_FOR_MEMBERS = ['has_role', 'is_member', 'is_storage_key', 'is_under_prefix', 'verified_email'];
 
 /** Public tables without `org_id`, and why. */
-const NOT_TENANT: Record<string, string> = { organizations: 'its own id is the organization' };
+const NOT_TENANT: Record<string, string> = {
+  organizations: 'its own id is the organization',
+  // A reviewer's own rows (D-046): a person's, not an organization's; each reads only their own.
+  consents: 'a person\'s acceptances of our texts',
+  reviewer_profiles: 'a person\'s self-declared profile',
+  reviewer_requests: 'a person\'s requests about their data',
+};
 
-/** `api` is a caller holding an organization key and nothing else (D-044). */
-const AUDIENCES = /^(console|desk|share|ops|api)_[a-z0-9_]+$/;
+/**
+ * `api` is a caller holding an organization key and nothing else (D-044); `reviewer` is the reviewer app and `staff` is
+ * Hakemli's own people (D-046).
+ */
+const AUDIENCES = /^(console|desk|share|ops|api|reviewer|staff)_[a-z0-9_]+$/;
 
 describe('the schema as a whole (docs/architecture/security.md, "Checklist for a change")', () => {
   it('turns row-level security on for every public table, and every tenant table has org_id', () =>
@@ -111,7 +161,7 @@ describe('the schema as a whole (docs/architecture/security.md, "Checklist for a
         from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'`);
       expect(tables.length).toBeGreaterThan(10);
       expect(tables.filter((table) => !table.rls).map((table) => table.name)).toEqual([]);
-      expect(tables.filter((table) => !table.tenant).map((table) => table.name)).toEqual(Object.keys(NOT_TENANT));
+      expect(tables.filter((table) => !table.tenant).map((table) => table.name).sort()).toEqual(Object.keys(NOT_TENANT).sort());
     }));
 
   it('gives the API roles nothing on a table but select, and a visitor not even that', () =>
@@ -142,7 +192,8 @@ describe('the schema as a whole (docs/architecture/security.md, "Checklist for a
       expect(functions.filter((f) => f.callers.includes('-')).map((f) => f.name)).toEqual([]);
       // A visitor holding an organization key: the api functions check the key themselves, and run what it asks as the
       // key's member (D-044).
-      expect(functions.filter((f) => f.callers.includes('anon')).map((f) => f.name).sort()).toEqual(['api_call', 'api_functions', 'api_open', 'share_media_ok', 'share_open']);
+      // And a visitor holding a public link's token, who may peek at what it opens (D-046).
+      expect(functions.filter((f) => f.callers.includes('anon')).map((f) => f.name).sort()).toEqual(['api_call', 'api_functions', 'api_open', 'desk_link_peek', 'share_media_ok', 'share_open']);
       expect(functions.filter((f) => f.name.startsWith('share_') && !f.callers.includes('anon')).map((f) => f.name)).toEqual([]);
       expect(functions.filter((f) => f.name.startsWith('ops_') && f.callers.includes('authenticated')).map((f) => f.name)).toEqual([]);
     }));

@@ -46,13 +46,15 @@ additional_redirect_urls = ["http://localhost:3030"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
-enable_anonymous_sign_ins = false
+# Anonymous sessions answer public links (D-046); the database admits them only while `public_tests` is open.
+enable_anonymous_sign_ins = true
 
 # Generous on a laptop, where one person signs in again and again.
 [auth.rate_limit]
 email_sent = 200
 sign_in_sign_ups = 200
 token_verifications = 200
+anonymous_users = 200
 
 [auth.email]
 enable_signup = true
@@ -67,5 +69,10 @@ subject = "Hakemli giriş kodunuz"
 content_path = "./infra/email/sign-in-code.html"
 
 [auth.email.template.magic_link]
+subject = "Hakemli giriş kodunuz"
+content_path = "./infra/email/sign-in-code.html"
+
+# An anonymous visitor who keeps their answers by taking an address confirms it with the same code (D-046).
+[auth.email.template.email_change]
 subject = "Hakemli giriş kodunuz"
 content_path = "./infra/email/sign-in-code.html"

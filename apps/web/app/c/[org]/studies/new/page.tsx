@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { getStudy, listDatasets } from '@hakemli/db';
+import { getStudy, listDatasets, listPanels } from '@hakemli/db';
 import { StudyEditor } from '@/components/studies/StudyEditor';
 import { orgPath } from '@/lib/paths';
 import { requireOrg } from '@/lib/session';
@@ -22,9 +22,9 @@ export default async function NewStudyPage({ params, searchParams }: { params: P
   const { from } = await searchParams;
   const { me, org } = await requireOrg(slug, { min: 'editor', next: orgPath(slug, 'studies', 'new') });
   const supabase = await serverSupabase();
-  const [datasets, source] = await Promise.all([listDatasets(supabase, org.id), from && STUDY_ID.test(from) ? getStudy(supabase, from) : Promise.resolve(null)]);
+  const [datasets, panels, source] = await Promise.all([listDatasets(supabase, org.id), listPanels(supabase, org.id), from && STUDY_ID.test(from) ? getStudy(supabase, from) : Promise.resolve(null)]);
   if (from && (!source || source.orgId !== org.id)) notFound();
   const t = await getTranslations('studies.editor');
   const spec = source ? { ...source.spec, name: t('copyName', { name: source.name }).slice(0, 120) } : null;
-  return <StudyEditor key={from ?? 'new'} org={org} viewer={me.userId} datasets={datasets} study={null} initialSpec={spec} />;
+  return <StudyEditor key={from ?? 'new'} org={org} viewer={me.userId} datasets={datasets} panels={panels} study={null} initialSpec={spec} />;
 }

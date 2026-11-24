@@ -92,6 +92,9 @@ const CONSOLE_PAGES: Record<string, { min: 'viewer' | 'editor' | 'admin' | 'owne
   'c/[org]/studies/new': { min: 'editor' },
   'c/[org]/studies/[id]': { min: 'viewer' },
   'c/[org]/reports': { min: 'viewer' },
+  // A panel's people are codes to everyone (D-046); editors make panels and codes, as the database says.
+  'c/[org]/panel': { min: 'viewer' },
+  'c/[org]/panel/[id]': { min: 'viewer' },
   'c/[org]/studies/[id]/results': { min: 'viewer' },
 };
 
@@ -156,6 +159,114 @@ describe('the desk pages', () => {
       for (const match of source.matchAll(/import (?:type )?\{([^}]*)\} from '@hakemli\/db'/g)) {
         const names = (match[1] ?? '').split(',').map((name) => name.trim().replace(/^type /, '')).filter(Boolean);
         for (const name of names) expect(DESK_READS, `${file}: ${name}`).toContain(name);
+      }
+    }
+  });
+});
+
+/**
+ * Every page of the reviewer app (D-046, docs/product/surfaces.md: `/r/...`). Its door is public; every other page asks
+ * for a person with an account itself, so a page moved out of the layout stays closed. A reviewer is no member: the
+ * reviewer app reads through the `reviewer_*` wrappers only, never a console function.
+ */
+const REVIEWER_PAGES: Record<string, 'door' | 'account'> = {
+  'r/giris': 'door',
+  'r/(app)': 'account',
+  'r/(app)/basla': 'account',
+  'r/(app)/kazanc': 'account',
+  'r/(app)/katil/[code]': 'account',
+  'r/(app)/profil': 'account',
+};
+const REVIEWER_READS = [
+  'DbError',
+  'reviewerWhoami',
+  'ReviewerMe',
+  'reviewerProfile',
+  'ReviewerProfile',
+  'saveProfile',
+  'acceptConsent',
+  'withdrawConsent',
+  'requestDeletion',
+  'joinPanel',
+  'JoinedPanel',
+  'myPanels',
+  'reviewerTasks',
+  'reviewerEarnings',
+];
+
+const reviewerPages = pageFiles(join(APP, 'r')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));
+const reviewerSources = [join(APP, 'r'), join(APP, '..', 'components', 'reviewer')].flatMap(sourceFiles);
+
+describe('the reviewer pages', () => {
+  it('are the ones listed here; the door needs no session and every other page asks for an account', () => {
+    expect(reviewerPages.map(({ page }) => page).sort()).toEqual(Object.keys(REVIEWER_PAGES).sort());
+    for (const { page, source } of reviewerPages) {
+      if (REVIEWER_PAGES[page] === 'door') expect(source, page).not.toMatch(/require(User|Reviewer|Org)\(/);
+      else expect(source, page).toMatch(/requireReviewer\(/);
+    }
+  });
+
+  it('read through the reviewer functions only', () => {
+    for (const { file, source } of reviewerSources) {
+      expect(source, file).not.toMatch(/requireOrg\(|serverSupabase\(\)\.rpc\('console_/);
+      for (const match of source.matchAll(/import (?:type )?\{([^}]*)\} from '@hakemli\/db'/g)) {
+        const names = (match[1] ?? '').split(',').map((name) => name.trim().replace(/^type /, '')).filter(Boolean);
+        for (const name of names) expect(REVIEWER_READS, `${file}: ${name}`).toContain(name);
+      }
+    }
+  });
+});
+
+/**
+ * A study's public link (D-046): `/t/<token>` needs no session and asks for none, so a visitor without an account gets
+ * in. It reads only what a link opens: the peek, the opening and an anonymous visitor's traits.
+ */
+const PUBLIC_TEST_PAGES = ['t/[token]'];
+const PUBLIC_TEST_READS = ['DbError', 'peekLink', 'openLink', 'setLinkTraits', 'LinkPeek'];
+
+describe('the public test pages', () => {
+  it('are the ones listed here, and none asks for a session or an organization', () => {
+    const pages = pageFiles(join(APP, 't')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));
+    expect(pages.map(({ page }) => page).sort()).toEqual([...PUBLIC_TEST_PAGES].sort());
+    for (const { page, source } of pages) expect(source, page).not.toMatch(/require(User|Reviewer|Org)\(/);
+  });
+
+  it('read through the link functions only', () => {
+    for (const { file, source } of [join(APP, 't'), join(APP, '..', 'components', 'public')].flatMap(sourceFiles)) {
+      for (const match of source.matchAll(/import (?:type )?\{([^}]*)\} from '@hakemli\/db'/g)) {
+        const names = (match[1] ?? '').split(',').map((name) => name.trim().replace(/^type /, '')).filter(Boolean);
+        for (const name of names) expect(PUBLIC_TEST_READS, `${file}: ${name}`).toContain(name);
+      }
+    }
+  });
+});
+
+/**
+ * Our own staff's screens (P1B-04): every page asks for one of our staff itself, so a page moved out of the layout stays
+ * closed, and reads through the staff functions only, never a console or reviewer function.
+ */
+const OPS_PAGES = ['ops', 'ops/kalite', 'ops/paneller'];
+const OPS_READS = ['DbError', 'qualityQueue', 'decideFlag', 'QualityFlag', 'panelRequests', 'decidePanelRequest', 'PanelRequest'];
+
+describe('the staff pages', () => {
+  const pages = pageFiles(join(APP, 'ops')).map((path) => ({ page: relative(APP, path).split(sep).slice(0, -1).join('/'), source: readFileSync(path, 'utf8') }));
+
+  it('are the ones listed here; each asks for our staff, or only redirects', () => {
+    expect(pages.map(({ page }) => page).sort()).toEqual([...OPS_PAGES].sort());
+    const layout = readFileSync(join(APP, 'ops', 'layout.tsx'), 'utf8');
+    expect(layout).toMatch(/requireStaff\(/);
+    for (const { page, source } of pages) {
+      if (/@hakemli\/db/.test(source)) expect(source, page).toMatch(/requireStaff\(/);
+      else expect(source, page).toMatch(/redirect\(opsPath\(/);
+    }
+  });
+
+  it('read through the staff functions only', () => {
+    for (const { file, source } of [join(APP, 'ops'), join(APP, '..', 'components', 'ops')].flatMap(sourceFiles)) {
+      expect(source, file).not.toMatch(/requireOrg\(|requireReviewer\(|\.rpc\('(console|reviewer)_/);
+      for (const match of source.matchAll(/import (?:type )?\{([^}]*)\} from '@hakemli\/db'/g)) {
+        const names = (match[1] ?? '').split(',').map((name) => name.trim().replace(/^type /, '')).filter(Boolean);
+        for (const name of names) expect(OPS_READS, `${file}: ${name}`).toContain(name);
       }
     }
   });
