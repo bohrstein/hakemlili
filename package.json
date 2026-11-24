@@ -19,6 +19,7 @@
     "local:org": "pnpm --filter @hakemli/db local:org",
     "local:switches": "pnpm --filter @hakemli/db local:switches",
     "local:staff": "pnpm --filter @hakemli/db local:staff",
+    "local:seed": "pnpm --filter @hakemli/db local:seed",
     "local:env": "bash scripts/local-env.sh"
   },
   "devDependencies": {
