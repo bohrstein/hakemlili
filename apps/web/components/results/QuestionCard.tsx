@@ -29,7 +29,7 @@ import {
   type Layout,
   type Question,
 } from '@hakemli/core';
-import { Button, Skeleton, Table, TBody, TD, TH, THead, TR, cn } from '@hakemli/ui';
+import { Badge, Button, Skeleton, Table, TBody, TD, TH, THead, TR, cn } from '@hakemli/ui';
 import { answerText, entriesToCsv, narrowTo, rowsToCsv, rowsToJson, type ResultsView } from '@/lib/results';
 import { Bars } from './Bars';
 import { DifferenceBar } from './DifferenceBar';
@@ -186,7 +186,7 @@ export function QuestionCard({
               loading={groups.loading}
               failed={groups.failed}
               top={top}
-              valueName={measure === 'mean' ? t('table.mean') : keyName(top.key)}
+              valueName={measure === 'mean' ? t('table.mean') : measure === 'win_rate' ? t('measure.win_rate', { variant: keyName(top.key) }) : keyName(top.key)}
               // More of an option the form marks bad is worse; so is a place further down a ranking.
               worseUp={measure === 'rank' || ((question.type === 'choice' || question.type === 'multi') && question.options.find((option) => option.key === top.key)?.tone === 'bad')}
               dimensionName={dimensionName}
@@ -646,27 +646,42 @@ function Breakdown({
             <TH>{dimensionName(by)}</TH>
             <TH numeric>{t('table.n')}</TH>
             {numbers && <TH numeric>{valueName}</TH>}
-            {numbers && <TH>{t('table.difference')}</TH>}
+            {/* The difference is from the whole: in points for a share, in the measure's own units otherwise. */}
+            {numbers && <TH>{plain ? t('table.difference') : t('table.differencePoints')}</TH>}
             <TH>
               <span className="sr-only">{t('table.actions')}</span>
             </TH>
           </tr>
         </THead>
         <TBody>
+          {/* The whole first, so each group's difference is read against a number on the page. */}
+          <TR className="bg-fill font-medium">
+            <TD>{t('table.overall')}</TD>
+            <TD numeric>{format.number(top.n)}</TD>
+            {numbers && <TD numeric>{notEnough(top.n) ? '–' : shown(top.value)}</TD>}
+            {numbers && <TD />}
+            <TD />
+          </TR>
           {compared.map(({ row, value, difference }) => {
             const group = row.group;
             const name = groupName(group[by]);
             return (
               <TR key={JSON.stringify(group)}>
                 <TD className={cn('max-w-[16rem] truncate', group[by] === null && 'text-muted')}>{name}</TD>
-                <TD numeric>
-                  <span className="inline-flex items-center gap-2">
-                    {directional(row.n) && !notEnough(row.n) && <span className="font-sans text-[0.75rem] text-muted">{t('directional')}</span>}
-                    {format.number(row.n)}
-                  </span>
-                </TD>
-                {/* A group of fewer than five answers shows no number and no difference. */}
-                {numbers && <TD numeric>{value === null || notEnough(row.n) ? '–' : shown(value)}</TD>}
+                <TD numeric>{format.number(row.n)}</TD>
+                {/* A group of fewer than five answers shows no number and no difference; under thirty, its number is tagged. */}
+                {numbers && (
+                  <TD numeric>
+                    {value === null || notEnough(row.n) ? (
+                      '–'
+                    ) : (
+                      <span className="inline-flex items-center gap-2">
+                        {shown(value)}
+                        {directional(row.n) && <Badge>{t('directional')}</Badge>}
+                      </span>
+                    )}
+                  </TD>
+                )}
                 {numbers && notEnough(row.n) && (
                   <TD>
                     <span className="text-[0.75rem] text-muted">{t('notEnough')}</span>

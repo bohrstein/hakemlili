@@ -79,7 +79,7 @@ function Choice({ question, value, keys, flipped, order, locked, dispatch }: Que
   // set, "2" is whatever item is shown second.
   const shown = typeof value === 'string' ? placeOf(value, order ?? (flipped ? 'ba' : 'ab')) : undefined;
   return (
-    <div role="radiogroup" aria-label={question.label} className={cn('grid gap-2', question.options.length > 2 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2')}>
+    <div role="radiogroup" aria-label={question.label} className={cn('grid gap-2', question.options.length > 2 ? 'grid-cols-2 @5xl:grid-cols-4' : 'grid-cols-2')}>
       {question.options.map((option) => {
         const chosen = shown === option.key;
         const caps = keys?.bindings.find((b) => b.option === option.key)?.keys;
@@ -120,7 +120,7 @@ function Named({ question, value, keys, order, locked, labels, dispatch }: Quest
   const wanted = itemsNamed(question, places.length);
   return (
     <div className="flex flex-col gap-1.5">
-      <div role="group" aria-label={question.label} className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div role="group" aria-label={question.label} className="grid grid-cols-2 gap-2 @5xl:grid-cols-4">
         {places.map((binding) => {
           const place = binding.option ?? '';
           const at = named.indexOf(itemOf(place, order ?? ''));
@@ -166,7 +166,7 @@ function Scores({ question, value, keys, order, item, locked, labels, dispatch }
   const places = (keys?.bindings ?? []).filter((binding) => binding.option !== undefined);
   return (
     <div className="flex flex-col gap-1.5">
-      <div role="group" aria-label={question.label} className="grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2">
+      <div role="group" aria-label={question.label} className="grid grid-cols-1 gap-x-6 gap-y-1 @5xl:grid-cols-2">
         {places.map((binding) => {
           const place = binding.option as string;
           const score = scores[itemOf(place, order ?? '')];

@@ -13,56 +13,56 @@
   "error": {
     "title": "Sayfa yüklenemedi",
     "body": "Bağlantıda ya da bizde bir sorun var. Tekrar deneyin.",
-    "retry": "Tekrar dene"
+    "retry": "Tekrar deneyin"
   },
   "preview": {
     "title": "Paylaşılan belge",
     "body": "Görmek için bu linki bir tarayıcıda açın."
   },
   "snapshot": {
-    "frozen": "{date} tarihinde donduruldu. Sonradan gelen yanıtlar bu sayfayı değiştirmez.",
-    "by": "Kırılım: {name}",
-    "filters": "Süzgeç: {list}",
+    "frozen": "{date} tarihinde kaydedildi. Sonradan gelen cevaplar bu sayfayı değiştirmez.",
+    "by": "Gruplama: {name}",
+    "filters": "Filtre: {list}",
     "question": "Soru {number}",
-    "noAnswers": "Bu soruya yanıt yok.",
-    "directional": "yön gösterir",
-    "directionalNote": "{n, plural, other {# yanıt}}: kesin sonuç için az, yalnızca yön gösterir.",
+    "noAnswers": "Bu soruya cevap yok.",
+    "directional": "az veri",
+    "directionalNote": "{n, plural, other {# cevap}}: kesin bir sonuç için az.",
     "measure": {
-      "win_rate": "{variant} tercih edildi",
+      "win_rate": "{variant} daha çok seçildi",
       "share": "{option}",
       "frequency": "{label}",
       "mean": "ortalama, {max} üzerinden",
-      "list": "yanıt",
+      "list": "cevap",
       "rank": "{variant} · ortalama sıra",
       "best_worst": "{variant} · en iyi–en kötü puanı",
       "scores": "{variant} · ortalama puan"
     },
     "detail": {
-      "win_rate": "±{half} puan · {n, plural, other {# karşılaştırma}} · %95 güven",
-      "share": "±{half} puan · {n, plural, other {# yanıt}} · %95 güven",
-      "frequency": "{n, plural, other {# yanıtın}} içinde · ±{half} puan",
-      "mean": "±{half} · {n, plural, other {# yanıt}} · %95 güven",
-      "rank": "±{half} · {n, plural, other {# sıralama}} · %95 güven",
-      "best_worst": "±{half} · {n, plural, other {# yanıt}} · %95 güven · −1 ile +1 arası",
-      "scores": "±{half} · {n, plural, other {# yanıt}} · %95 güven · 100 üzerinden"
+      "win_rate": "±{half} puan hata payı · {n, plural, other {# karşılaştırma}}",
+      "share": "±{half} puan hata payı · {n, plural, other {# cevap}}",
+      "frequency": "{n, plural, other {# cevabın}} içinde · ±{half} puan hata payı",
+      "mean": "±{half} hata payı · {n, plural, other {# cevap}}",
+      "rank": "±{half} hata payı · {n, plural, other {# sıralama}}",
+      "best_worst": "±{half} hata payı · {n, plural, other {# cevap}} · −1 ile +1 arası",
+      "scores": "±{half} hata payı · {n, plural, other {# cevap}} · 100 üzerinden"
     },
     "draw": "Berabere",
-    "ranking": "Sıralama (Bradley-Terry)",
-    "strength": "Güç",
+    "ranking": "Genel sıralama",
+    "strength": "Üstünlük puanı",
     "winRate": "Kazanma oranı",
     "range": "{low}–{high}",
     "labels": "Etiketler",
     "distribution": "Dağılım",
-    "n": "Yanıt",
-    "difference": "Fark",
+    "n": "Cevap",
+    "difference": "Genele göre fark",
     "mean": "Ortalama",
     "empty": "boş",
     "dimensions": {
-      "variant": "Varyant",
-      "import": "Parti"
+      "variant": "Sürüm",
+      "import": "Yükleme"
     },
-    "footer": "Her sayının yanında kaç yanıta dayandığı ve %95 güven aralığı yazar; 30 yanıttan azı yalnızca yön gösterir.",
-    "variant": "Varyant",
+    "footer": "Her sayının yanında kaç cevaba dayandığı ve hata payı yazar. 30’dan az cevaba dayanan sayılar “az veri” ile işaretlidir.",
+    "variant": "Sürüm",
     "meanPlace": "Ortalama sıra",
     "firstPlace": "Birinci seçilme",
     "duels": "İkili karşılaşmada kazanma",
@@ -72,20 +72,20 @@
     "medianScore": "Medyan",
     "againstReference": "Referansa göre fark",
     "hiddenReference": "gizli referans",
-    "referenceHigh": "Gizli referansa {n, plural, other {# yanıtın}} {high} tanesinde 90 ve üstü verildi ({share}).",
-    "notEnough": "yeterli veri yok",
-    "notEnoughNote": "{n, plural, other {# yanıt}}: bir sayı göstermek için en az 5 yanıt gerekir.",
-    "notSignificant": "fark anlamlı değil",
-    "notSignificantNote": "Önde olanın güven aralığı yarıyı da içeriyor: bu fark tesadüf olabilir.",
+    "referenceHigh": "Gizli referansa {n, plural, other {# cevabın}} {high} tanesinde 90 ve üstü verildi ({share}).",
+    "notEnough": "çok az cevap",
+    "notEnoughNote": "{n, plural, other {# cevap}}: bir sayı göstermek için en az 5 cevap gerekir.",
+    "notSignificant": "belirgin fark yok",
+    "notSignificantNote": "Öndekinin hata payı yüzde 50’yi de içine alıyor: bu fark şans eseri olabilir.",
     "together": "Birlikte seçilenler",
     "agreement": {
-      "title": "Reviewer uyumu:",
-      "level": "α {alpha} · {level} · {units} görevde iki ve üstü yanıt",
-      "few": "α {alpha} · {units} görevde iki ve üstü yanıt; bir değerlendirme için en az {min} görev gerekir",
-      "same": "{units} görevde bütün yanıtlar aynı; uyum ölçülemez",
+      "title": "Hakemler arası uyum:",
+      "level": "α {alpha} · {level} · birden çok cevabı olan {units} görev",
+      "few": "α {alpha} · birden çok cevabı olan {units} görev; ölçmek için en az {min} görev gerekir",
+      "same": "{units} görevde bütün cevaplar aynı; uyum ölçülemez",
       "levels": {
         "high": "yüksek",
-        "tentative": "kabul edilebilir",
+        "tentative": "orta",
         "low": "düşük"
       },
       "note": "Krippendorff alfa: 1 tam uyum, 0 tesadüfün vereceği kadar. 0,8 ve üstüne güvenilir, 0,667 ile 0,8 arası ihtiyatlı sonuç verir."
@@ -132,9 +132,13 @@
       },
       "participant": {
         "member": "Şirket üyesi",
-        "reviewer": "Reviewer",
+        "reviewer": "Hakem",
         "anonymous": "Hesapsız"
       }
-    }
+    },
+    "overall": "Tümü",
+    "differencePoints": "Genele göre fark (puan)",
+    "order": "Sıralama",
+    "scoresTitle": "Puanlar"
   }
 }

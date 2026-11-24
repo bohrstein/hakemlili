@@ -68,7 +68,7 @@ function placesOf(layout: Layout, items: StageItems): Side[] {
 
 /** The grid a set is laid out on: two across up to four items, three up to six, four beyond; a phone keeps to two. */
 /** A set's grid from a tablet up; below that it slides. */
-const SET_GRID: Record<number, string> = { 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2', 5: 'sm:grid-cols-3', 6: 'sm:grid-cols-3', 7: 'sm:grid-cols-4', 8: 'sm:grid-cols-4' };
+const SET_GRID: Record<number, string> = { 3: '@xl:grid-cols-3', 4: '@xl:grid-cols-2', 5: '@xl:grid-cols-3', 6: '@xl:grid-cols-3', 7: '@xl:grid-cols-4', 8: '@xl:grid-cols-4' };
 
 /**
  * The media of one task, fitted to the room it is given (it never makes the page scroll): one item, a pair or a set, an
@@ -267,10 +267,12 @@ export function MediaStage({ layout, items, marks, active, reference, inputs = [
   const shownInput = overlay === null ? null : inputs[overlay];
 
   return (
-    <div className={cn('flex h-full min-h-0 flex-col gap-4 lg:flex-row', className)}>
+    // The stage is laid out by its own width, not the window's: the same in a page's column as full screen.
+    <div className={cn('@container h-full min-h-0', className)}>
+    <div className="flex h-full min-h-0 flex-col gap-4 @5xl:flex-row">
       {reference && (
         // Above the items on a phone or a tablet, a reference keeps to a share of the height: the items are judged.
-        <div className="flex max-h-[25%] min-h-0 shrink-0 flex-col sm:max-h-[30%] lg:max-h-none lg:w-[26%]">
+        <div className="flex max-h-[25%] min-h-0 shrink-0 flex-col @xl:max-h-[30%] @5xl:max-h-none @5xl:w-[26%]">
           <Frame caption={labels.reference}>{aside(reference)}</Frame>
         </div>
       )}
@@ -279,7 +281,7 @@ export function MediaStage({ layout, items, marks, active, reference, inputs = [
       <div
         className={cn(
           'min-h-0 flex-1 gap-4',
-          !pair ? 'grid grid-cols-1' : cn('flex snap-x snap-mandatory overflow-x-auto sm:grid sm:overflow-visible', duo ? 'sm:grid-cols-2' : cn('sm:auto-rows-fr', SET_GRID[sides.length])),
+          !pair ? 'grid grid-cols-1' : cn('flex snap-x snap-mandatory overflow-x-auto @xl:grid @xl:overflow-visible', duo ? '@xl:grid-cols-2' : cn('@xl:auto-rows-fr', SET_GRID[sides.length])),
         )}
       >
         {sides.map((side, place) => {
@@ -287,7 +289,7 @@ export function MediaStage({ layout, items, marks, active, reference, inputs = [
           return (
             <Frame
               key={side}
-              className={pair ? 'w-[85%] shrink-0 snap-center sm:w-auto' : undefined}
+              className={pair ? 'w-[85%] shrink-0 snap-center @xl:w-auto' : undefined}
               // The item being answered is marked; without one (a ranking), every item that has its word is.
               marked={(pair && modality === 'audio' && audible === side) || (active !== undefined ? active === side : Boolean(marks?.[side]))}
               caption={
@@ -308,7 +310,7 @@ export function MediaStage({ layout, items, marks, active, reference, inputs = [
       </div>
       {/* On a phone the inputs keep to a short strip under the items; the full view is one key (I) or tap away. */}
       {inputs.length > 0 && (
-        <aside aria-label={labels.inputs} className="flex max-h-16 min-h-0 shrink-0 flex-col gap-3 overflow-y-auto sm:max-h-28 lg:max-h-none lg:w-72">
+        <aside aria-label={labels.inputs} className="flex max-h-16 min-h-0 shrink-0 flex-col gap-3 overflow-y-auto @xl:max-h-28 @5xl:max-h-none @5xl:w-72">
           {inputs.map((input, index) => (
             <section key={`${input.role}-${index}`} className="flex flex-col gap-1.5">
               <h3 className="flex items-center justify-between gap-2 font-mono text-[0.75rem] text-muted">
@@ -352,6 +354,7 @@ export function MediaStage({ layout, items, marks, active, reference, inputs = [
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

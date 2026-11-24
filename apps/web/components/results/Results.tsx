@@ -5,31 +5,29 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { SEGMENT_KEYS, hasRole, segmentOf, type InsightDimension } from '@hakemli/core';
+import { SEGMENT_KEYS, hasRole, measuresFor, segmentOf, type InsightDimension, type InsightMeasure } from '@hakemli/core';
 import { getDataset, listFields, type Membership, type StudyRecord } from '@hakemli/db';
-import { ArrowLeftIcon, Button, Field, Select, XIcon } from '@hakemli/ui';
-import { StudyStatus } from '@/components/studies/StudyStatus';
-import { StudyTabs } from '@/components/studies/StudyTabs';
-import { usePresetName } from '@/components/studies/words';
-import { orgPath } from '@/lib/paths';
+import { Button, EmptyState, Field, Select, XIcon, buttonClass } from '@hakemli/ui';
+import { deskPath } from '@/lib/paths';
 import { readView, viewSearch, type ResultsView } from '@/lib/results';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { FreezeDialog } from './FreezeDialog';
 import { Leads } from './Leads';
 import { QuestionCard } from './QuestionCard';
 import { useSegmentWords } from './segmentWords';
+import { useInsight } from './useInsight';
 
 const without = (filters: ResultsView['filters'], dimension: InsightDimension): ResultsView['filters'] =>
   Object.fromEntries(Object.entries(filters).filter(([key]) => key !== dimension));
 
 /**
- * A study's results (docs/product/insights.md, "The page"): one card per question of the form, in its order, under one
- * breakdown control and the filters. The view lives in the address, so a view is a link.
+ * A study's results (docs/product/insights.md, "The page"), the page a study opens on: one card per question of the form,
+ * in its order, under one breakdown control and the filters. The view lives in the address, so a view is a link. Before
+ * the first answer there is nothing to break down: the page says so, with the way to the desk where there is one.
  */
 export function Results({ org, study }: { org: Membership; study: StudyRecord }) {
   const t = useTranslations('results');
   const tOverview = useTranslations('studies.overview');
-  const presetName = usePresetName();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -80,26 +78,28 @@ export function Results({ org, study }: { org: Membership; study: StudyRecord })
   ].join(' · ');
   const bySegment = (view.by !== null && segmentOf(view.by) !== null) || filters.some(([dimension]) => segmentOf(dimension) !== null);
 
+  // No answer to the first question with no filter: no answers at all (the same query as the frame's count).
+  const first = study.form.questions[0];
+  const [firstMeasure] = (first ? measuresFor(first, study.form.layout) : []) as InsightMeasure[];
+  const answered = useInsight(first && firstMeasure ? { study: study.id, question: first.key, measure: firstMeasure, filters: {} } : null);
+  if (answered.raw && (answered.raw[0]?.n ?? 0) === 0) {
+    const desk = internal && (study.status === 'published' || study.status === 'paused');
+    return (
+      <EmptyState
+        title={t('emptyTitle')}
+        action={
+          desk ? (
+            <Link href={deskPath(study.id)} className={buttonClass({ variant: 'secondary' })}>
+              {tOverview('desk')}
+            </Link>
+          ) : undefined
+        }
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4">
-        <Link href={orgPath(org.slug, 'studies')} className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm text-muted hover:text-ink">
-          <ArrowLeftIcon aria-hidden className="size-4" />
-          {tOverview('back')}
-        </Link>
-        <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="type-title break-words text-ink">{study.name}</h1>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-            <StudyStatus status={study.status} />
-            <span aria-hidden>·</span>
-            <span>{presetName(study.form.preset)}</span>
-            <span aria-hidden>·</span>
-            <span>{study.dataset.name}</span>
-          </p>
-        </div>
-        <StudyTabs org={org.slug} study={study.id} current="results" />
-      </div>
-
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
           <Field label={t('breakdown')} className="w-full sm:w-72">
@@ -149,7 +149,6 @@ export function Results({ org, study }: { org: Membership; study: StudyRecord })
             </div>
           )}
         </div>
-        <p className="max-w-[70ch] text-[0.8125rem] text-muted">{t('lead')}</p>
       </div>
 
       <FreezeDialog open={freezing} onClose={() => setFreezing(false)} org={org.slug} study={{ id: study.id, name: study.name }} view={view} viewText={viewText} />

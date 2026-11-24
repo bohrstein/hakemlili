@@ -427,7 +427,7 @@
     "add": "Veri seti oluştur",
     "empty": {
       "title": "Henüz veri seti yok",
-      "body": "Bir veri seti oluşturun ve manifestinizi içe aktarın. Öğeler burada önizlenir."
+      "body": "Bir veri seti oluşturun ve manifestinizi içe aktarın. Çıktılar burada önizlenir."
     },
     "noConnection": {
       "title": "Önce bir bağlantı ekleyin",
@@ -438,7 +438,7 @@
       "label": "Veri setleri",
       "name": "Ad",
       "connection": "Bağlantı",
-      "items": "Öğe",
+      "items": "Çıktı",
       "lastImport": "Son içe aktarma",
       "never": "Henüz yok"
     },
@@ -457,19 +457,19 @@
     },
     "detail": {
       "back": "Veri setleri",
-      "items": "{count, plural, =0 {Öğe yok} other {# öğe}}",
+      "items": "{count, plural, =0 {Çıktı yok} other {# çıktı}}",
       "tabs": {
         "label": "Veri seti",
-        "items": "Öğeler",
+        "items": "Çıktılar",
         "fields": "Alanlar",
-        "slices": "Dilimler",
+        "slices": "Veri seçimleri",
         "imports": "İçe aktarmalar",
-        "variants": "Varyantlar"
+        "variants": "Sürümler"
       }
     },
     "import": {
       "title": "İçe aktar",
-      "lead": "Manifest, her satırı bir öğe olan bir JSON Lines dosyasıdır. Aynı kimlikle yeniden gelen öğe güncellenir, ikinci kez eklenmez.",
+      "lead": "Manifest, her satırı bir çıktı olan bir JSON Lines dosyasıdır. Aynı kimlikle yeniden gelen çıktı güncellenir, ikinci kez eklenmez.",
       "source": "Manifestin yeri",
       "upload": "Bilgisayarımda",
       "bucket": "Bucket'ta",
@@ -498,7 +498,7 @@
         "not_configured": "Bu sunucuda bucket erişimi kurulu değil. Dosyayı bilgisayarınızdan yükleyin.",
         "access_denied": "Bucket bu dosyayı okumamıza izin vermedi. Bağlantı kontrolünü çalıştırın.",
         "unreadable": "Manifest okunamadı. Tekrar deneyin.",
-        "stopped": "İçe aktarma yarıda kaldı. Yeniden başlatabilirsiniz: gelen öğeler güncellenir, çoğalmaz."
+        "stopped": "İçe aktarma yarıda kaldı. Yeniden başlatabilirsiniz: gelen çıktılar güncellenir, çoğalmaz."
       }
     },
     "counts": {
@@ -510,8 +510,8 @@
     },
     "blind": {
       "title": "Kör çalışma uyarısı",
-      "short": "{count, plural, other {# yolda varyant adı geçiyor}}",
-      "body": "{count, plural, other {# dosya yolunda}} bir varyant adı geçiyor. Değerlendirici bağlantıda bu adı görebilir; dosyaları kendi bucket'ınızda nötr adlara kopyalayıp manifesti oraya yönlendirin.",
+      "short": "{count, plural, other {# yolda sürüm adı geçiyor}}",
+      "body": "{count, plural, other {# dosya yolunda}} bir sürüm adı geçiyor. Hakem bu adı görebilir; dosyaları kendi bucket'ınızda nötr adlara kopyalayıp manifesti oraya yönlendirin.",
       "watermark": "Çıktılarda modeli ele veren bir filigran ya da logo da kör çalışmayı bozar."
     },
     "imports": {
@@ -545,7 +545,7 @@
         "too_long": "Değer çok uzun",
         "bad_value": "Değer kabul edilmiyor",
         "duplicate_id": "Bu kimlik aynı içe aktarmada daha önce geldi",
-        "type_mismatch": "Değer alanın türüne uymuyor; öğe yine de alındı",
+        "type_mismatch": "Değer alanın türüne uymuyor; çıktı yine de alındı",
         "no_source": "Kuruluşun hiçbir bağlantısı bu adresi kapsamıyor; bu bucket ve klasör için bir bağlantı ekleyin"
       }
     },
@@ -559,12 +559,12 @@
       "visibilityOf": "{key} alanı değerlendiriciye",
       "values": "Farklı değer",
       "state": "Durum",
-      "dimension": "Kırılım",
+      "dimension": "Gruplama",
       "confirmed": "Onaylı",
       "guessed": "Tahmin",
       "save": "Alanları onayla",
       "saved": "Alanlar onaylandı",
-      "empty": "Henüz alan yok. fields taşıyan öğeler içe aktarıldığında burada görünür.",
+      "empty": "Henüz alan yok. fields taşıyan çıktılar içe aktarıldığında burada görünür.",
       "types": {
         "text": "Metin",
         "number": "Sayı",
@@ -579,34 +579,34 @@
       }
     },
     "items": {
-      "label": "Öğeler",
+      "label": "Çıktılar",
       "empty": {
-        "title": "Henüz öğe yok",
-        "body": "Manifestinizi içe aktarın; öğeler çıktıları ve girdileriyle burada önizlenir."
+        "title": "Henüz çıktı yok",
+        "body": "Manifestinizi içe aktarın; çıktılar girdileriyle birlikte burada önizlenir."
       },
-      "case": "Vaka",
-      "variant": "Varyant",
+      "case": "Girdi",
+      "variant": "Sürüm",
       "output": "Çıktı",
       "inputs": "Girdiler",
       "noOutput": "Çıktı yok",
       "more": "Daha fazla göster",
-      "shown": "{shown} / {total} öğe gösteriliyor",
+      "shown": "{shown} / {total} çıktı gösteriliyor",
       "open": "Dosyayı aç",
       "failed": "Dosya açılamadı. Bağlantı kontrolünü çalıştırın.",
       "textFile": "Metin dosyası"
     },
     "slices": {
-      "lead": "Dilim, veri setinin süzülmüş ya da örneklenmiş bir parçasıdır. Taslakken tanımı değişebilir; dondurulunca öğe listesi kalıcı olur ve çalışmalar o listeyi kullanır.",
-      "add": "Dilim oluştur",
+      "lead": "Veri seçimi, veri setinin filtrelenmiş ya da örneklenmiş bir parçasıdır. Taslakken değişebilir; sabitlenince çıktı listesi kalıcı olur ve çalışmalar o listeyi kullanır.",
+      "add": "Veri seçimi oluştur",
       "empty": {
-        "title": "Henüz dilim yok",
-        "body": "Bir çalışma için veri setinin bir parçasını seçin: alanlara, varyantlara ya da partilere göre süzün, isterseniz örnekleyin."
+        "title": "Henüz veri seçimi yok",
+        "body": "Bir çalışma için veri setinin bir parçasını seçin: alanlara, sürümlere ya da yüklemelere göre filtreleyin, isterseniz örnekleyin."
       },
       "table": {
-        "label": "Dilimler",
+        "label": "Veri seçimleri",
         "name": "Ad",
         "state": "Durum",
-        "items": "Öğe",
+        "items": "Çıktı",
         "created": "Oluşturuldu",
         "actions": "İşlemler"
       },
@@ -615,64 +615,64 @@
       "edit": "Düzenle",
       "freeze": "Dondur",
       "remove": "Sil",
-      "showItems": "Öğeler",
+      "showItems": "Çıktılar",
       "freezeDialog": {
-        "title": "{name} dondurulsun mu?",
-        "body": "Şu an seçtiği {count, plural, other {# öğe}} dilimin kalıcı listesi olur. Sonra gelen öğeler eklenmez, tanım değiştirilemez.",
+        "title": "{name} sabitlensin mi?",
+        "body": "Şu an seçilen {count, plural, other {# çıktı}} kalıcı liste olur. Sonra gelen çıktılar eklenmez, seçim değiştirilemez.",
         "confirm": "Dondur"
       },
       "removeDialog": {
         "title": "{name} silinsin mi?",
-        "body": "Dilim ve öğe listesi silinir; öğelerin kendisi veri setinde kalır.",
+        "body": "Veri seçimi ve çıktı listesi silinir; çıktıların kendisi veri setinde kalır.",
         "confirm": "Sil"
       },
       "itemsDialog": {
-        "title": "{name}: öğeler",
-        "description": "Dilimdeki sırasıyla, ilk 200 öğe."
+        "title": "{name}: çıktılar",
+        "description": "Seçimdeki sırasıyla, ilk 200 çıktı."
       },
       "dialog": {
-        "titleNew": "Yeni dilim",
-        "titleEdit": "Dilimi düzenle",
+        "titleNew": "Yeni veri seçimi",
+        "titleEdit": "Veri seçimini düzenle",
         "name": "Ad",
         "filters": "Alanlar",
         "filtersHint": "Bir alanda seçilen değerlerden biri yeterli; birden çok alan seçilirse hepsi uymalı.",
-        "variants": "Varyantlar",
-        "imports": "Partiler",
+        "variants": "Sürümler",
+        "imports": "Yüklemeler",
         "sample": "Örneklem al",
         "sampleSize": "Örneklem büyüklüğü",
-        "seed": "Tohum",
-        "seedHint": "Aynı tohum aynı örneklemi verir. Vakalar birlikte seçilir.",
-        "perVariant": "Her varyanttan bu kadar",
+        "seed": "Karıştırma anahtarı",
+        "seedHint": "Aynı anahtar aynı örneği verir. Aynı girdinin çıktıları birlikte seçilir.",
+        "perVariant": "Her sürümden bu kadar",
         "ids": "Kimlik listesi",
-        "idsHint": "Her satıra bir öğe kimliği. Verilirse diğer süzgeçler yok sayılır.",
-        "preview": "{count, plural, =0 {Hiçbir öğe seçilmiyor} other {# öğe seçiliyor}}",
+        "idsHint": "Her satıra bir çıktı kimliği. Verilirse diğer filtreler yok sayılır.",
+        "preview": "{count, plural, =0 {Hiçbir çıktı seçilmiyor} other {# çıktı seçiliyor}}",
         "previewMissing": "{count, plural, other {# kimlik}} veri setinde yok",
-        "previewFirst": "İlk öğeler",
+        "previewFirst": "İlk çıktılar",
         "checking": "Sayılıyor",
         "saveDraft": "Taslak olarak kaydet",
-        "saveFreeze": "Kaydet ve dondur",
+        "saveFreeze": "Kaydet ve sabitle",
         "none": "Seçilecek değer yok"
       },
       "problems": {
         "invalid": "Tanım geçerli değil; süzgeçleri kontrol edin.",
-        "frozen": "Dondurulmuş dilim değiştirilemez.",
-        "empty": "Dilim hiçbir öğe seçmiyor; dondurulamaz.",
-        "taken": "Bu veri setinde bu adda bir dilim var.",
+        "frozen": "Sabitlenmiş veri seçimi değiştirilemez.",
+        "empty": "Bu seçim hiçbir çıktı içermiyor; sabitlenemez.",
+        "taken": "Bu veri setinde bu adda bir veri seçimi var.",
         "name": "Bir ad yazın, en çok 80 karakter."
       },
       "done": {
-        "saved": "Dilim kaydedildi",
-        "frozen": "Dilim donduruldu: {count, plural, other {# öğe}}",
-        "removed": "Dilim silindi"
+        "saved": "Veri seçimi kaydedildi",
+        "frozen": "Veri seçimi sabitlendi: {count, plural, other {# çıktı}}",
+        "removed": "Veri seçimi silindi"
       }
     },
     "variants": {
-      "title": "Çalışmalara göre varyantlar",
-      "lead": "Bu veri setinin yayınlanmış son çalışmaları yan yana: her çalışma ilk sorusunun ölçüsüyle okunur, her sütunun en iyisi koyu yazılır. Boş hücre, o çalışmanın göstermediği varyanttır.",
+      "title": "Çalışmalara göre sürümler",
+      "lead": "Bu veri setinin yayınlanmış son çalışmaları yan yana: her çalışma ilk sorusunun ölçüsüyle okunur, her sütunun en iyisi koyu yazılır. Boş hücre, o çalışmanın göstermediği sürümdür.",
       "none": "Bu veri setinin yayınlanmış bir çalışması yok.",
       "loading": "Çalışmalar okunuyor…",
-      "variant": "Varyant",
-      "n": "{n} yanıt",
+      "variant": "Sürüm",
+      "n": "{n} cevap",
       "measures": {
         "win_rate": "kazanma oranı",
         "share": "seçilme payı",
@@ -743,16 +743,16 @@
       "faster": "Hızlandır",
       "enter": "Yazmaya başla",
       "submit": "Gönder",
-      "rank": "Öğeleri en iyiden başlayarak sırala; sonuncusu kendiliğinden yerleşir",
+      "rank": "Çıktıları en iyiden başlayarak sırala; sonuncusu kendiliğinden yerleşir",
       "ends": "İlk basılan en iyi, ikincisi en kötü",
-      "items": "Numaralı öğeye geç",
-      "nextItem": "Sonraki öğe; sonuncudan sonra devam"
+      "items": "Numaralı çıktıya geç",
+      "nextItem": "Sonraki çıktı; sonuncudan sonra devam"
     },
     "place": "{place}.",
     "nextNamed": "Sıradaki: {what}",
     "startOver": "Baştan başla",
-    "itemScore": "{place}. öğenin puanı",
-    "item": "{place}. öğe"
+    "itemScore": "{place}. çıktının puanı",
+    "item": "{place}. çıktı"
   },
   "deskBoard": {
     "lead": "Bir grup al, bitir, sonrakine geç. Kaldığın yer saklanır.",
@@ -809,16 +809,16 @@
   },
   "studies": {
     "title": "Çalışmalar",
-    "lead": "Bir dilim, bir form ve bir kitle birlikte yayınlanır.",
+    "lead": "Hangi çıktıların, hangi formla, kimler tarafından değerlendirileceğini seçip yayınlayın.",
     "add": "Yeni çalışma",
     "empty": {
       "title": "Henüz çalışma yok",
-      "body": "Bir veri setinden öğeleri seçin, reviewer'ın ne yapacağını belirleyin ve görevleri yayınlayın.",
+      "body": "Bir veri setinden çıktıları seçin, hakemin ne yapacağını belirleyin ve görevleri yayınlayın.",
       "bodyViewer": "Çalışmaları owner, admin ya da editor rolündeki üyeler kurar. Kurulduklarında burada görünürler."
     },
     "noData": {
       "title": "Önce veri gerekiyor",
-      "body": "Bir çalışma, bir veri setinin öğeleri üzerine kurulur. Veri setine öğe aktarınca buradan devam edin.",
+      "body": "Bir çalışma, bir veri setinin çıktıları üzerine kurulur. Veri setine çıktı aktarınca buradan devam edin.",
       "action": "Veri setlerine git"
     },
     "filter": {
@@ -852,11 +852,11 @@
     },
     "presets": {
       "binary": {
-        "name": "İkili karar",
-        "hint": "İyi mi, kötü mü"
+        "name": "İyi / Kötü",
+        "hint": "Çıktı iyi mi, kötü mü"
       },
       "classify": {
-        "name": "Sınıflandırma",
+        "name": "Kategori seç",
         "hint": "Seçeneklerden biri"
       },
       "tags": {
@@ -864,11 +864,11 @@
         "hint": "Dikkat çekenleri işaretle"
       },
       "rating": {
-        "name": "Puanlama",
+        "name": "Puan ver",
         "hint": "1-5 ya da 1-7 arası bir puan"
       },
       "rubric": {
-        "name": "Ölçütlerle puan",
+        "name": "Ölçütlere göre puan",
         "hint": "Her ölçüte ayrı puan"
       },
       "checklist": {
@@ -877,26 +877,26 @@
       },
       "comment": {
         "name": "Serbest yorum",
-        "hint": "Reviewer yazar"
+        "hint": "Hakem yazar"
       },
       "real_or_generated": {
-        "name": "Gerçek mi, üretilmiş mi",
+        "name": "Gerçek mi, yapay mı?",
         "hint": "Hangisinin gerçek olduğunu bul"
       },
       "ab": {
-        "name": "A/B",
+        "name": "Hangisi daha iyi?",
         "hint": "İki çıktıdan hangisi daha iyi"
       },
       "ab_tie": {
-        "name": "A/B, eşit ve ikisi de kötü",
-        "hint": "Karar vermek zorunda bırakmaz"
+        "name": "Hangisi daha iyi? (eşit ya da ikisi de kötü)",
+        "hint": "Hakem kararsız kalabilir"
       },
       "ab_graded": {
-        "name": "Dereceli A/B",
-        "hint": "Ne kadar daha iyi, 1-7"
+        "name": "Hangisi, ne kadar daha iyi?",
+        "hint": "1-7 arası"
       },
       "ab_criteria": {
-        "name": "Ölçüt başına A/B",
+        "name": "Her ölçütte hangisi daha iyi?",
         "hint": "Her ölçütte ayrı seçim"
       },
       "ref_rating": {
@@ -904,12 +904,12 @@
         "hint": "Referansla karşılaştırarak puanla"
       },
       "ref_closer": {
-        "name": "Referansa yakınlık",
-        "hint": "Hangisi referansa daha yakın"
+        "name": "Hangisi referansa daha yakın?",
+        "hint": "İki çıktı, yanında referans"
       },
       "slider": {
-        "name": "Sürekli puan",
-        "hint": "0 ile 100 arasında bir puan"
+        "name": "0-100 arası puan",
+        "hint": "Kaydırarak puan"
       },
       "best_of_n": {
         "name": "En iyisini seç",
@@ -920,11 +920,11 @@
         "hint": "Çıktıları en iyiden en kötüye sırala"
       },
       "best_worst": {
-        "name": "En iyi ve en kötü",
+        "name": "En iyiyi ve en kötüyü seç",
         "hint": "Birkaç çıktıdan en iyisi ve en kötüsü"
       },
       "multi_ref": {
-        "name": "Referansa göre çoklu puan",
+        "name": "Referansa göre puanlar",
         "hint": "Her çıktıyı referansla karşılaştırıp 0-100 puanla"
       }
     },
@@ -940,72 +940,70 @@
         "duplicate": "İki kez yazılmış.",
         "duplicate_key": "Bu anahtar başka bir yerde de var.",
         "reserved_key": "Bu anahtar ayrılmış.",
-        "fixed_by_preset": "Hazır form bunun değişmesine izin vermiyor.",
+        "fixed_by_preset": "Seçilen form bunun değişmesine izin vermiyor.",
         "key_conflict": "Bu etikete boş bir tuş harfi kalmadı. Adını değiştirin.",
         "not_found": "Bulunamadı.",
-        "not_frozen": "Dilim henüz dondurulmamış. Önce veri setinin sayfasında dondurun."
+        "not_frozen": "Veri seçimi henüz sabitlenmemiş. Önce veri setinin sayfasında sabitleyin."
       },
       "places": {
         "name": "Ad",
-        "language": "Form dili",
+        "language": "Formun dili",
         "dataset": "Veri seti",
-        "slice": "Dilim",
+        "slice": "Veri seçimi",
         "form": "Form",
-        "pairing": "Eşleştirme",
-        "audience": "Kitle",
-        "responses_per_task": "Görev başına yanıt",
-        "response_mode": "Karar modu",
-        "grouping": "Gruplar",
-        "seed": "Tohum",
+        "pairing": "Karşılaştırma",
+        "audience": "Cevaplayanlar",
+        "responses_per_task": "Görev başına cevap",
+        "response_mode": "Cevaplama şekli",
+        "grouping": "Paketler",
+        "seed": "Karıştırma anahtarı",
         "question": "Soru {number}"
       }
     },
     "editor": {
       "titleNew": "Yeni çalışma",
-      "lead": "Veriyi, formu ve kitleyi seçin. Özet ne çıkacağını, önizleme reviewer'ın göreceği ekranı gösterir.",
-      "draftLead": "Taslak. Yayınlanana kadar her şey değişebilir.",
       "back": "Çalışmalar",
       "copyName": "{name} (kopya)",
-      "duplicate": "Çoğalt",
+      "duplicate": "Kopya oluştur",
       "save": "Taslağı kaydet",
       "savedState": "Kaydedildi",
       "saved": "Taslak kaydedildi.",
       "published": "Yayınlandı: {tasks, plural, other {# görev}} hazır.",
       "name": {
         "label": "Çalışmanın adı",
-        "follows": "Veri setine ve forma göre öneriliyor. Yazarsanız sizinki kalır."
+        "follows": "Veri setine ve forma göre önerildi. Yazarsanız sizinki kalır."
       },
       "data": {
         "title": "Veri",
-        "counts": "{items, plural, =0 {Öğe yok} other {# öğe}} · {variants, plural, =0 {varyant yok} other {# varyant}}",
+        "counts": "{items, plural, =0 {Çıktı yok} other {# çıktı}} · {variants, plural, =0 {sürüm yok} other {# sürüm}}",
         "dataset": "Veri seti",
-        "slice": "Dilim",
-        "items": "{count, plural, =0 {öğe yok} other {# öğe}}",
-        "all": "Tüm öğeler",
-        "allHint": "Yayınlarken o anki öğeler çalışmanın adıyla bir dilim olarak dondurulur.",
-        "definition": "Tanımdaki seçim",
-        "definitionHint": "Yapıştırılan tanımın kendi seçimi. Yayınlarken dondurulur."
+        "slice": "Veri seçimi",
+        "items": "{count, plural, =0 {çıktı yok} other {# çıktı}}",
+        "all": "Tüm çıktılar",
+        "allHint": "Yayınlarken o anki çıktılar, çalışmanın adıyla bir veri seçimi olarak sabitlenir.",
+        "definition": "JSON’daki seçim",
+        "definitionHint": "Yapıştırılan JSON’un kendi seçimi. Yayınlarken sabitlenir."
       },
       "form": {
         "title": "Form",
-        "language": "Form dili",
+        "language": "Formun dili",
         "languages": {
           "tr": "Türkçe",
           "en": "English"
         },
         "layouts": {
-          "pair": "İki öğe yan yana",
-          "set": "Birkaç öğe yan yana",
-          "single": "Tek öğe"
+          "pair": "İki çıktı yan yana",
+          "set": "Birkaç çıktı yan yana",
+          "single": "Tek çıktı"
         },
         "suggestedNote": "Öneri",
         "suggested": {
-          "shared": "{a} ile {b} {cases, plural, other {# vakayı}} paylaşıyor: {form} önerildi.",
-          "reference": "Öğelerde referans girdisi var: {form} önerildi.",
-          "plain": "Öğeler eşleşmiyor: {form} önerildi."
+          "shared": "{a} ile {b} aynı {cases, plural, other {# girdi}} için çıktı üretmiş: {form} önerildi.",
+          "reference": "Çıktıların referansı var: {form} önerildi.",
+          "plain": "Çıktılar eşleşmiyor: {form} önerildi."
         },
         "cost": "Görev başına {keys, plural, other {# tuş}} · yaklaşık {seconds} sn",
-        "unreadable": "Tanımdaki form okunamadı. Yukarıdan bir hazır form seçin."
+        "unreadable": "JSON’daki form okunamadı. Yukarıdan bir form seçin."
       },
       "questions": {
         "number": "Soru {number}",
@@ -1017,7 +1015,7 @@
           "slider": "Kaydırıcı",
           "rank": "Sıralama",
           "best_worst": "En iyi ve en kötü",
-          "multi_slider": "Öğe başına puan"
+          "multi_slider": "Çıktı başına puan"
         },
         "companions": {
           "tags": "Ek etiket sorusu",
@@ -1035,144 +1033,143 @@
         "remove": "Kaldır",
         "required": "Zorunlu",
         "optional": "İsteğe bağlı",
-        "allowCustom": "Reviewer kendi etiketini yazabilir",
+        "allowCustom": "Hakem kendi etiketini yazabilir",
         "scaleMax": "Ölçek",
         "scaleRange": "1-{max}",
         "sliderRange": "{min}-{max}",
         "minLabel": "En düşük puanın adı",
         "maxLabel": "En yüksek puanın adı",
-        "reference": "Referans girdisinin rolü",
-        "referenceHint": "Öğelerin bu roldeki girdisi, çıktıların yanında sabit durur.",
+        "reference": "Referansın rolü",
+        "referenceHint": "Bu roldeki girdi, çıktıların yanında sabit durur.",
         "fields": "Görev ekranında gösterilecek alanlar",
         "fieldsHint": "Gizli alanlar görev ekranında hiçbir zaman gösterilmez.",
         "hidden": "gizli",
         "minView": "Cevaptan önce en az izleme (sn)",
         "minViewHint": "Görev ilk açıldığında cevaplar bu kadar kilitli kalır.",
         "autoAdvance": "Cevaptan sonra sonraki göreve geç",
-        "itemsNote": "Seçenekler görevdeki {count} öğenin kendisi: reviewer öğeyi numarasıyla seçer.",
+        "itemsNote": "Seçenekler görevdeki {count} çıktının kendisi: hakem çıktıyı numarasıyla seçer.",
         "bestLabel": "En iyinin adı",
         "worstLabel": "En kötünün adı",
-        "rankNote": "Reviewer görevdeki öğeleri numaralarına basarak sıralar: ilk basılan en iyisidir, sonuncusu kendiliğinden yerleşir.",
-        "endsNote": "Reviewer önce en iyi öğenin, sonra en kötü öğenin numarasına basar.",
-        "scoresNote": "Reviewer görevdeki her öğeye 0 ile 100 arasında ayrı bir puan verir; referans yanlarında sabit durur."
+        "rankNote": "Hakem çıktıları numaralarına basarak sıralar: ilk basılan en iyisidir, sonuncusu kendiliğinden yerleşir.",
+        "endsNote": "Hakem önce en iyi çıktının, sonra en kötü çıktının numarasına basar.",
+        "scoresNote": "Hakem her çıktıya 0 ile 100 arasında ayrı bir puan verir; referans yanlarında sabit durur."
       },
       "pairing": {
-        "title": "Eşleştirme",
-        "compare": "İki varyant",
-        "all": "Tüm çiftler",
+        "title": "Karşılaştırma",
+        "compare": "İki sürüm",
+        "all": "Tüm ikililer",
         "a": "A tarafı",
         "b": "B tarafı",
-        "choose": "Varyant seçin",
-        "compareHint": "Aynı vakanın bu iki varyanttaki çıktıları karşılaşır. Reviewer hangisinin hangi varyant olduğunu görmez; sağ ve sol her görevde rastgele.",
-        "allHint": "Bir vakanın her iki varyantı birbiriyle karşılaşır.",
-        "setTitle": "Karşılaştırılan varyantlar",
-        "place": "{place}. varyant",
-        "add": "Varyant ekle",
+        "choose": "Sürüm seçin",
+        "compareHint": "Aynı girdiden bu iki sürümün ürettiği çıktılar yan yana gelir. Hakem hangisinin hangi sürüm olduğunu görmez; sağ ve sol her görevde rastgele.",
+        "allHint": "Aynı girdinin bütün sürümleri ikişer ikişer karşılaşır.",
+        "setTitle": "Karşılaştırılan sürümler",
+        "place": "{place}. sürüm",
+        "add": "Sürüm ekle",
         "remove": "Kaldır",
-        "setTooFew": "Bu veri setinde en az {min} varyant olmalı.",
-        "setHint": "Aynı vakanın bu varyantlardaki çıktıları tek görevde yan yana gösterilir ({min} ile {max} arası). Reviewer hangisinin hangi varyant olduğunu görmez; sıra her reviewer için rastgele.",
+        "setTooFew": "Bu veri setinde en az {min} sürüm olmalı.",
+        "setHint": "Aynı girdiden bu sürümlerin ürettiği çıktılar tek görevde yan yana gelir ({min} ile {max} arası). Hakem hangisinin hangi sürüm olduğunu görmez; sıra her hakem için rastgele.",
         "hidden": "Gizli referans",
         "hiddenNone": "Yok",
-        "hiddenHint": "Referansın kendisi de varyantlardan biri olarak öğelerin arasına gizlenebilir. Sonuçlar diğer varyantları ona göre okur; ona 90 ve üstü verilmeyen yanıtlar dikkat ister."
+        "hiddenHint": "Referans da sürümlerden biri gibi çıktıların arasına gizlenebilir. Sonuçlar diğer sürümleri ona göre okur; ona 90 ve üstü verilmeyen cevaplar dikkat ister."
       },
       "preview": {
         "title": "Önizleme",
-        "aside": "Hiçbir şey kaydedilmez",
-        "open": "Reviewer olarak önizle"
+        "open": "Hakem olarak önizle"
       },
       "audience": {
-        "title": "Kitle",
-        "internal": "İç ekip",
-        "internalHint": "Şirketin üyeleri görevleri kendi hesaplarıyla alır.",
-        "mode": "Karar modu",
-        "independent": "Bağımsız",
-        "shared": "Ortak",
-        "independentHint": "Her reviewer her göreve bir kez, başkalarının cevabını görmeden cevap verir.",
+        "title": "Kimler cevaplayacak",
+        "internal": "Ekibiniz",
+        "internalHint": "Şirketinizin üyeleri görevleri kendi hesaplarıyla alır.",
+        "mode": "Cevaplama şekli",
+        "independent": "Herkes ayrı",
+        "shared": "Ortak karar",
+        "independentHint": "Her hakem her göreve bir kez, başkalarının cevabını görmeden cevap verir.",
         "sharedHint": "Her görevin tek bir kararı olur; herkes görür ve değiştirebilir, geçmişi saklanır.",
-        "responses": "Görev başına yanıt",
+        "responses": "Görev başına cevap",
         "responsesHint": "Her görevi kaç farklı kişinin cevaplayacağı, 1 ile 20 arası.",
-        "responsesShared": "Ortak modda her görevin tek kararı olur.",
+        "responsesShared": "Ortak kararda her görevin tek cevabı olur.",
         "panel": "Panel",
         "panelHint": "Bir panelinizin kişileri cevaplar. Cevaplar bağımsızdır, gruplama yoktur.",
         "whichPanel": "Hangi panel",
         "panelOption": "{name} ({active} aktif kişi)",
         "panelSummary": "Panel · {name}",
         "noPanel": "Bir panele açmak için önce <link>bir panel oluşturun</link>.",
-        "link": "Bağlantı",
-        "linkHint": "Bağlantıyı alan herkes çözer, hesapla ya da hesapsız. Ödeme yok; hesapsız cevaplar ayrı sayılır."
+        "link": "Açık link",
+        "linkHint": "Linki alan herkes cevaplar, hesapla ya da hesapsız. Ödeme yok; hesapsız cevaplar ayrı sayılır."
       },
       "advanced": {
-        "title": "Gruplar ve sıra",
-        "grouping": "Görevleri gruplara böl",
-        "groupSize": "Grup başına görev",
-        "groupSizeHint": "Bir reviewer bir grubu baştan sona alır. Gruplar en çok bir görev farkla eşit dağıtılır.",
-        "seed": "Tohum",
-        "seedHint": "Görev sırasını ve grupları belirler. Aynı tohum aynı sırayı verir."
+        "title": "Paketler ve sıra",
+        "grouping": "Görevleri paketlere böl",
+        "groupSize": "Paket başına görev",
+        "groupSizeHint": "Bir hakem bir paketi baştan sona alır. Paketler en çok bir görev farkla eşit dağıtılır.",
+        "seed": "Karıştırma anahtarı",
+        "seedHint": "Görev sırasını ve paketleri belirler. Aynı anahtar aynı sırayı verir."
       },
       "summary": {
         "title": "Özet",
-        "items": "Öğe",
+        "items": "Çıktı",
         "tasks": "Görev",
-        "groups": "Grup",
+        "groups": "Paket",
         "time": "Tahmini süre",
-        "audience": "Kitle",
+        "audience": "Cevaplayanlar",
         "none": "–",
         "problems": "{count, plural, other {# sorun}} var",
-        "warnings": "Bilmeniz gerekenler",
+        "warnings": "Dikkat",
         "reward": "Görev başına ödül",
         "rewardTotal": "Toplam ödül"
       },
       "warnings": {
-        "noTasks": "Bu seçim hiç görev üretmiyor. Veriyi, eşleştirmeyi ya da formu değiştirin.",
-        "noCase": "{count, plural, other {# öğenin}} vakası yok; eşleşemediği için görev olmadı.",
-        "otherVariant": "{count, plural, other {# öğe}} karşılaştırılan varyantlardan değil ya da varyantı yok.",
-        "missingPartner": "{count, plural, other {# vakada}} eş eksik; o vakalardan görev olmadı.",
-        "ambiguous": "{count, plural, other {# vakada}} bir varyantın birden çok öğesi var; o vakalar dışarıda kaldı.",
-        "noReference": "{count, plural, other {# görevin}} referans girdisi yok; o görevler yapılmadı.",
+        "noTasks": "Bu seçim hiç görev üretmiyor. Veriyi, karşılaştırmayı ya da formu değiştirin.",
+        "noCase": "{count, plural, other {# çıktının}} girdisi belli değil; eşleşemediği için görev olmadı.",
+        "otherVariant": "{count, plural, other {# çıktı}} karşılaştırılan sürümlerden değil ya da sürümü yok.",
+        "missingPartner": "{count, plural, other {# girdide}} karşı sürümün çıktısı eksik; o girdilerden görev olmadı.",
+        "ambiguous": "{count, plural, other {# girdide}} bir sürümün birden çok çıktısı var; o girdiler dışarıda kaldı.",
+        "noReference": "{count, plural, other {# görevin}} referansı yok; o görevler yapılmadı.",
         "hiddenFields": "Form gizli alanları göstermek istiyor: {fields}. Görev ekranı onları göstermez.",
         "unknownFields": "Veri setinde olmayan alanlar: {fields}.",
-        "blindPaths": "{count, plural, other {# öğenin}} dosya yolunda bir varyant adı geçiyor. Reviewer modeli dosya adından tahmin edebilir.",
-        "mixedSources": "Karşılaştırılan varyantların dosyaları farklı bağlantılarda ({variants}). Reviewer tarafları dosyanın adresinden ayırt edebilir.",
-        "many_questions": "Beşten fazla soru var. Reviewer yavaşlar; soruları azaltmayı düşünün.",
-        "nothing_required": "Hiçbir soru zorunlu değil. Boş bir yanıt da gönderilebilir."
+        "blindPaths": "{count, plural, other {# çıktının}} dosya yolunda bir sürüm adı geçiyor. Hakem sürümü dosya adından tahmin edebilir.",
+        "mixedSources": "Karşılaştırılan sürümlerin dosyaları farklı bağlantılarda ({variants}). Hakem tarafları dosyanın adresinden ayırt edebilir.",
+        "many_questions": "Beşten fazla soru var. Hakem yavaşlar; soruları azaltmayı düşünün.",
+        "nothing_required": "Hiçbir soru zorunlu değil. Boş bir cevap da gönderilebilir."
       },
       "publish": {
         "open": "Yayınla",
         "title": "Çalışma yayınlansın mı?",
-        "body": "{items, plural, other {# öğeden}} {tasks, plural, other {# görev}} yapılacak ve iç ekip görevleri alabilecek. Yayınlandıktan sonra öğeler ve form değişmez; değiştirmek için çalışmayı çoğaltırsınız.",
+        "body": "{items, plural, other {# çıktıdan}} {tasks, plural, other {# görev}} oluşacak ve cevaplayanlar görevleri alabilecek. Yayınlandıktan sonra çıktılar ve form değişmez; değiştirmek için kopyasını oluşturursunuz.",
         "confirm": "Yayınla"
       },
       "copy": {
-        "open": "Tanımı kopyala"
+        "open": "JSON olarak kopyala"
       },
       "paste": {
-        "open": "Tanım yapıştır",
-        "done": "Tanım yüklendi. Sorunları özetten kontrol edin."
+        "open": "JSON yapıştır",
+        "done": "JSON yüklendi. Sorunları özetten kontrol edin."
       },
       "errors": {
-        "invalid": "Tanım kurallara uymuyor ya da yapılacak görev yok. Özetteki sorunlara bakın.",
-        "not_found": "Veri seti ya da dilim artık yok. Sayfayı yenileyin.",
-        "in_use": "Bu çalışma yayınlanmış; artık değişmez. Değiştirmek için çoğaltın.",
+        "invalid": "JSON kurallara uymuyor ya da yapılacak görev yok. Özetteki sorunlara bakın.",
+        "not_found": "Veri seti ya da veri seçimi artık yok. Sayfayı yenileyin.",
+        "in_use": "Bu çalışma yayınlanmış; artık değişmez. Değiştirmek için kopyasını oluşturun.",
         "conflict": "Aynı anda aynı adla bir çalışma daha kaydedildi. Tekrar deneyin."
       }
     },
     "spec": {
-      "copyTitle": "Çalışma tanımı",
-      "copyBody": "Bu metni yeni bir çalışmaya yapıştırınca aynı çalışma kurulur: aynı öğeler, form, eşleştirme, kitle ve tohum.",
+      "copyTitle": "Çalışma tanımı (JSON)",
+      "copyBody": "Bu JSON’u yeni bir çalışmaya yapıştırınca aynı çalışma kurulur: aynı çıktılar, form, karşılaştırma, cevaplayanlar ve karıştırma anahtarı.",
       "copy": "Kopyala",
-      "copied": "Tanım kopyalandı.",
-      "pasteTitle": "Tanım yapıştır",
-      "pasteBody": "Başka bir çalışmadan kopyalanan tanımı yapıştırın. Sayfa onunla dolar; kaydetmeden önce değiştirebilirsiniz.",
-      "pasteLabel": "Tanım (JSON)",
+      "copied": "JSON kopyalandı.",
+      "pasteTitle": "JSON yapıştır",
+      "pasteBody": "Bir çalışma tanımını JSON olarak yapıştırın. Sayfa onunla dolar; kaydetmeden önce değiştirebilirsiniz.",
+      "pasteLabel": "Çalışma tanımı (JSON)",
       "load": "Yükle",
       "problems": {
-        "empty": "Bir tanım yapıştırın.",
-        "not_json": "Bu metin JSON değil. Tanımı olduğu gibi yapıştırın.",
-        "not_object": "Tanım tek bir JSON nesnesi olmalı."
+        "empty": "Bir JSON yapıştırın.",
+        "not_json": "Bu metin JSON değil.",
+        "not_object": "JSON tek bir nesne olmalı."
       }
     },
     "preview": {
-      "label": "Reviewer önizlemesi",
+      "label": "Hakem önizlemesi",
       "needsForm": "Form ve veri geçerli olunca önizleme burada görünür.",
       "failed": "Önizleme şu an açılamadı. Biraz sonra tekrar deneyin.",
       "noData": "Veri seti ya da dilim bulunamadı.",
@@ -1188,32 +1185,30 @@
       "pause": "Duraklat",
       "resume": "Sürdür",
       "close": "Kapat",
-      "duplicate": "Çoğalt",
-      "desk": "Masayı aç",
-      "preview": "Reviewer olarak önizle",
+      "duplicate": "Kopya oluştur",
+      "desk": "Görev ekranını aç",
+      "preview": "Hakem olarak önizle",
       "form": "Form",
       "fields": "Görev ekranında gösterilen alanlar: {fields}",
       "spec": "Çalışma tanımı",
       "figures": "Çalışma",
       "tasks": "Görev",
       "groups": "Grup",
-      "responses": "Görev başına yanıt",
+      "responses": "Görev başına cevap",
       "time": "Tahmini süre",
-      "mode": "Karar modu",
-      "independent": "Bağımsız",
-      "shared": "Ortak",
-      "audience": "Kitle",
-      "internal": "İç ekip",
-      "pairing": "Eşleştirme",
-      "allPairs": "Tüm çiftler",
+      "mode": "Cevaplama şekli",
+      "independent": "Herkes ayrı",
+      "shared": "Ortak karar",
+      "audience": "Cevaplayanlar",
+      "internal": "Ekibiniz",
+      "pairing": "Karşılaştırma",
+      "allPairs": "Tüm ikililer",
       "publishedAt": "Yayınlandı",
       "closedAt": "Kapandı",
       "none": "–",
-      "draftNote": "Taslak. Düzenlemek için editor rolü gerekir.",
-      "frozenNote": "Yayınlanmış bir çalışmanın öğeleri ve formu değişmez. Değiştirmek için çoğaltın; kopya aynı tanımla bir taslak olur.",
       "done": {
-        "paused": "Çalışma duraklatıldı. Yeni görev verilmez; gönderilen yanıtlar kalır.",
-        "published": "Çalışma sürüyor.",
+        "paused": "Çalışma duraklatıldı. Yeni görev verilmez; gönderilen cevaplar kalır.",
+        "published": "Çalışma yayında, cevaplar geliyor.",
         "closed": "Çalışma kapandı. Sonuçlar artık değişmez."
       },
       "errors": {
@@ -1221,7 +1216,7 @@
       },
       "closeDialog": {
         "title": "{name} kapatılsın mı?",
-        "body": "Kapanan çalışma yeni yanıt almaz ve geri açılmaz. Sonuçlar olduğu gibi kalır.",
+        "body": "Kapanan çalışma yeni cevap almaz ve geri açılmaz. Sonuçlar olduğu gibi kalır.",
         "confirm": "Kapat"
       },
       "hiddenReference": "Gizli referans",
@@ -1229,33 +1224,39 @@
       "reward": "Görev başına ödül",
       "spent": "Ödenen",
       "spentOf": "{spent} / {planned}",
-      "linkAudience": "Bağlantı"
+      "linkAudience": "Açık link",
+      "progress": "{done} / {total} cevap",
+      "progressLabel": "Gelen cevaplar",
+      "links": "Açık linkler ({count})",
+      "asked": "Hakemlere sorulanlar",
+      "specToggle": "JSON tanımı",
+      "copySpec": "JSON olarak kopyala"
     },
     "tabs": {
       "label": "Çalışma",
-      "overview": "Özet",
-      "results": "Sonuçlar"
+      "results": "Sonuçlar",
+      "details": "Tanım"
     },
     "links": {
-      "title": "Bağlantılar",
-      "lead": "Bağlantıyı alan herkes bu çalışmayı çözer; hesabı olmayan da. Bir bağlantı yalnızca oluşturulduğunda görünür.",
-      "create": "Bağlantı oluştur",
-      "createLead": "İstersen bir kişinin en fazla kaç görev alacağını sınırla.",
+      "title": "Açık linkler",
+      "lead": "Linki alan herkes bu çalışmayı cevaplar; hesabı olmayan da. Link yalnızca oluşturulduğu anda görünür.",
+      "create": "Link oluştur",
+      "createLead": "İsterseniz bir kişinin en fazla kaç görev alacağını sınırlayın.",
       "capLabel": "Kişi başına en fazla görev",
       "capHint": "Boş bırakılırsa sınır yok.",
-      "madeTitle": "Bağlantı hazır",
-      "madeLead": "Bağlantı yalnızca şimdi görünür. Kopyalayıp paylaşın.",
-      "link": "Bağlantı",
+      "madeTitle": "Link hazır",
+      "madeLead": "Link yalnızca şimdi görünür. Kopyalayıp paylaşın.",
+      "link": "Link",
       "copy": "Kopyala",
       "copied": "Kopyalandı.",
       "done": "Tamam",
-      "empty": "Henüz bağlantı yok.",
+      "empty": "Henüz link yok.",
       "visitors": "Açan kişi",
       "cap": "Sınır",
       "noCap": "Sınırsız",
       "capOf": "Kişi başına {cap} görev",
       "revoke": "İptal et",
-      "revoked": "Bağlantı iptal edildi.",
+      "revoked": "Link iptal edildi.",
       "revokedOn": "{date} tarihinde iptal edildi",
       "actions": "İşlemler",
       "prefix": "/t/{prefix}…"
@@ -1263,97 +1264,97 @@
   },
   "results": {
     "title": "Sonuçlar",
-    "lead": "Her soru, formdaki sırasıyla. Kırılım ve süzgeçler adreste durur; bağlantıyı paylaşan aynı görünümü açar.",
-    "breakdown": "Kırılım",
-    "none": "Kırılım yok",
+    "breakdown": "Gruplama",
+    "none": "Gruplama yok",
     "dimensions": {
-      "variant": "Varyant",
-      "import": "Parti",
-      "reviewer": "Reviewer"
+      "variant": "Sürüm",
+      "import": "Yükleme",
+      "reviewer": "Hakem"
     },
-    "filters": "Süzgeçler",
-    "removeFilter": "{name} süzgecini kaldır",
-    "clearFilters": "Süzgeçleri temizle",
-    "noAnswers": "Henüz yanıt yok. Yanıtlar geldikçe burada görünür.",
-    "directional": "yön gösterir",
-    "directionalNote": "{n, plural, other {# yanıt}}: kesin sonuç için az, yalnızca yön gösterir.",
+    "filters": "Filtreler",
+    "removeFilter": "{name} filtresini kaldır",
+    "clearFilters": "Filtreleri temizle",
+    "noAnswers": "Henüz cevap yok. Cevaplar geldikçe burada görünür.",
+    "directional": "az veri",
+    "directionalNote": "{n, plural, other {# cevap}}: kesin bir sonuç için az.",
     "measure": {
-      "win_rate": "{variant} tercih edildi",
+      "win_rate": "{variant} daha çok seçildi",
       "share": "{option}",
       "frequency": "{label}",
       "mean": "ortalama, {max} üzerinden",
-      "list": "yanıt",
+      "list": "cevap",
       "rank": "{variant} · ortalama sıra",
       "best_worst": "{variant} · en iyi–en kötü puanı",
       "scores": "{variant} · ortalama puan"
     },
     "median": "medyan {value}",
     "detail": {
-      "win_rate": "±{half} puan · {n, plural, other {# karşılaştırma}} · %95 güven",
-      "share": "±{half} puan · {n, plural, other {# yanıt}} · %95 güven",
-      "frequency": "{n, plural, other {# yanıtın}} içinde · ±{half} puan",
-      "mean": "±{half} · {n, plural, other {# yanıt}} · %95 güven",
-      "list": "{n, plural, other {# yanıt}}",
-      "rank": "±{half} · {n, plural, other {# sıralama}} · %95 güven",
-      "best_worst": "±{half} · {n, plural, other {# yanıt}} · %95 güven · −1 ile +1 arası",
-      "scores": "±{half} · {n, plural, other {# yanıt}} · %95 güven · 100 üzerinden"
+      "win_rate": "±{half} puan hata payı · {n, plural, other {# karşılaştırma}}",
+      "share": "±{half} puan hata payı · {n, plural, other {# cevap}}",
+      "frequency": "{n, plural, other {# cevabın}} içinde · ±{half} puan hata payı",
+      "mean": "±{half} hata payı · {n, plural, other {# cevap}}",
+      "list": "{n, plural, other {# cevap}}",
+      "rank": "±{half} hata payı · {n, plural, other {# sıralama}}",
+      "best_worst": "±{half} hata payı · {n, plural, other {# cevap}} · −1 ile +1 arası",
+      "scores": "±{half} hata payı · {n, plural, other {# cevap}} · 100 üzerinden"
     },
     "draw": "Berabere",
-    "ranking": "Sıralama (Bradley-Terry)",
-    "strength": "Güç",
+    "ranking": "Genel sıralama",
+    "strength": "Üstünlük puanı",
     "labels": "Etiketler",
     "distribution": "Dağılım",
     "table": {
       "group": "Grup",
-      "n": "Yanıt",
+      "n": "Cevap",
       "value": "Değer",
-      "difference": "Fark",
+      "difference": "Genele göre fark",
       "actions": "İşlemler",
       "empty": "boş",
-      "mean": "Ortalama"
+      "mean": "Ortalama",
+      "differencePoints": "Genele göre fark (puan)",
+      "overall": "Tümü"
     },
-    "narrow": "Süz",
-    "answers": "Yanıtları gör",
+    "narrow": "Filtrele",
+    "answers": "Cevapları gör",
     "export": {
       "csv": "CSV indir",
       "json": "JSON indir"
     },
     "drill": {
-      "title": "Yanıtlar",
-      "lead": "Bu sayının arkasındaki yanıtlar, görev sırasıyla; kimin verdiği iç çalışmalarda görünür.",
-      "limit": "İlk {shown} / {total} yanıt gösteriliyor.",
-      "reviewer": "Reviewer",
-      "answer": "Yanıt",
-      "empty": "Bu grupta yanıt yok.",
-      "only": "Yalnızca “{name}” yanıtları."
+      "title": "Cevaplar",
+      "limit": "İlk {shown} / {total} cevap gösteriliyor.",
+      "reviewer": "Hakem",
+      "answer": "Cevap",
+      "empty": "Bu grupta cevap yok.",
+      "only": "Yalnızca “{name}” cevapları."
     },
     "error": "Sonuçlar okunamadı. Sayfayı yenileyin.",
-    "pick": "{name} yanıtlarını gör",
+    "pick": "{name} cevaplarını gör",
     "winRate": "Kazanma oranı",
-    "byDimension": "{name} kırılımı",
+    "byDimension": "Gruplama: {name}",
     "narrowTo": "Yalnızca {name}",
-    "answersOf": "{name} yanıtlarını gör",
+    "answersOf": "{name} cevaplarını gör",
     "range": "{low}–{high}",
     "freeze": {
-      "action": "Görünümü dondur",
-      "title": "Görünümü dondur",
-      "lead": "Bu görünümün şu anki sayıları bir rapor olarak saklanır; sonradan gelen yanıtlar onu değiştirmez. Raporu linkle şirket dışına gösterebilirsiniz: içinde kimin yanıt verdiği ve metin yanıtlar yer almaz.",
+      "action": "Rapor olarak kaydet",
+      "title": "Rapor olarak kaydet",
+      "lead": "Bu görünümün şu anki sayıları bir rapor olarak saklanır; sonradan gelen cevaplar onu değiştirmez. Raporu linkle şirket dışına gösterebilirsiniz: içinde kimin cevap verdiği ve yazılı cevaplar yer almaz.",
       "name": "Rapor başlığı",
       "defaultTitle": "{name} · sonuçlar",
-      "viewBy": "Kırılım: {name}",
-      "viewWhole": "Kırılım yok",
-      "submit": "Dondur",
-      "madeTitle": "Görünüm donduruldu",
+      "viewBy": "Gruplama: {name}",
+      "viewWhole": "Gruplama yok",
+      "submit": "Kaydet",
+      "madeTitle": "Rapor kaydedildi",
       "madeLead": "“{title}” artık Raporlar'da. Bir alıcı için hemen link oluşturabilirsiniz.",
       "link": "Link oluştur",
       "reports": "Raporlara git",
       "problems": {
         "title": "Bir başlık yazın (en fazla 120 karakter).",
-        "personal": "Reviewer kırılımı ya da süzgeci dondurulamaz: kimin ne yanıt verdiği şirket dışına çıkmaz. Kırılımı değiştirip tekrar deneyin.",
-        "forbidden": "Dondurmak için düzenleyici rolü gerekir.",
+        "personal": "Hakeme göre gruplanmış ya da filtrelenmiş bir görünüm rapor olamaz: kimin ne cevap verdiği şirket dışına çıkmaz. Gruplamayı değiştirip tekrar deneyin.",
+        "forbidden": "Rapor kaydetmek için editor rolü gerekir.",
         "not_configured": "Sunucu rapor saklamaya hazır değil: şifreleme anahtarı ayarlanmamış.",
-        "invalid": "Bu görünüm dondurulamıyor.",
-        "unavailable": "Dondurulamadı. Tekrar deneyin."
+        "invalid": "Bu görünüm rapor olarak kaydedilemiyor.",
+        "unavailable": "Kaydedilemedi. Tekrar deneyin."
       }
     },
     "places": "Ortalama sıraya göre",
@@ -1370,32 +1371,31 @@
     "medianScore": "Medyan",
     "againstReference": "Referansa göre fark",
     "hiddenReference": "gizli referans",
-    "referenceHigh": "Gizli referansa {n, plural, other {# yanıtın}} {high} tanesinde 90 ve üstü verildi ({share}).",
-    "notEnough": "yeterli veri yok",
-    "notEnoughNote": "{n, plural, other {# yanıt}}: bir sayı göstermek için en az 5 yanıt gerekir.",
-    "notSignificant": "fark anlamlı değil",
-    "notSignificantNote": "Önde olanın güven aralığı yarıyı da içeriyor: bu fark tesadüf olabilir.",
+    "referenceHigh": "Gizli referansa {n, plural, other {# cevabın}} {high} tanesinde 90 ve üstü verildi ({share}).",
+    "notEnough": "çok az cevap",
+    "notEnoughNote": "{n, plural, other {# cevap}}: bir sayı göstermek için en az 5 cevap gerekir.",
+    "notSignificant": "belirgin fark yok",
+    "notSignificantNote": "Öndekinin hata payı yüzde 50’yi de içine alıyor: bu fark şans eseri olabilir.",
     "together": "Birlikte seçilenler",
     "agreement": {
-      "title": "Reviewer uyumu:",
-      "level": "α {alpha} · {level} · {units} görevde iki ve üstü yanıt",
-      "few": "α {alpha} · {units} görevde iki ve üstü yanıt; bir değerlendirme için en az {min} görev gerekir",
-      "same": "{units} görevde bütün yanıtlar aynı; uyum ölçülemez",
+      "title": "Hakemler arası uyum:",
+      "level": "α {alpha} · {level} · birden çok cevabı olan {units} görev",
+      "few": "α {alpha} · birden çok cevabı olan {units} görev; ölçmek için en az {min} görev gerekir",
+      "same": "{units} görevde bütün cevaplar aynı; uyum ölçülemez",
       "levels": {
         "high": "yüksek",
-        "tentative": "kabul edilebilir",
+        "tentative": "orta",
         "low": "düşük"
       },
       "note": "Krippendorff alfa: 1 tam uyum, 0 tesadüfün vereceği kadar. 0,8 ve üstüne güvenilir, 0,667 ile 0,8 arası ihtiyatlı sonuç verir."
     },
     "leads": {
       "title": "Öne çıkan farklar",
-      "lead": "Her grubun yanıtları geri kalanla karşılaştırılır; iki tarafta da en az 30 yanıt olan ve güven aralığı sıfırı dışarıda bırakan farklar, en büyüğü önce. Bunlar bakılacak yerlerdir, sonuç değil.",
       "none": "Henüz öne çıkan bir fark yok.",
       "loading": "Farklar hesaplanıyor…",
       "line": "{question}: {what} {value}, geri kalanında {rest}",
       "difference": "fark {difference} ({low} … {high})",
-      "counts": "{n} ve {rest} yanıt",
+      "counts": "{n} ve {rest} cevap",
       "look": "Bu gruba bak"
     },
     "segments": {
@@ -1408,14 +1408,15 @@
     },
     "participants": {
       "member": "Şirket üyesi",
-      "reviewer": "Reviewer",
+      "reviewer": "Hakem",
       "anonymous": "Hesapsız"
     },
-    "segmentNote": "Kişi bilgisine göre bakarken 5 kişiden az gruplar gösterilmez."
+    "segmentNote": "Kişi bilgisine göre bakarken 5 kişiden az gruplar gösterilmez.",
+    "emptyTitle": "Henüz cevap yok"
   },
   "reports": {
     "title": "Raporlar",
-    "lead": "Sonuç sayfasında dondurduğunuz görünümler ve yüklediğiniz HTML raporları. Her alıcıya ayrı bir link verin; linklerin süresi, kaç kez açıldıkları ve iptalleri burada.",
+    "lead": "Sonuçlar sayfasında rapor olarak kaydettiğiniz görünümler ve yüklediğiniz HTML raporları. Her alıcıya ayrı bir link verin; linklerin süresi, kaç kez açıldıkları ve iptalleri burada.",
     "add": "Rapor yükle",
     "empty": {
       "title": "Henüz rapor yok",

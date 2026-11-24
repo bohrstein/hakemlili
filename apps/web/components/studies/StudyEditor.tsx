@@ -50,7 +50,7 @@ import {
   type PanelSummary,
   type StudyRecord,
 } from '@hakemli/db';
-import { ArrowLeftIcon, Button, Dialog, EmptyState, Field, Input, Segmented, Select, Tiles, buttonClass, cn, useToast } from '@hakemli/ui';
+import { ArrowLeftIcon, Button, Dialog, EmptyState, Field, Input, SectionTitle, Segmented, Select, Tiles, buttonClass, cn, useToast, type DataColor } from '@hakemli/ui';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
@@ -92,8 +92,8 @@ function withKey(spec: Spec, key: string, value: unknown): Spec {
 }
 
 /**
- * A study being set up (docs/product/studies.md, "Spec"): three choices on one page, data, form and audience, with what
- * they make beside them and the desk as a reviewer would see it on the company's own items. The page edits one document,
+ * A study being set up (docs/product/studies.md, "Spec"): three choices on one page, data, form and audience, each its own
+ * card, with the desk as a reviewer would see it on the company's own items and what they make beside them. The page edits one document,
  * the spec, which is what is saved, copied and pasted; a form is edited whole and written into the spec as the preset
  * and what differs from it (`formOverrides`). Core checks the spec at once; the database answers what needs the data a
  * moment after the last change.
@@ -272,6 +272,15 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
   // ── checks ─────────────────────────────────────────────────────────────────────────────────────────────────────────
   const check = useMemo(() => validateSpec(spec), [spec]);
   const resolved = useStable(check.ok ? check.form : null);
+  // The preview keeps the last form that held while a field is half typed (an empty label is a problem for a moment).
+  const lastGood = useRef<FormDefinition | null>(null);
+  if (resolved) lastGood.current = resolved;
+  const previewForm = resolved ?? lastGood.current;
+  // The form picker shows one layout's forms at a time; it follows the form when the form changes from elsewhere.
+  const [picker, setPicker] = useState<Layout>(form?.layout ?? 'pair');
+  useEffect(() => {
+    if (form) setPicker(form.layout);
+  }, [form?.layout]); // eslint-disable-line react-hooks/exhaustive-deps
   // What is checked and saved: a panel study with its form's estimate and reward, as the command line saves it (D-046).
   const settled = useSettled(check.ok ? { spec: withPanelTerms(spec, check.form), form: check.form } : null);
   const validation = useQuery({
@@ -354,8 +363,8 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
     },
   });
 
-  useKey(PREVIEW_KEY, () => setFullPreview(true), resolved !== null && !fullPreview);
-  useKey(PASTE_KEY, () => setPasting(true), !study && !pasting);
+  useKey(PREVIEW_KEY, () => setFullPreview(true), previewForm !== null && !fullPreview);
+  useKey(PASTE_KEY, () => setPasting(true), !pasting);
 
   // Unsaved work is not lost to a closed tab without a question.
   useEffect(() => {
@@ -423,30 +432,23 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
       <div className="flex flex-col gap-4">
         <BackLink org={org} label={t('back')} />
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="type-title break-words text-ink">{study ? (typeof saved?.name === 'string' ? saved.name : study.name) : t('titleNew')}</h1>
-            <p className="text-sm text-muted">{study ? t('draftLead') : t('lead')}</p>
-          </div>
+          <h1 className="type-title min-w-0 break-words text-ink">{study ? (typeof saved?.name === 'string' ? saved.name : study.name) : t('titleNew')}</h1>
           <div className="flex flex-wrap items-center gap-2">
-            {!study && (
-              <Button variant="ghost" kbd={PASTE_KEY} onClick={() => setPasting(true)}>
-                {t('paste.open')}
-              </Button>
-            )}
             {study && (
               <Link href={`${orgPath(org.slug, 'studies', 'new')}?from=${study.id}`} className={buttonClass({ variant: 'ghost' })}>
                 {t('duplicate')}
               </Link>
             )}
-            <Button variant="ghost" onClick={() => setCopying(true)}>
-              {t('copy.open')}
+            <Button onClick={() => setPasting(true)}>
+              {t('paste.open')}
             </Button>
+            <Button onClick={() => setCopying(true)}>{t('copy.open')}</Button>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col rounded-lg border border-line bg-surface">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] xl:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-5">
           {/* Name */}
           <Section>
             <Field label={t('name.label')} hint={nameFollows ? t('name.follows') : undefined} error={at('name')[0] ? words.what(at('name')[0] as StudyProblem) : undefined}>
@@ -463,7 +465,7 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
           </Section>
 
           {/* Data */}
-          <Section title={t('data.title')} aside={dry ? t('data.counts', { items: dry.items, variants: variantList.length }) : undefined}>
+          <Section title={t('data.title')} color="data-1" aside={dry ? t('data.counts', { items: dry.items, variants: variantList.length }) : undefined}>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={t('data.dataset')} error={fieldError('dataset')}>
                 <Select
@@ -508,6 +510,7 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
           {/* Form */}
           <Section
             title={t('form.title')}
+            color="data-2"
             aside={
               <Segmented
                 label={t('form.language')}
@@ -529,27 +532,38 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
                     : t('form.suggested.plain', { form: presetName(suggested.preset) })}
               </p>
             )}
-            <div className="flex flex-col gap-4">
-              {(['pair', 'set', 'single'] as const).map((layout) => (
-                <div key={layout} className="flex flex-col gap-2">
-                  <span className="text-[0.8125rem] font-medium text-muted">{t(`form.layouts.${layout}`)}</span>
-                  <Tiles
-                    label={t(`form.layouts.${layout}`)}
-                    value={tile}
-                    onChange={(value: TileValue) => {
-                      const [preset, chosenLayout] = value.split(':') as [PresetKey, Layout];
-                      choose(preset, chosenLayout);
-                    }}
-                    className="lg:grid-cols-3"
-                    options={TILES.filter((entry) => entry.layout === layout).map((entry) => ({
-                      value: tileOf(entry.preset, entry.layout),
-                      label: presetName(entry.preset),
-                      hint: tStudies(`presets.${entry.preset}.hint`),
-                      note: suggested && suggested.preset === entry.preset && suggested.layout === entry.layout ? t('form.suggestedNote') : undefined,
-                    }))}
-                  />
-                </div>
-              ))}
+            {/* First how many items a task shows, then that layout's forms; a dot marks the layout holding the chosen form. */}
+            <div className="flex flex-col gap-3">
+              <Segmented
+                label={t('form.title')}
+                value={picker}
+                onChange={setPicker}
+                className="max-w-full self-start overflow-x-auto"
+                options={(['single', 'pair', 'set'] as const).map((layout) => ({
+                  value: layout,
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      {t(`form.layouts.${layout}`)}
+                      {form?.layout === layout && picker !== layout && <span aria-hidden className="size-1.5 rounded-full bg-mark" />}
+                    </span>
+                  ),
+                }))}
+              />
+              <Tiles
+                label={t(`form.layouts.${picker}`)}
+                value={tile}
+                onChange={(value: TileValue) => {
+                  const [preset, chosenLayout] = value.split(':') as [PresetKey, Layout];
+                  choose(preset, chosenLayout);
+                }}
+                className="lg:grid-cols-2 xl:grid-cols-3"
+                options={TILES.filter((entry) => entry.layout === picker).map((entry) => ({
+                  value: tileOf(entry.preset, entry.layout),
+                  label: presetName(entry.preset),
+                  hint: tStudies(`presets.${entry.preset}.hint`),
+                  note: suggested && suggested.preset === entry.preset && suggested.layout === entry.layout ? t('form.suggestedNote') : undefined,
+                }))}
+              />
             </div>
 
             {form ? (
@@ -677,24 +691,8 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
             )}
           </Section>
 
-          {/* Preview */}
-          <Section title={t('preview.title')} aside={<span className="text-[0.8125rem] text-muted">{t('preview.aside')}</span>}>
-            <PreviewPanel
-              form={resolved}
-              preview={preview.data}
-              loading={preview.isPending && settled !== null}
-              failed={preview.isError}
-              fields={fields.data ?? []}
-              connectionId={dataset?.connectionId ?? null}
-              viewer={viewer}
-              full={fullPreview}
-              onFull={setFullPreview}
-              fullKey={PREVIEW_KEY}
-            />
-          </Section>
-
           {/* Audience */}
-          <Section title={t('audience.title')}>
+          <Section title={t('audience.title')} color="data-3">
             <Tiles
               label={t('audience.title')}
               value={audience ? 'panel' : linked ? 'link' : 'internal'}
@@ -799,9 +797,35 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
           </Section>
         </div>
 
-        {/* Summary */}
-        <aside aria-label={t('summary.title')} className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24">
-          <h2 className="type-heading text-ink">{t('summary.title')}</h2>
+        {/* Beside the choices: publish, the desk as the form is edited (laid out by this panel's width), and what the
+            choices make. */}
+        <aside aria-label={t('summary.title')} className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" className="flex-1" disabled={!canPublish} loading={publish.isPending} onClick={() => setPublishing(true)}>
+              {t('publish.open')}
+            </Button>
+            <Button className="flex-1" disabled={!check.ok || (!dirty && studyId !== null)} loading={save.isPending} onClick={() => save.mutate()}>
+              {studyId && !dirty ? t('savedState') : t('save')}
+            </Button>
+          </div>
+          <div className="hidden flex-col gap-3 lg:flex">
+            <SectionTitle level={2} color="data-4">
+              {t('preview.title')}
+            </SectionTitle>
+            <PreviewPanel
+              form={previewForm}
+              preview={preview.data}
+              loading={preview.isPending && settled !== null}
+              failed={preview.isError}
+              fields={fields.data ?? []}
+              connectionId={dataset?.connectionId ?? null}
+              viewer={viewer}
+              full={fullPreview}
+              onFull={setFullPreview}
+              fullKey={PREVIEW_KEY}
+            />
+          </div>
+          <h2 className="type-heading border-t border-line pt-5 text-ink">{t('summary.title')}</h2>
           <dl aria-live="polite" className={cn('flex flex-col gap-2.5 text-sm transition-opacity duration-100', stale && 'opacity-60')}>
             <Figure label={t('summary.items')}>{dry ? format.number(dry.items) : t('summary.none')}</Figure>
             <Figure label={t('summary.tasks')}>{tasks !== null ? format.number(tasks) : t('summary.none')}</Figure>
@@ -845,24 +869,13 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
             </div>
           )}
 
-          <div className="flex flex-col gap-2 border-t border-line pt-5">
-            <Button variant="primary" disabled={!canPublish} loading={publish.isPending} onClick={() => setPublishing(true)}>
-              {t('publish.open')}
-            </Button>
-            <Button disabled={!check.ok || (!dirty && studyId !== null)} loading={save.isPending} onClick={() => save.mutate()}>
-              {studyId && !dirty ? t('savedState') : t('save')}
-            </Button>
-            <button
-              type="button"
-              disabled={resolved === null}
-              onClick={() => setFullPreview(true)}
-              className="mt-1 inline-flex items-center justify-center gap-2 rounded-md py-1 text-sm text-ink underline underline-offset-4 disabled:text-muted disabled:no-underline"
-            >
-              {t('preview.open')}
-            </button>
-          </div>
         </aside>
       </div>
+
+      {/* A phone has no room for the desk beside the form: one button opens it full screen. */}
+      <Button variant="primary" disabled={previewForm === null} onClick={() => setFullPreview(true)} className="fixed right-4 bottom-4 z-30 shadow-raised lg:hidden">
+        {t('preview.open')}
+      </Button>
 
       <Dialog
         open={publishing}
@@ -882,7 +895,7 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
         }
       />
       <CopySpecDialog open={copying} spec={spec} onClose={() => setCopying(false)} />
-      {!study && <PasteSpecDialog open={pasting} onClose={() => setPasting(false)} onLoad={loadSpec} />}
+      <PasteSpecDialog open={pasting} onClose={() => setPasting(false)} onLoad={loadSpec} />
     </div>
   );
 }
@@ -896,12 +909,13 @@ function BackLink({ org, label }: { org: Membership; label: string }) {
   );
 }
 
-function Section({ title, aside, children }: { title?: string; aside?: ReactNode; children: ReactNode }) {
+/** One of the page's choices, a card of its own, its title after its square. */
+function Section({ title, color = 'ink', aside, children }: { title?: string; color?: DataColor | 'ink'; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 border-b border-line px-5 py-6 last:border-b-0 sm:px-6">
+    <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface px-5 py-6 sm:px-6">
       {(title || aside) && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          {title && <h2 className="type-heading text-ink">{title}</h2>}
+          {title && <SectionTitle color={color}>{title}</SectionTitle>}
           {typeof aside === 'string' ? <span className="text-[0.8125rem] text-muted">{aside}</span> : aside}
         </div>
       )}

@@ -77,12 +77,9 @@ export function Leads({
   if (read.length === 0 || open.length === 0) return null;
   return (
     <section aria-labelledby="leads" className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 sm:p-7">
-      <div className="flex flex-col gap-1">
-        <h2 id="leads" className="type-heading text-ink">
-          {t('title')}
-        </h2>
-        <p className="max-w-[70ch] text-[0.8125rem] text-muted">{t('lead')}</p>
-      </div>
+      <h2 id="leads" className="type-heading text-ink">
+        {t('title')}
+      </h2>
       {loading ? (
         <Skeleton className="h-16" aria-label={t('loading')} />
       ) : found.length === 0 ? (

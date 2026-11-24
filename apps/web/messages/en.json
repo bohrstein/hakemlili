@@ -962,8 +962,6 @@
     },
     "editor": {
       "titleNew": "New study",
-      "lead": "Choose the data, the form and the audience. The summary shows what they make, the preview the screen a reviewer will see.",
-      "draftLead": "Draft. Everything can change until it is published.",
       "back": "Studies",
       "copyName": "{name} (copy)",
       "duplicate": "Duplicate",
@@ -1077,7 +1075,6 @@
       },
       "preview": {
         "title": "Preview",
-        "aside": "Nothing is saved",
         "open": "Preview as reviewer"
       },
       "audience": {
@@ -1209,8 +1206,6 @@
       "publishedAt": "Published",
       "closedAt": "Closed",
       "none": "–",
-      "draftNote": "Draft. Editing it needs the editor role.",
-      "frozenNote": "A published study's items and form never change. Duplicate it to change them; the copy is a draft with the same spec.",
       "done": {
         "paused": "Study paused. No new tasks are handed out; submitted responses stay.",
         "published": "Study resumed.",
@@ -1229,12 +1224,18 @@
       "reward": "Reward per task",
       "spent": "Earned",
       "spentOf": "{spent} of {planned}",
-      "linkAudience": "Link"
+      "linkAudience": "Link",
+      "progress": "{done} / {total} answers",
+      "progressLabel": "Answers in",
+      "links": "Open links ({count})",
+      "asked": "What reviewers are asked",
+      "specToggle": "JSON definition",
+      "copySpec": "Copy as JSON"
     },
     "tabs": {
       "label": "Study",
-      "overview": "Overview",
-      "results": "Results"
+      "results": "Results",
+      "details": "Definition"
     },
     "links": {
       "title": "Links",
@@ -1263,7 +1264,6 @@
   },
   "results": {
     "title": "Results",
-    "lead": "Every question, in the form's order. The breakdown and filters live in the address: whoever opens the link sees the same view.",
     "breakdown": "Breakdown",
     "none": "No breakdown",
     "dimensions": {
@@ -1307,10 +1307,12 @@
       "group": "Group",
       "n": "Responses",
       "value": "Value",
-      "difference": "Difference",
+      "difference": "Difference from overall",
       "actions": "Actions",
       "empty": "empty",
-      "mean": "Mean"
+      "mean": "Mean",
+      "differencePoints": "Difference from overall (points)",
+      "overall": "All answers"
     },
     "narrow": "Filter",
     "answers": "See the answers",
@@ -1320,7 +1322,6 @@
     },
     "drill": {
       "title": "Answers",
-      "lead": "The answers behind this number, in the study's order of tasks; who gave them shows in internal studies.",
       "limit": "Showing the first {shown} of {total} answers.",
       "reviewer": "Reviewer",
       "answer": "Answer",
@@ -1390,7 +1391,6 @@
     },
     "leads": {
       "title": "Differences that stand out",
-      "lead": "Each group's answers are set against the rest; differences with 30 answers or more on both sides whose interval leaves out zero, the largest first. These are places to look, not conclusions.",
       "none": "No difference stands out yet.",
       "loading": "Working out the differences…",
       "line": "{question}: {what} {value}, {rest} in the rest",
@@ -1411,7 +1411,8 @@
       "reviewer": "Reviewer",
       "anonymous": "Without an account"
     },
-    "segmentNote": "When looking by people’s details, groups of fewer than five people are not shown."
+    "segmentNote": "When looking by people’s details, groups of fewer than five people are not shown.",
+    "emptyTitle": "No answers yet"
   },
   "reports": {
     "title": "Reports",

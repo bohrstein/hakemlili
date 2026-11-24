@@ -645,3 +645,14 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Changes:** D-010 (open registration before Phase 2), D-013 and D-022 (invite-only accounts: now for the console
   only), D-042 (segments and anonymous tests no longer wait), and the place of public tests in D-008.
 - **Approved:** by the user on 2026-11-24 (the plan and its four answers).
+
+## D-047 A published study opens on its results
+- **Decision:** `/c/[org]/studies/[id]` shows a published study's results; what the study is (figures, the questions,
+  the spec folded away) moves to `/[id]/details`, and `/[id]/results` redirects with its view. One header serves both:
+  name, status, form, dataset, audience, answers so far against the tasks times the answers per task (the first
+  question's count, the same query the results ask), the one action that matters (the desk for an internal study, the
+  links for a link study, else the preview) and the rest as small buttons. A link study's links open in a dialog.
+- **Why:** People open a study to see how it is going; the form and the spec took the first screen and were read rarely
+  (user feedback, 2026-11-24).
+- **Changes:** the overview of `P1A-07` and the tab of `P1A-11` (D-035).
+- **Approved:** by the user on 2026-11-24.

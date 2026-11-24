@@ -11,7 +11,8 @@ import tr from '../messages/tr.json';
  * the console's results page (`apps/web/components/results`). Plain HTML and CSS, no script: the page's policy runs none.
  */
 const CATALOGS = { tr, en } as const;
-const TONES: ColorToken[] = ['canvas', 'surface', 'fill', 'line', 'line-strong', 'ink', 'muted', 'dim', 'mark', 'on-mark', 'brand', 'on-brand', 'data-3', 'on-data', 'good', 'bad'];
+const TONES: ColorToken[] = ['canvas', 'surface', 'fill', 'line', 'line-strong', 'ink', 'muted', 'dim', 'mark', 'on-mark', 'brand', 'on-brand', 'data-1', 'data-2', 'data-3', 'data-4', 'data-5', 'data-6', 'on-data', 'good', 'bad'];
+const SQUARES = ['data-1', 'data-2', 'data-3', 'data-4', 'data-5', 'data-6'] as const;
 const palette = (theme: 'light' | 'dark') => TONES.map((token) => `--${token}:${COLORS[token][theme]}`).join(';');
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -38,13 +39,21 @@ h2{margin:2px 0 0;font:400 22px/1.25 "Newsreader",Georgia,"Times New Roman",seri
 .what{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
 .what b{font-size:22px;font-weight:600}
 .detail{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.tag{background:var(--fill);padding:2px 6px;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.tag{background:var(--fill);padding:1px 6px;font-size:12px;font-weight:500;color:var(--ink);white-space:nowrap;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.title{display:flex;gap:10px;align-items:baseline}.title i{flex:none;width:12px;height:12px;display:inline-block}
+.block{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.findings{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.findings li{border-bottom:1px solid var(--line)}
+.findings a{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:4px 16px;align-items:baseline;padding:10px 0;color:inherit;text-decoration:none}
+.findings a:hover b{text-decoration:underline}.findings .num{font-size:20px;font-family:inherit;font-weight:500}
+.findings span:last-child{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+tr.whole td{background:var(--fill);font-weight:600}
 .split{display:flex;height:44px;gap:1px;overflow:hidden}
 .split div{display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden}
 .ink{background:var(--mark);color:var(--on-mark)}.grey{background:var(--data-3);color:var(--on-data)}.outlined{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:13px}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;display:inline-block}
-h3{margin:0;font-size:13px;font-weight:400;color:var(--muted)}
+h3{margin:0;font-size:14px;font-weight:600;color:var(--ink)}
 .bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .bars li{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
 .track{height:12px;background:var(--fill);overflow:hidden}.track span{display:block;height:100%;background:var(--mark)}
@@ -94,7 +103,15 @@ export function snapshotHtml(snapshot: ResultsSnapshot, locale: Locale): string 
     ([dimension, values]) => `${dimensionName(dimension)}: ${(values ?? []).map((value) => (value === null ? t('empty') : (segmentValue(t, dimension, value) ?? String(value)))).join(', ')}`,
   );
   const view = [snapshot.view.by ? t('by', { name: dimensionName(snapshot.view.by) }) : null, filters.length > 0 ? t('filters', { list: filters.join('; ') }) : null].filter(Boolean);
-  const cards = snapshot.questions.map((question, index) => card(snapshot, question, index + 1, dimensionName, t, format)).join('\n');
+  const built = snapshot.questions.map((question, index) => card(snapshot, question, index + 1, dimensionName, t, format));
+  const cards = built.map((one) => one.html).join('\n');
+  // With two questions or more, each one's result in a line on top, linked to its card.
+  const findings =
+    built.length > 1
+      ? `<ol class="findings">${built
+          .map((one, index) => `<li><a href="#q${index + 1}"><span class="num${one.finding.few ? ' dim' : ''}">${escape(one.finding.figure)}</span><span><b>${escape(one.finding.label)}</b>${one.finding.tags}<span class="dim">${escape(one.finding.title)}</span></span></a></li>`)
+          .join('')}</ol>`
+      : '';
   return `<!doctype html>
 <html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${escape(snapshot.study.name)}</title><style>${STYLE}</style></head>
@@ -102,12 +119,15 @@ export function snapshotHtml(snapshot: ResultsSnapshot, locale: Locale): string 
 <header><p class="brand">${logoSvg({ pill: 'var(--brand)', ink: 'var(--on-brand)', label: PRODUCT_NAME, height: 28 })}</p><h1>${escape(snapshot.study.name)}</h1>
 <p class="meta">${escape(t('frozen', { date: format.dateTime(new Date(snapshot.frozenAt), { dateStyle: 'long', timeStyle: 'short' }) }))}</p>
 ${view.length > 0 ? `<p class="meta">${escape(view.join(' · '))}</p>` : ''}</header>
+${findings}
 ${cards}
 <footer>${escape(t('footer'))}</footer>
 </main></body></html>`;
 }
 
-function card(snapshot: ResultsSnapshot, question: SnapshotQuestion, number: number, dimensionName: (d: string) => string, t: Words, format: Format): string {
+type Finding = { figure: string; label: string; tags: string; title: string; few: boolean };
+
+function card(snapshot: ResultsSnapshot, question: SnapshotQuestion, number: number, dimensionName: (d: string) => string, t: Words, format: Format): { html: string; finding: Finding } {
   const measure = question.measure;
   const seed = `${snapshot.study.id}:${question.key}`;
   const row = question.overall ? insightRows(measure, [question.overall], { seed })[0] : undefined;
@@ -124,8 +144,10 @@ function card(snapshot: ResultsSnapshot, question: SnapshotQuestion, number: num
     if (measure === 'win_rate' || measure === 'rank' || measure === 'best_worst') return key;
     return question.options.find((option) => option.key === key)?.label ?? key;
   };
-  const head = `<div><p class="q">${escape(t('question', { number }))}<span class="key">${escape(question.key)}</span></p><h2>${escape(question.label)}</h2></div>`;
-  if (!row || row.n === 0 || !top) return `<section>${head}<p class="dim">${escape(t('noAnswers'))}</p></section>`;
+  const square = SQUARES[(number - 1) % SQUARES.length];
+  const head = `<div><p class="q">${escape(t('question', { number }))}<span class="key">${escape(question.key)}</span></p><h2 class="title"><i style="background:var(--${square})"></i><span>${escape(question.label)}</span></h2></div>`;
+  const open = `<section id="q${number}">`;
+  if (!row || row.n === 0 || !top) return { html: `${open}${head}<p class="dim">${escape(t('noAnswers'))}</p></section>`, finding: { figure: '–', label: t('noAnswers'), tags: '', title: question.label, few: true } };
 
   const half = top.low !== undefined && top.high !== undefined ? (top.high - top.low) / 2 : null;
   const halfText = half === null ? '' : isPlainMeasure(measure) ? decimal(half) : format.number(half * 100, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -138,11 +160,14 @@ function card(snapshot: ResultsSnapshot, question: SnapshotQuestion, number: num
   const tagOf = (text: string, note: string) => `<span class="tag" title="${escape(note)}">${escape(text)}</span>`;
   const tag = few ? tagOf(t('notEnough'), t('notEnoughNote', { n: top.n })) : directional(top.n) ? tagOf(t('directional'), t('directionalNote', { n: top.n })) : '';
   const chance = !few && significance(measure, top) === 'not_significant' ? tagOf(t('notSignificant'), t('notSignificantNote')) : '';
-  const figure = `<div class="figure"><span class="numeral${few ? ' dim' : ''}">${escape(few ? '–' : shown(measure === 'list' ? top.n : top.value))}</span><div class="what"><b>${escape(label)}</b><span class="detail">${escape(detail)}${tag}${chance}</span></div></div>`;
+  const big = few ? '–' : shown(measure === 'list' ? top.n : top.value);
+  const figure = `<div class="figure"><span class="numeral${few ? ' dim' : ''}">${escape(big)}</span><div class="what"><b>${escape(label)}</b><span class="detail">${escape(detail)}${tag}${chance}</span></div></div>`;
 
   // With too few answers for a number, no bar or table of them either.
   const counts = few ? '' : `${summary(question, row, optionName, percent, t, format, seed)}${together(question, optionName, t, format)}`;
-  return `<section>${head}${figure}${agreement(question, t, format)}${counts}${breakdown(question, top, optionName(top.key), dimensionName, shown, t, format, seed)}</section>`;
+  const whole = { n: top.n, value: few ? null : top.value };
+  const html = `${open}${head}${figure}${agreement(question, t, format)}${counts}${breakdown(question, top, whole, measure === 'mean' ? t('mean') : label, dimensionName, shown, t, format, seed)}</section>`;
+  return { html, finding: { figure: big, label, tags: `${tag}${chance}`, title: question.label, few } };
 }
 
 /** How much the reviewers agreed, as the live card says it: only where tasks were answered twice or more. */
@@ -165,7 +190,7 @@ function together(question: SnapshotQuestion, optionName: (key: string | null) =
   const lines = togetherLines(question.together ? insightRows('cooccurrence', [question.together])[0] : undefined);
   if (lines.length === 0) return '';
   const percent = (value: number) => format.number(value, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return `<div style="display:flex;flex-direction:column;gap:8px"><h3>${escape(t('together'))}</h3><ul class="bars">${lines
+  return `<div class="block"><h3>${escape(t('together'))}</h3><ul class="bars">${lines
     .map((line) => `<li><span>${escape(`${optionName(line.a)} + ${optionName(line.b)}`)}</span><span></span><span class="num">${escape(`${format.number(line.n)} · ${percent(line.share)}`)}</span></li>`)
     .join('')}</ul></div>`;
 }
@@ -180,12 +205,12 @@ function summary(question: SnapshotQuestion, row: InsightRow, optionName: (key: 
     // Every variant by its mean place, with how often it was first and its share of the duels (kept as the second count).
     const decimal = (value: number) => format.number(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const duels = question.spread ? insightRows('win_rate', [question.spread], { seed })[0] : undefined;
-    return `<div class="frame"><table><thead><tr><th>${escape(t('variant'))}</th><th class="right">${escape(t('meanPlace'))}</th><th class="right">${escape(t('firstPlace'))}</th><th class="right">${escape(t('duels'))}</th></tr></thead><tbody>${rankLines(row, duels)
+    return `<div class="block"><h3>${escape(t('order'))}</h3><div class="frame"><table><thead><tr><th>${escape(t('variant'))}</th><th class="right">${escape(t('meanPlace'))}</th><th class="right">${escape(t('firstPlace'))}</th><th class="right">${escape(t('duels'))}</th></tr></thead><tbody>${rankLines(row, duels)
       .map(
         (line, index) =>
           `<tr><td>${place(index, line.variant)}</td><td class="right num">${line.mean === null ? '–' : `${escape(decimal(line.mean))}${between(line.low, line.high, decimal)}`}</td><td class="right num">${line.n > 0 ? escape(percent(line.first / line.n)) : '–'}</td><td class="right num">${line.duels === null ? '–' : escape(percent(line.duels))}</td></tr>`,
       )
-      .join('')}</tbody></table></div>`;
+      .join('')}</tbody></table></div></div>`;
   }
   if (measure === 'scores') {
     // Every variant by its mean score, the hidden reference marked, each other against it in the same answers.
@@ -206,36 +231,36 @@ function summary(question: SnapshotQuestion, row: InsightRow, optionName: (key: 
       hasReference && row.referenceHigh !== undefined
         ? `<p class="meta">${escape(t('referenceHigh', { high: format.number(row.referenceHigh), n: row.n, share: percent(row.n > 0 ? row.referenceHigh / row.n : 0) }))}</p>`
         : '';
-    return `<div style="display:flex;flex-direction:column;gap:12px"><div class="frame"><table><thead>${head}</thead><tbody>${lines}</tbody></table></div>${high}</div>`;
+    return `<div class="block"><h3>${escape(t('scoresTitle'))}</h3><div class="frame"><table><thead>${head}</thead><tbody>${lines}</tbody></table></div>${high}</div>`;
   }
   if (measure === 'best_worst') {
     const signed = (value: number) => format.number(value, { signDisplay: 'exceptZero', minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const share = (count: number, n: number) => (n > 0 ? escape(percent(count / n)) : '–');
     // The two ends are called what the company called them (frozen as the question's options).
     const endName = (end: 'best' | 'worst') => question.options.find((option) => option.key === end)?.label ?? end;
-    return `<div class="frame"><table><thead><tr><th>${escape(t('variant'))}</th><th class="right">${escape(t('score'))}</th><th class="right">${escape(endName('best'))}</th><th class="right">${escape(endName('worst'))}</th></tr></thead><tbody>${endsLines(row)
+    return `<div class="block"><h3>${escape(t('scoresTitle'))}</h3><div class="frame"><table><thead><tr><th>${escape(t('variant'))}</th><th class="right">${escape(t('score'))}</th><th class="right">${escape(endName('best'))}</th><th class="right">${escape(endName('worst'))}</th></tr></thead><tbody>${endsLines(row)
       .map(
         (line, index) =>
           `<tr><td>${place(index, line.variant)}</td><td class="right num">${escape(signed(line.score))}${between(line.low, line.high, signed, 'span')}</td><td class="right num">${share(line.best, line.n)}</td><td class="right num">${share(line.worst, line.n)}</td></tr>`,
       )
-      .join('')}</tbody></table></div>`;
+      .join('')}</tbody></table></div></div>`;
   }
   const split = question.overall ? segments(measure, question.overall, question as unknown as Question) : [];
   if (split.length > 0) {
     const shown = split.filter((segment) => segment.share > 0);
     const text = (key: string, share: number) => escape(`${optionName(key)} ${percent(share)}`);
-    return `<figure style="margin:0;display:flex;flex-direction:column;gap:10px"><div class="split">${shown
+    return `<figure class="block" style="margin:0"><h3>${escape(t('distribution'))}</h3><div class="split">${shown
       .map((segment) => `<div class="${segment.look}" style="width:${(segment.share * 100).toFixed(3)}%">${segment.share >= 0.2 ? text(segment.key, segment.share) : ''}</div>`)
       .join('')}</div><figcaption class="legend">${shown.map((segment) => `<span><i class="${segment.look}"></i>${text(segment.key, segment.share)}</span>`).join('')}</figcaption></figure>`;
   }
   if (measure === 'win_rate' && row.ranking && row.ranking.length > 2) {
     const rates = row.value as Record<string, number>;
-    return `<div class="frame"><table><thead><tr><th>${escape(t('ranking'))}</th><th class="right">${escape(t('strength'))}</th><th class="right">${escape(t('winRate'))}</th></tr></thead><tbody>${row.ranking
+    return `<div class="block"><h3>${escape(t('ranking'))}</h3><div class="frame"><table><thead><tr><th>${escape(t('variant'))}</th><th class="right">${escape(t('strength'))}</th><th class="right">${escape(t('winRate'))}</th></tr></thead><tbody>${row.ranking
       .map(
         (rank, index) =>
           `<tr><td><span class="key">${format.number(index + 1)}</span> <span class="num">${escape(rank.variant)}</span></td><td class="right num">${escape(percent(rank.strength))} <span class="dim">${escape(t('range', { low: percent(rank.low), high: percent(rank.high) }))}</span></td><td class="right num">${escape(percent(rates[rank.variant] ?? 0))}</td></tr>`,
       )
-      .join('')}</tbody></table></div>`;
+      .join('')}</tbody></table></div></div>`;
   }
   if (measure === 'list') return '';
   const source = measure === 'mean' ? (question.spread ? insightRows('distribution', [question.spread])[0] : undefined) : row;
@@ -252,7 +277,7 @@ function summary(question: SnapshotQuestion, row: InsightRow, optionName: (key: 
           : // A set's pick: the variants, the most picked first.
             Object.keys(values).sort((a, b) => (values[b] ?? 0) - (values[a] ?? 0) || a.localeCompare(b));
   const title = measure === 'frequency' ? t('labels') : t('distribution');
-  return `<div style="display:flex;flex-direction:column;gap:8px"><h3>${escape(title)}</h3><ul class="bars">${keys
+  return `<div class="block"><h3>${escape(title)}</h3><ul class="bars">${keys
     .map((key) => {
       const share = values[key] ?? 0;
       return `<li><span>${escape(under ? spreadName(question.type, key) : optionName(key))}</span><span class="track"><span style="width:${Math.max(share > 0 ? 1 : 0, share * 100).toFixed(3)}%"></span></span><span class="num">${escape(percent(share))}</span></li>`;
@@ -260,7 +285,7 @@ function summary(question: SnapshotQuestion, row: InsightRow, optionName: (key: 
     .join('')}</ul></div>`;
 }
 
-function breakdown(question: SnapshotQuestion, top: NonNullable<ReturnType<typeof headline>>, valueName: string, dimensionName: (d: string) => string, shown: (v: number) => string, t: Words, format: Format, seed: string): string {
+function breakdown(question: SnapshotQuestion, top: NonNullable<ReturnType<typeof headline>>, whole: { n: number; value: number | null }, valueName: string, dimensionName: (d: string) => string, shown: (v: number) => string, t: Words, format: Format, seed: string): string {
   if (!question.breakdown) return '';
   const measure: InsightMeasure = question.measure;
   const rows = insightRows(measure, question.breakdown, { seed });
@@ -280,17 +305,19 @@ function breakdown(question: SnapshotQuestion, top: NonNullable<ReturnType<typeo
     const text = `<span class="num ${difference === 0 ? 'dim' : tone}">${escape(differenceText(difference))}</span>`;
     return `<span class="diff"><span>${low ? `${text}<i class="bg-${tone}" style="width:${width}"></i>` : ''}</span><span>${low ? '' : `<i class="bg-${tone}" style="width:${width}"></i>${text}`}</span></span>`;
   };
-  const header = `<tr><th>${escape(dimensionName(by))}</th><th class="right">${escape(t('n'))}</th>${numbers ? `<th class="right">${escape(measure === 'mean' ? t('mean') : valueName)}</th><th>${escape(t('difference'))}</th>` : ''}</tr>`;
+  // The difference is from the whole, in points for a share and in the measure's own units otherwise.
+  const header = `<tr><th>${escape(dimensionName(by))}</th><th class="right">${escape(t('n'))}</th>${numbers ? `<th class="right">${escape(valueName)}</th><th>${escape(plain ? t('difference') : t('differencePoints'))}</th>` : ''}</tr>`;
+  // The whole first, so each group's difference is read against a number on the page.
+  const wholeRow = `<tr class="whole"><td>${escape(t('overall'))}</td><td class="right num">${format.number(whole.n)}</td>${numbers ? `<td class="right num">${whole.value === null ? '–' : escape(shown(whole.value))}</td><td></td>` : ''}</tr>`;
   const body = compared
     .map(({ row, value, difference }) => {
       const group = row.group[by];
       const groupName = group === null || group === undefined ? `<span class="dim">${escape(t('empty'))}</span>` : escape(segmentValue(t, by, group) ?? String(group));
-      // Too few for a number is said in its place; between that and thirty, a number only points a direction.
-      const small = directional(row.n) && !notEnough(row.n) ? `<span class="small">${escape(t('directional'))}</span> ` : '';
-      // A group of fewer than five answers shows no number and no difference.
+      // Too few for a number is said in its place; between that and thirty, the number carries a tag beside it.
       const few = notEnough(row.n);
-      return `<tr><td>${groupName}</td><td class="right num">${small}${format.number(row.n)}</td>${numbers ? `<td class="right num">${value === null || few ? '–' : escape(shown(value))}</td><td>${few ? `<span class="small">${escape(t('notEnough'))}</span>` : bar(difference)}</td>` : ''}</tr>`;
+      const small = directional(row.n) && !few ? ` <span class="tag">${escape(t('directional'))}</span>` : '';
+      return `<tr><td>${groupName}</td><td class="right num">${format.number(row.n)}</td>${numbers ? `<td class="right num">${value === null || few ? '–' : `${escape(shown(value))}${small}`}</td><td>${few ? `<span class="small">${escape(t('notEnough'))}</span>` : bar(difference)}</td>` : ''}</tr>`;
     })
     .join('');
-  return `<div style="display:flex;flex-direction:column;gap:12px"><h3>${escape(t('by', { name: dimensionName(by) }))}</h3><div class="frame"><table><thead>${header}</thead><tbody>${body}</tbody></table></div></div>`;
+  return `<div class="block"><h3>${escape(t('by', { name: dimensionName(by) }))}</h3><div class="frame"><table><thead>${header}</thead><tbody>${wholeRow}${body}</tbody></table></div></div>`;
 }

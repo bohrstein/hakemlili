@@ -122,6 +122,8 @@ const now = () => performance.now();
 
 /** A phone's width (below Tailwind's `sm`): where a pair or a set is shown one item at a time (MediaStage). */
 export const PHONE = '(max-width: 639px)';
+/** Below this width, measured on the desk itself, a pair or a set is shown one item at a time (MediaStage `@xl`). */
+const PHONE_WIDTH = 576;
 
 /**
  * The desk: one task on one screen, answered from the keyboard (docs/product/forms.md, "Simplicity rules"). The rules
@@ -139,6 +141,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
   const [lockedFlash, setLockedFlash] = useState(0);
   const [clock, setClock] = useState(now);
   const controller = useMemo(() => new MediaController(), []);
+  const root = useRef<HTMLDivElement>(null);
   const task = tasks[state.index];
   const order = shownOrder(task, form.layout);
   const flipped = form.layout === 'pair' && order === 'ba';
@@ -257,7 +260,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
     const dy = event.clientY - start.y;
     if (Math.abs(dx) < 60 || Math.abs(dy) > 40) return;
     // On a phone a pair's or a set's items are shown in turn: there a swipe moves between them, it does not answer.
-    if (form.layout !== 'single' && window.matchMedia(PHONE).matches) return;
+    if (form.layout !== 'single' && (root.current?.clientWidth ?? window.innerWidth) < PHONE_WIDTH) return;
     const question = form.questions.find((q) => q.key === state.focused) ?? form.questions[0];
     if (question?.type !== 'choice') return;
     const keys = question.options.map((o) => o.key);
@@ -293,7 +296,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
       </div>
       {mode === 'preview' && <span className="rounded-md border border-line-strong px-2 py-1 text-[0.75rem] text-muted">{labels.preview}</span>}
       {task?.fields && task.fields.length > 0 && (
-        <dl className="hidden min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1 text-[0.75rem] md:flex">
+        <dl className="hidden min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1 text-[0.75rem] @3xl:flex">
           {task.fields.map((field) => (
             <div key={field.label} className="flex gap-1.5">
               <dt className="text-muted">{field.label}</dt>
@@ -310,7 +313,8 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
   );
 
   return (
-    <div data-theme="dark" className={cn('relative flex h-full min-h-0 flex-col bg-canvas text-ink', className)}>
+    // Laid out by its own width (container queries), so a preview in a narrow column looks as it will on that width.
+    <div ref={root} data-theme="dark" className={cn('@container relative flex h-full min-h-0 flex-col bg-canvas text-ink', className)}>
       {header}
       {state.done || !task ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
@@ -338,7 +342,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
             />
           </div>
           {/* On a phone the answers keep to half the screen and scroll within it: the item stays in sight (P2-06). */}
-          <div ref={panel} className="relative max-h-[45dvh] shrink-0 overflow-y-auto border-t border-line px-4 pt-3 pb-4 sm:max-h-none sm:overflow-visible">
+          <div ref={panel} className="relative max-h-[45dvh] shrink-0 overflow-y-auto border-t border-line px-4 pt-3 pb-4 @xl:max-h-none @xl:overflow-visible">
             {form.behaviour.minViewMs > 0 && (
               <div aria-hidden className="absolute inset-x-0 top-0 h-0.5 overflow-hidden">
                 <div className="h-full bg-mark transition-[width] duration-100" style={{ width: `${Math.min(100, ((clock - state.shownAt) / form.behaviour.minViewMs) * 100)}%` }} />
@@ -349,7 +353,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
                 {labels.locked}
               </p>
             )}
-            <div className={cn('mx-auto grid max-w-5xl gap-2', form.questions.length > 2 ? 'lg:grid-cols-2' : '')}>
+            <div className={cn('mx-auto grid max-w-5xl gap-2', form.questions.length > 2 ? '@5xl:grid-cols-2' : '')}>
               {form.questions.map((question) => (
                 <QuestionView
                   key={question.key}
@@ -392,7 +396,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
       )}
       {state.help && (
         <div role="dialog" aria-modal="true" aria-label={labels.help} className="absolute inset-0 z-30 flex items-start justify-center overflow-y-auto bg-canvas/95 p-6 backdrop-blur-sm">
-          <div className="grid w-full max-w-3xl gap-6 md:grid-cols-2">
+          <div className="grid w-full max-w-3xl gap-6 @3xl:grid-cols-2">
             <section className="flex flex-col gap-2">
               <h2 className="type-heading text-ink">{labels.keys.answer}</h2>
               {map.questions.map((q) => {

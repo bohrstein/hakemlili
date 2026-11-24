@@ -71,10 +71,10 @@ pnpm dev
    `samples/destek-yanitlari.jsonl`. Confirm the fields on the **Alanlar** tab.
 4. **Çalışmalar → Yeni çalışma:** choose the dataset; the form suggests an A/B of `model-a` and `model-b`. Preview with
    `P`, then publish.
-5. **Masayı aç:** answer with the keys (`1`, `2`, ...). A second person: invite them under **Ayarlar → Üyeler**, sign in
+5. **Görev ekranını aç:** answer with the keys (`1`, `2`, ...). A second person: invite them under **Ayarlar → Üyeler**, sign in
    as them in a private window with the code from the mail catcher, and take the same study.
-6. **Sonuçlar:** break the results down by `topic`, open the answers behind a bar, download CSV, then **Görünümü
-   dondur** and make a link. Open the link (<http://localhost:3031/r/...>) in a private window.
+6. **Sonuçlar:** break the results down by `topic`, open the answers behind a bar, download CSV, then **Rapor olarak
+   kaydet** and make a link. Open the link (<http://localhost:3031/r/...>) in a private window.
 7. **Raporlar:** see the frozen view and its link's opens; revoke it and open it again.
 
 `supabase stop` keeps the data for next time; `supabase stop --no-backup` empties it.

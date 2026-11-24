@@ -54,7 +54,7 @@
     "labels": "Labels",
     "distribution": "Distribution",
     "n": "Responses",
-    "difference": "Difference",
+    "difference": "Difference from overall",
     "mean": "Mean",
     "empty": "empty",
     "dimensions": {
@@ -135,6 +135,10 @@
         "reviewer": "Reviewer",
         "anonymous": "Without an account"
       }
-    }
+    },
+    "overall": "All answers",
+    "differencePoints": "Difference from overall (points)",
+    "order": "Ranking",
+    "scoresTitle": "Scores"
   }
 }

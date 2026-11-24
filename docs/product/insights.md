@@ -110,7 +110,8 @@ Phase 1a:
 - click any bar or cell to open the items behind it, with media and, for internal studies, who answered what;
 - export as CSV and JSON.
 
-As built (`P1A-11`, D-035), at `/c/[org]/studies/[id]/results`, a tab beside the study's overview:
+As built (`P1A-11`, D-035), at `/c/[org]/studies/[id]`, the page a published study opens on, its definition one tab away
+(D-047; the old `/results` address redirects here). Before the first answer the page says there are none yet:
 
 - **A card per question.** The headline figure with its interval, n and the 95% level: for a pair's choice the variant
   preferred most (its win rate), for a choice the option chosen most, for a tags question the label chosen most (out of
@@ -183,7 +184,7 @@ As built (`P2-05`; the reviewer segment breakdown waits for reviewer profiles, P
 
 ## Frozen snapshot
 
-As built (`P1A-13`, D-037): an editor freezes the view on a results page ("Görünümü dondur") into a report of kind
+As built (`P1A-13`, D-037): an editor freezes the view on a results page ("Rapor olarak kaydet") into a report of kind
 `snapshot`, which is shared by link like an uploaded report (`security.md`, "Share links").
 
 - **What is frozen.** The web server asks `console_insight` for every question under the view (the same measure, the

@@ -192,6 +192,10 @@ to Phase 1b's reviewer side (D-046).
 
 ## Follow-ups
 
+- **The editor's preview starts over at every change of the form.** The desk restarts when its form changes (`packages/forms`, `Desk`), so typing a question's words sends the preview back to its first task. Keep the place when only words change, if it gets in the way.
+
+- **"Reviewer" is still the word outside the study, results and dataset pages.** The glossary now says Hakem; `login`, `console`, `reviewer`, `panels` and `ops` still say Reviewer (the consent text too, which waits for the legal text). The word Çalışma stays until the team decides on Test.
+
 - **A study's overview names its panel by slug.** "Panel · izmir-test-paneli": the overview reads the spec, not the panel. Show the panel's name (`P1B-05`).
 
 - **The dry run does not name a missing panel.** `console_study_validate` says `ok` for a spec whose panel is not in the organization; saving refuses it (`invalid`). Add the check to the dry run when it is next redefined (`P1B-03`).
@@ -306,6 +310,10 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-11-24: The study editor: each choice a card, the form picker by how many items a task shows, the desk preview in the panel beside the form, the desk laid out by its own width rather than the window's (it keeps the last whole form while a field is half typed), JSON paste on drafts too, a floating preview button on a phone; explanatory leads removed from the results page.
+- 2026-11-24: D-047. A published study opens on its results under one header (answers so far, the one action, the rest small); its definition is a tab; the console's breakdown reads against an "All answers" row like the shared report.
+- 2026-11-24: The shared report reads against the whole: an "All answers" row atop a breakdown, the difference header names its unit, a small group's tag sits by its value, a titled block per part, one line per question on top.
+- 2026-11-24: Turkish UI words on the study, results, dataset and report pages: Çıktı, Sürüm, Veri seçimi, Gruplama, Genele göre fark, hata payı, Hakem, Cevap, JSON olarak kopyala/yapıştır; glossary updated.
 - 2026-11-24: `P1B-04` done. Quality flags (too fast, same side) that hold an earning back, our staff's `/ops`; migration `0026`.
 - 2026-11-24: `P1B-12` done. Public links answered with or without an account, kept apart and never paid; migration `0025`.
 - 2026-11-24: `P1B-11` done. Results by age, gender, province, education, occupation and participant, in groups of five or more; migration `0024`.

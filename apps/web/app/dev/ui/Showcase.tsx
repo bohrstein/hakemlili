@@ -452,8 +452,8 @@ export function Showcase() {
               <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
                 <p className="type-numeral text-7xl text-ink sm:text-8xl">{formatPercent(0.612, 'tr', 1)}</p>
                 <div className="flex flex-col gap-1 pb-1">
-                  <p className="type-heading text-ink">model-a tercih edildi</p>
-                  <p className="font-mono text-[0.8125rem] text-muted">±2,7 puan · {formatNumber(1840, 'tr')} yanıt · %95 güven</p>
+                  <p className="type-heading text-ink">model-a daha çok seçildi</p>
+                  <p className="font-mono text-[0.8125rem] text-muted">±2,7 puan hata payı · {formatNumber(1840, 'tr')} cevap</p>
                 </div>
               </div>
               <div className="flex max-w-[62ch] flex-col gap-2">
