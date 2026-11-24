@@ -192,6 +192,16 @@ to Phase 1b's reviewer side (D-046).
 
 ## Follow-ups
 
+- **The seed has text only; real media for the team is not shared yet.** `pnpm local:seed` uses `samples/`, so a screen
+  that shows an image or a video has nothing to show on a fresh laptop. The way to give the team real media is a manifest
+  made from an export, kept outside the repository and passed to a `--manifest` option of the seed (the bucket from
+  `HAKEMLI_LOCAL_BUCKET` and the others in `engineering/setup.md`), read through each person's own SSO login. Not built:
+  it waits for the manifest's shape and for who may read the bucket.
+
+- **A seed that stops in the middle leaves a part.** It is not one transaction (the data needs real times). One that
+  stopped after the organization was made goes on at the next run; one that stopped later has to be emptied
+  (`supabase stop --no-backup`) and run again.
+
 - **A study's overview names its panel by slug.** "Panel · izmir-test-paneli": the overview reads the spec, not the panel. Show the panel's name (`P1B-05`).
 
 - **The dry run does not name a missing panel.** `console_study_validate` says `ok` for a spec whose panel is not in the organization; saving refuses it (`invalid`). Add the check to the dry run when it is next redefined (`P1B-03`).
@@ -305,6 +315,10 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 ## Log
 
 Newest first. One line per finished task or decision.
+
+- 2026-11-25: `pnpm local:seed`: the same made-up data on every laptop (organization `demo`: studies in every state and
+  audience, a panel of twenty reviewers, results by age and gender, earnings, flags, panel requests), through the
+  apps' own functions. Setup: `engineering/setup.md`, "The same data on every laptop".
 
 - 2026-11-24: `P1B-04` done. Quality flags (too fast, same side) that hold an earning back, our staff's `/ops`; migration `0026`.
 - 2026-11-24: `P1B-12` done. Public links answered with or without an account, kept apart and never paid; migration `0025`.

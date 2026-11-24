@@ -89,5 +89,6 @@ pnpm --filter @hakemli/db test        # starts its own scratch Postgres, see doc
 pnpm --filter @hakemli/connectors test:local   # a real development bucket through an SSO profile; never in the gate
 pnpm dev                      # web :3030, share :3031; every token and base component is on :3030/dev/ui
 pnpm local:start              # a local Supabase to sign in against; then local:migrate, local:org, local:env
+pnpm local:seed               # the same made-up data on every laptop: organization demo, studies, a panel, results
                               # (README.md, "Quick start"; docs/engineering/setup.md, "A local stack")
 ```
