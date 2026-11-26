@@ -192,6 +192,15 @@ to Phase 1b's reviewer side (D-046).
 
 ## Follow-ups
 
+- **Project overview drift.** The README still places the reviewer home and ops in the future, and both the README
+  and the architecture overview still place public tests on the share origin. The current routes are `/r`, `/ops`
+  and `/t/<token>` in `apps/web` (D-046). The follow-ups on the account theme selector and Git initialization also
+  predate the code and repository state.
+
+- **`conventions.md` says `forms` ships catalogs of its own.** It does not: the desk's words come from the app's `desk`
+  catalog through `DeskLabels` (`apps/web/lib/useDeskLabels.ts`; "Text and i18n", the sentence on a package with text of
+  its own). `packages/forms/AGENTS.md` states it as built; the sentence in `conventions.md` is out of date.
+
 - **The seed has text only; real media for the team is not shared yet.** `pnpm local:seed` uses `samples/`, so a screen
   that shows an image or a video has nothing to show on a fresh laptop. The way to give the team real media is a manifest
   made from an export, kept outside the repository and passed to a `--manifest` option of the seed (the bucket from
@@ -315,6 +324,12 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 ## Log
 
 Newest first. One line per finished task or decision.
+
+- 2026-11-26: Reviewed the current project structure and phase status; recorded outdated overview references above.
+
+- 2026-11-26: An `AGENTS.md` (and a `CLAUDE.md` importing it) in `apps/web`, `packages/core`, `packages/db`,
+  `packages/forms` and `packages/ui`: the gate tests, the traps and the places a change reaches, as of this date. The
+  root `AGENTS.md` points at them and asks that a change keeps them true.
 
 - 2026-11-25: `pnpm local:seed`: the same made-up data on every laptop (organization `demo`: studies in every state and
   audience, a panel of twenty reviewers, results by age and gender, earnings, flags, panel requests), through the

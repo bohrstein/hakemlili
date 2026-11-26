@@ -132,6 +132,12 @@ What a bare Postgres lacks: roles `anon`, `authenticated`, `service_role`; schem
 The last point matters: because the shim hands out those grants, a migration that forgets a `revoke` fails the
 "anon reads nothing" test instead of passing by accident.
 
+The shim is looser than the real thing. The local Supabase stack's `auth.users` has no default for `id`, `created_at`
+or `updated_at`; Auth reads `confirmation_token`, `recovery_token`, `email_change_token_new` and `email_change` as text
+that is never null; and a person who can really sign in has an `auth.identities` row (`provider` `email`), a table the
+shim does not have. Code that creates accounts (`scripts/seed.ts`) therefore looks at which columns exist, and a check
+that passes on the scratch database is finished only after a run against the local stack.
+
 ### Writing a database test
 
 Tests live beside the migrations: `packages/db/migrations/__tests__/NNNN_what.test.ts`.
