@@ -79,6 +79,49 @@ pnpm dev
 
 `supabase stop` keeps the data for next time; `supabase stop --no-backup` empties it.
 
+### The same data on every laptop
+
+So that everyone building a screen sees the same thing, one command fills an empty local stack with made-up data:
+
+```bash
+pnpm local:start
+pnpm local:migrate
+pnpm local:env
+pnpm local:seed
+pnpm dev
+```
+
+`pnpm local:seed` (`packages/db/scripts/seed.ts`) makes the organization `demo` and everything in it through the
+functions the apps call, acting as each person, so the data is as real as a person's own clicking would make it. It
+opens the reviewer sign-up and public-test switches too (`pnpm local:switches open`). It takes a few seconds and prints
+what to sign in with. Nothing in it is real: no customer, no person, no file in a bucket, no model's name.
+
+| What | Where |
+|---|---|
+| People of the company | `owner@example.com`, `admin@example.com`, `editor@example.com`, `viewer@example.com` |
+| Our staff, for `/ops` | `ekip@example.com`: the quality queue holds two open flags (too fast, same side), the panel requests three people |
+| Reviewers ready to work | `reviewer01@example.com` to `reviewer20@example.com`, on the İzmir panel; the last four have tasks left to answer |
+| Reviewers on the way in | `new.reviewer@example.com` (nothing yet), `consented.reviewer@example.com` (consents, no profile), `withdrawn.reviewer@example.com` (withdrew the consent to the profile) |
+| Dataset | "Destek yanıtları", from `samples/destek-yanitlari.jsonl`: text only, so no bucket is needed |
+| Studies | One in every state (draft, published, paused, closed) and for every audience: the team, the İzmir panel (paid, frozen reward, 20 reviewers), and a public link (answered by eight visitors with no account and three reviewers) |
+| Results | By age and gender with groups of five people or more, and groups too small to show (18-24 and 45-54, the two other genders) |
+| Earnings | Pending, payable (seven days past, shown payable when the reviewer opens Kazanç) and void for quality |
+
+Sign in at the web origin with any of the addresses and read the code at <http://127.0.0.1:55424>. The codes of the two
+panels (`/r/katil/<code>`) and the public link (`/t/<token>`) are printed once, when the seed runs: only their hashes
+are stored, so to get new ones make them in the console (**Panel**, and the study's **Bağlantı**).
+
+- It is for a stack with no `demo` yet; run again, it changes nothing. A person who has tried the product already
+  keeps their account (`owner@example.com` from "Try Phase 1a locally" is the same account, now also in `demo`).
+- To start from nothing, empty the stack (`supabase stop --no-backup`), then run the five commands again. The seed
+  never deletes anything.
+- The answers are the same on every laptop except for which side of the screen the database shows an item on, which
+  is its own coin toss; nobody who is not meant to be flagged is flagged.
+- Real media is not in it. A dataset on a real bucket needs the bucket and a manifest that stay outside this
+  repository ("A real bucket on a laptop", below); share the manifest through your own private channel.
+- A test (`packages/db/scripts/__tests__/seed.test.ts`) runs the seed on a database of its own, so a migration that
+  breaks it fails the gate.
+
 ### A real bucket on a laptop
 
 The console reads a real development bucket through your own AWS SSO login; nothing is stored.

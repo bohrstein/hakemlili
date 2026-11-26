@@ -64,7 +64,10 @@ Open <http://localhost:3030>, enter `owner@example.com`, read the six-digit code
 catcher) and enter it. You are in the console of "Deneme Şirketi".
 
 To go from there to a study shared by link with the made-up data in `samples/`, follow
-`docs/engineering/setup.md`, "Try Phase 1a locally". `pnpm local:stop` stops the stack and keeps its data.
+`docs/engineering/setup.md`, "Try Phase 1a locally". To see every screen with data in it at once, run
+`pnpm local:seed` once on a stack with no `demo` organization yet ("The same data on every laptop" in the same
+document): studies in every state, a panel of reviewers, results by age and gender, earnings and flags.
+`pnpm local:stop` stops the stack and keeps its data.
 
 ### When something is in the way
 
@@ -88,6 +91,8 @@ To go from there to a study shared by link with the made-up data in `samples/`, 
 | `pnpm local:migrate` | Applies every migration to the local stack (safe to repeat) |
 | `pnpm local:org <slug> "<name>" <owner e-mail>` | An organization with its owner, on the local stack |
 | `pnpm local:switches open\|closed` | Reviewer sign-up and public tests on the local stack (closed unless set, D-046) |
+| `pnpm local:staff <e-mail>` | Makes an address that has signed in once one of our staff, for `/ops` |
+| `pnpm local:seed` | Fills an empty local stack with the same made-up data on every laptop (organization `demo`); run again, it changes nothing |
 | `pnpm local:env` | Writes the apps' `.env.local` from the local stack; leaves set values alone |
 | `tools/cli/bin/hakemli.mjs <command>` | The command line, with an organization key (`docs/engineering/cli.md`) |
 

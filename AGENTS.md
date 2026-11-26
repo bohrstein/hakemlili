@@ -47,6 +47,8 @@ These hold even when a task description seems to say otherwise. If a rule blocks
 - **Small steps.** Pure logic and SQL get their tests first. UI is verified in the browser, not assumed.
 - **Docs are part of the change.** If you change a fact that a document states (a table, a route, a rule, a number),
   update that document in the same change. If a decision changes, add an entry to `docs/architecture/decisions.md`.
+  The same goes for a package's `AGENTS.md`: a change that makes a line of it false (a new area or gate list, a renamed
+  test, a moved folder) fixes that line in the same change. Keep them short; what a document owns stays in the document.
 - **Report honestly.** Say what you verified and how, what you could not verify, and what you skipped.
 
 ## Definition of done
@@ -80,6 +82,11 @@ zod, Vitest 3, Supabase (Postgres, Auth, Queues/Cron), Vercel, AWS SDK v3. Versi
 | `tools/cli` | `hakemli`, the command line over the key API, and its agent skill (`skill/hakemli/SKILL.md`) | `docs/engineering/cli.md` |
 | `infra` | IAM and CloudFormation templates | `docs/architecture/bucket-access.md` |
 
+`apps/web`, `packages/core`, `packages/db`, `packages/forms` and `packages/ui` each have an `AGENTS.md` (with a
+`CLAUDE.md` that imports it) holding what is specific to working there: the gate tests that make you list a new thing
+on purpose, the traps, the places a change reaches. Read it when you work in that folder; it points at the documents and
+does not repeat them.
+
 ## Commands
 
 ```bash
@@ -89,5 +96,6 @@ pnpm --filter @hakemli/db test        # starts its own scratch Postgres, see doc
 pnpm --filter @hakemli/connectors test:local   # a real development bucket through an SSO profile; never in the gate
 pnpm dev                      # web :3030, share :3031; every token and base component is on :3030/dev/ui
 pnpm local:start              # a local Supabase to sign in against; then local:migrate, local:org, local:env
+pnpm local:seed               # the same made-up data on every laptop: organization demo, studies, a panel, results
                               # (README.md, "Quick start"; docs/engineering/setup.md, "A local stack")
 ```

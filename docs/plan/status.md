@@ -196,6 +196,25 @@ to Phase 1b's reviewer side (D-046).
 
 - **"Reviewer" is still the word outside the study, results and dataset pages.** The glossary now says Hakem; `login`, `console`, `reviewer`, `panels` and `ops` still say Reviewer (the consent text too, which waits for the legal text). The word Çalışma stays until the team decides on Test.
 
+- **Project overview drift.** The README still places the reviewer home and ops in the future, and both the README
+  and the architecture overview still place public tests on the share origin. The current routes are `/r`, `/ops`
+  and `/t/<token>` in `apps/web` (D-046). The follow-ups on the account theme selector and Git initialization also
+  predate the code and repository state.
+
+- **`conventions.md` says `forms` ships catalogs of its own.** It does not: the desk's words come from the app's `desk`
+  catalog through `DeskLabels` (`apps/web/lib/useDeskLabels.ts`; "Text and i18n", the sentence on a package with text of
+  its own). `packages/forms/AGENTS.md` states it as built; the sentence in `conventions.md` is out of date.
+
+- **The seed has text only; real media for the team is not shared yet.** `pnpm local:seed` uses `samples/`, so a screen
+  that shows an image or a video has nothing to show on a fresh laptop. The way to give the team real media is a manifest
+  made from an export, kept outside the repository and passed to a `--manifest` option of the seed (the bucket from
+  `HAKEMLI_LOCAL_BUCKET` and the others in `engineering/setup.md`), read through each person's own SSO login. Not built:
+  it waits for the manifest's shape and for who may read the bucket.
+
+- **A seed that stops in the middle leaves a part.** It is not one transaction (the data needs real times). One that
+  stopped after the organization was made goes on at the next run; one that stopped later has to be emptied
+  (`supabase stop --no-backup`) and run again.
+
 - **A study's overview names its panel by slug.** "Panel · izmir-test-paneli": the overview reads the spec, not the panel. Show the panel's name (`P1B-05`).
 
 - **The dry run does not name a missing panel.** `console_study_validate` says `ok` for a spec whose panel is not in the organization; saving refuses it (`invalid`). Add the check to the dry run when it is next redefined (`P1B-03`).
@@ -309,6 +328,16 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 ## Log
 
 Newest first. One line per finished task or decision.
+
+- 2026-11-26: Reviewed the current project structure and phase status; recorded outdated overview references above.
+
+- 2026-11-26: An `AGENTS.md` (and a `CLAUDE.md` importing it) in `apps/web`, `packages/core`, `packages/db`,
+  `packages/forms` and `packages/ui`: the gate tests, the traps and the places a change reaches, as of this date. The
+  root `AGENTS.md` points at them and asks that a change keeps them true.
+
+- 2026-11-25: `pnpm local:seed`: the same made-up data on every laptop (organization `demo`: studies in every state and
+  audience, a panel of twenty reviewers, results by age and gender, earnings, flags, panel requests), through the
+  apps' own functions. Setup: `engineering/setup.md`, "The same data on every laptop".
 
 - 2026-11-24: The study editor: each choice a card, the form picker by how many items a task shows, the desk preview in the panel beside the form, the desk laid out by its own width rather than the window's (it keeps the last whole form while a field is half typed), JSON paste on drafts too, a floating preview button on a phone; explanatory leads removed from the results page.
 - 2026-11-24: D-047. A published study opens on its results under one header (answers so far, the one action, the rest small); its definition is a tab; the console's breakdown reads against an "All answers" row like the shared report.
