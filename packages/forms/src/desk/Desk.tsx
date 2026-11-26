@@ -1,15 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { ITEM_SLOTS, keyToAction, keymap, namesItems, type Answers, type FormDefinition, type ItemSlot, type Keymap, type Question } from '@hakemli/core';
 import { Kbd, Progress, cn } from '@hakemli/ui';
 import { MediaController } from '../media/controller';
-import { MediaStage } from '../media/MediaStage';
+import { MediaStage, PHONE_WIDTH } from '../media/MediaStage';
 import { prefetchParts } from '../media/prefetch';
-import type { StageItems, ViewPart } from '../media/types';
+import type { StageFoot, StageItems, ViewPart } from '../media/types';
 import { keyCap, type DeskLabels, type HelpEntry } from './labels';
 import { QuestionView, namedWord } from './questions';
-import { deskStep, initialDesk, isLocked, leavesOnEscape, placeOf, resumeDesk, type DeskEvent, type DeskResume, type DeskState } from './state';
+import { chosenLabel, deskStep, initialDesk, isLocked, itemTarget, leavesOnEscape, placeOf, resumeDesk, secondsLeft, takesPlace, type DeskEvent, type DeskResume, type DeskState } from './state';
 
 export type DeskTask = {
   id: string;
@@ -118,12 +118,33 @@ const HELP: { entry: HelpEntry; keys: string[] }[] = [
   { entry: 'escape', keys: ['Escape'] },
 ];
 
+/** What the last submission chose and the way back: the key on a keyboard, a button on touch. Never names a variant. */
+export function Confirmation({ text, labels, onUndo }: { text: string; labels: Pick<DeskLabels, 'undo'>; onUndo: () => void }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2 text-[0.8125rem] text-ink">
+      <span className="truncate">{text}</span>
+      <span aria-hidden className="text-dim">
+        ·
+      </span>
+      <button type="button" onClick={onUndo} className="flex shrink-0 items-center gap-1.5 rounded px-1 text-muted hover:bg-fill hover:text-ink pointer-coarse:min-h-11 pointer-coarse:px-3 pointer-coarse:text-sm">
+        <Kbd className="pointer-coarse:hidden">U</Kbd> {labels.undo}
+      </button>
+    </span>
+  );
+}
+
 const now = () => performance.now();
 
 /** A phone's width (below Tailwind's `sm`): where a pair or a set is shown one item at a time (MediaStage). */
 export const PHONE = '(max-width: 639px)';
-/** Below this width, measured on the desk itself, a pair or a set is shown one item at a time (MediaStage `@xl`). */
-const PHONE_WIDTH = 576;
+
+/**
+ * Whether the focus is on something that keeps the horizontal arrows for itself (keymap.ts, `handle`): a before/after
+ * handle, or a ranking's named target, which they move.
+ */
+function onHandle(): boolean {
+  return document.activeElement instanceof Element && document.activeElement.closest('[data-wipe-handle], [data-rank-target]') !== null;
+}
 
 /**
  * The desk: one task on one screen, answered from the keyboard (docs/product/forms.md, "Simplicity rules"). The rules
@@ -140,6 +161,10 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
   const [overlay, setOverlay] = useState(false);
   const [lockedFlash, setLockedFlash] = useState(0);
   const [clock, setClock] = useState(now);
+  // What the last submission chose, said in the header for a moment: `index` is the task, so an undo or a move drops it.
+  const [confirmation, setConfirmation] = useState<{ index: number; text: string } | null>(null);
+  // The view lock ended on this task: said once to a screen reader (not every second).
+  const [unlocked, setUnlocked] = useState(false);
   const controller = useMemo(() => new MediaController(), []);
   const root = useRef<HTMLDivElement>(null);
   const task = tasks[state.index];
@@ -165,12 +190,16 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
       setState(step.state);
       // The clock the lock is drawn with moves with every event, so a new task never reads an older time.
       setClock(at);
+      // The next answer, an undo or a submit drops the last confirmation; a submission sets its own below.
+      if (event.kind !== 'focus' && event.kind !== 'type' && event.kind !== 'help' && event.kind !== 'escape') setConfirmation(null);
       for (const effect of step.effects) {
         if (effect.kind === 'locked') setLockedFlash((n) => n + 1);
         if (effect.kind === 'submit') {
           const done = tasks[effect.index];
           if (!done) continue;
           const submission: Submission = { taskId: done.id, answers: effect.answers, presented: shownOrder(done, form.layout), durationMs: Math.round(effect.durationMs) };
+          const chosen = chosenLabel(form, effect.answers, submission.presented);
+          setConfirmation({ index: effect.index, text: chosen === undefined ? labels.sent : labels.chosen(chosen) });
           onSubmitted?.(submission);
           if (mode === 'live') onSubmit?.(submission);
         }
@@ -180,7 +209,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
         }
       }
     },
-    [form, tasks, mode, onSubmit, onSubmitted, onUndo],
+    [form, tasks, mode, labels, onSubmit, onSubmitted, onUndo],
   );
 
   // The keyboard: one key, one action (keymap.ts in core). Media keys go to the stage, the rest to the desk.
@@ -194,13 +223,19 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
       const state = current.current;
       const action = keyToAction(
         event,
-        { typing: inField || state.typing !== null, overlay: state.help ? 'help' : overlay ? 'inputs' : null, focused: state.focused },
+        { typing: inField || state.typing !== null, overlay: state.help ? 'help' : overlay ? 'inputs' : null, focused: state.focused, handle: onHandle() },
         map,
       );
       if (!action) return;
       if (action.kind === 'board' && onBoard) {
         event.preventDefault();
         onBoard();
+        return;
+      }
+      // Esc in a slider's number field leaves the field, and does not leave the desk.
+      if (action.kind === 'escape' && inField && target instanceof HTMLElement && target.matches('[data-number-field]') && !state.help && !overlay) {
+        target.blur();
+        event.preventDefault();
         return;
       }
       if (action.kind === 'escape' && onExit && leavesOnEscape(state, overlay)) {
@@ -239,6 +274,29 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
     return () => cancelAnimationFrame(frame);
   }, [state, form]);
 
+  // The end of the lock is announced once; a new task (or one seen again, which is never locked) starts silent.
+  const wasLocked = useRef(false);
+  useEffect(() => {
+    if (locked) {
+      wasLocked.current = true;
+      setUnlocked(false);
+    } else if (wasLocked.current) {
+      wasLocked.current = false;
+      setUnlocked(true);
+    }
+  }, [locked]);
+  useEffect(() => {
+    wasLocked.current = false;
+    setUnlocked(false);
+  }, [state.index]);
+
+  // The confirmation goes by itself after a couple of seconds.
+  useEffect(() => {
+    if (!confirmation) return;
+    const timer = setTimeout(() => setConfirmation(null), 2500);
+    return () => clearTimeout(timer);
+  }, [confirmation]);
+
   // The next task's files load while this one is judged.
   useEffect(() => {
     const next = tasks[state.index + 1];
@@ -270,6 +328,13 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
     if (option) dispatch({ kind: 'answer', question: question.key, option });
   };
 
+  // A button pressed with the pointer gives up the focus, so Space (play) does not press it again; a key press keeps it.
+  const giveUpFocus = (event: MouseEvent) => {
+    if (event.detail === 0 || !(event.target instanceof Element)) return;
+    const button = event.target.closest('button');
+    if (button instanceof HTMLElement) button.blur();
+  };
+
   const onOverlay = useCallback((open: boolean) => setOverlay(open), []);
   // When the answers scroll within their panel (a phone), the question the focus moves to is brought into sight.
   const panel = useRef<HTMLDivElement>(null);
@@ -288,6 +353,24 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
 
   if (!map) return null;
 
+  // The cards of the items are targets when a question is about them: a click is the key of that item (deskStep).
+  const target = form.layout !== 'single' && task ? itemTarget(form, state.focused) : undefined;
+  const seconds = locked ? secondsLeft(state, { form, now: clock }) : 0;
+  const foot: Partial<Record<ItemSlot, StageFoot>> | undefined = target
+    ? Object.fromEntries(
+        ITEM_SLOTS.filter((place) => shownItems(task as DeskTask, order)[place] !== undefined && takesPlace(form, target, place)).map((place) => {
+          const cap = map.questions.find((q) => q.question === target.key)?.bindings.find((b) => b.option === place)?.keys[0];
+          // A pair's sides are A and B; a set's items are their numbers.
+          const name = form.layout === 'pair' ? (place === 'a' ? labels.media.a : labels.media.b) : String(ITEM_SLOTS.indexOf(place) + 1);
+          const base = { cap: cap ? keyCap(cap) : undefined, text: labels.pick, name: labels.pickItem(name), countdown: seconds > 0 ? labels.seconds(seconds) : undefined };
+          // A choice's item options are radios on the bars (the panel leaves them out); the rest stay plain buttons.
+          if (target.type !== 'choice') return [place, base];
+          const given = answers[target.key];
+          return [place, { ...base, chosen: typeof given === 'string' && placeOf(given, order) === place, selected: labels.selected }];
+        }),
+      )
+    : undefined;
+
   const header: ReactNode = (
     <header className="flex shrink-0 items-center gap-4 border-b border-line px-4 py-2.5">
       <div className="flex w-44 flex-col gap-1.5">
@@ -295,18 +378,12 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
         <Progress value={state.submitted.length} max={tasks.length} label={labels.progress(state.submitted.length, tasks.length)} className="h-1" />
       </div>
       {mode === 'preview' && <span className="rounded-md border border-line-strong px-2 py-1 text-[0.75rem] text-muted">{labels.preview}</span>}
-      {task?.fields && task.fields.length > 0 && (
-        <dl className="hidden min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1 text-[0.75rem] @3xl:flex">
-          {task.fields.map((field) => (
-            <div key={field.label} className="flex gap-1.5">
-              <dt className="text-muted">{field.label}</dt>
-              <dd className="text-ink">{field.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {/* What was just chosen, with the way back: the key on a keyboard, a button on touch. Never names a variant. */}
+      <div role="status" aria-live="polite" className="flex min-w-0 flex-1 items-center">
+        {confirmation && state.submitted.includes(confirmation.index) && <Confirmation text={confirmation.text} labels={labels} onUndo={() => dispatch({ kind: 'undo' })} />}
+      </div>
       {/* The keyboard's help: nothing to read on a touch screen, where no key is pressed. */}
-      <button type="button" onClick={() => dispatch({ kind: 'help' })} className="ml-auto flex items-center gap-2 rounded-md px-2 py-1 text-[0.8125rem] text-muted hover:bg-fill hover:text-ink pointer-coarse:hidden">
+      <button type="button" onClick={() => dispatch({ kind: 'help' })} className="flex items-center gap-2 rounded-md px-2 py-1 text-[0.8125rem] text-muted hover:bg-fill hover:text-ink pointer-coarse:hidden">
         <Kbd>?</Kbd> {labels.help}
       </button>
     </header>
@@ -314,7 +391,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
 
   return (
     // Laid out by its own width (container queries), so a preview in a narrow column looks as it will on that width.
-    <div ref={root} data-theme="dark" className={cn('@container relative flex h-full min-h-0 flex-col bg-canvas text-ink', className)}>
+    <div ref={root} data-theme="dark" className={cn('@container relative flex h-full min-h-0 flex-col bg-canvas text-ink', className)} onClick={giveUpFocus}>
       {header}
       {state.done || !task ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
@@ -336,6 +413,10 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
               active={scoring && state.focused === scoring.key ? (state.item as ItemSlot) : undefined}
               reference={task.reference}
               inputs={task.inputs}
+              fields={task.fields}
+              onPick={foot ? (place) => dispatch({ kind: 'clickItem', place }) : undefined}
+              foot={foot}
+              footLabel={target?.type === 'choice' ? target.label : undefined}
               labels={labels.media}
               controller={controller}
               onOverlay={onOverlay}
@@ -343,33 +424,48 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
           </div>
           {/* On a phone the answers keep to half the screen and scroll within it: the item stays in sight (P2-06). */}
           <div ref={panel} className="relative max-h-[45dvh] shrink-0 overflow-y-auto border-t border-line px-4 pt-3 pb-4 @xl:max-h-none @xl:overflow-visible">
-            {form.behaviour.minViewMs > 0 && (
-              <div aria-hidden className="absolute inset-x-0 top-0 h-0.5 overflow-hidden">
-                <div className="h-full bg-mark transition-[width] duration-100" style={{ width: `${Math.min(100, ((clock - state.shownAt) / form.behaviour.minViewMs) * 100)}%` }} />
+            {/* A CSS animation, not the React clock: even pace from empty, restarting for each task (the key). Not drawn on a task
+                already seen (never locked). With reduced motion the global rule drops the animation and the bar stays full. */}
+            {locked && (
+              <div aria-hidden data-lock-bar className="absolute inset-x-0 top-0 h-0.5 overflow-hidden">
+                <div
+                  key={`${state.index}:${state.shownAt}`}
+                  className="h-full origin-left bg-mark"
+                  style={{ animation: `lock-fill ${form.behaviour.minViewMs}ms linear both` }}
+                />
               </div>
             )}
+            {/* Said once when the lock ends, not every second. */}
+            <p aria-live="polite" className="sr-only">
+              {unlocked ? labels.unlocked : ''}
+            </p>
             {locked && (
               <p key={lockedFlash} role="status" className="mb-2 text-[0.75rem] text-muted">
                 {labels.locked}
               </p>
             )}
-            <div className={cn('mx-auto grid max-w-5xl gap-2', form.questions.length > 2 ? '@5xl:grid-cols-2' : '')}>
+            {/* Several questions flow as two columns, centred, so an odd last one sits under the others; one column when narrow. */}
+            <div className="mx-auto flex max-w-5xl flex-wrap justify-center gap-2">
               {form.questions.map((question) => (
-                <QuestionView
-                  key={question.key}
-                  question={question}
-                  value={answers[question.key]}
-                  keys={map.questions.find((q) => q.question === question.key)}
-                  focused={state.focused === question.key && form.questions.length > 1}
-                  typing={state.typing === question.key}
-                  missing={missing.has(question.key)}
-                  flipped={flipped}
-                  order={order}
-                  item={state.item}
-                  locked={locked}
-                  labels={labels}
-                  dispatch={dispatch}
-                />
+                <div key={question.key} className={cn('w-full min-w-0', form.questions.length > 2 && '@5xl:basis-[calc(50%-0.25rem)]')}>
+                  <QuestionView
+                    question={question}
+                    value={answers[question.key]}
+                    keys={map.questions.find((q) => q.question === question.key)}
+                    focused={state.focused === question.key && form.questions.length > 1}
+                    typing={state.typing === question.key}
+                    missing={missing.has(question.key)}
+                    flipped={flipped}
+                    order={order}
+                    pair={form.layout === 'pair'}
+                    footed={foot !== undefined && target?.key === question.key && question.type === 'choice'}
+                    item={state.item}
+                    locked={locked}
+                    left={locked ? secondsLeft(state, { form, now: clock }) : undefined}
+                    labels={labels}
+                    dispatch={dispatch}
+                  />
+                </div>
               ))}
             </div>
             <div className="mx-auto mt-2 flex max-w-5xl flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[0.75rem] text-muted">

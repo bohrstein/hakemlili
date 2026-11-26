@@ -19,6 +19,8 @@
  *   Enter goes on to the next item, then on from the question.
  * - A slider takes the left and right arrows while it is focused: by 1, with Shift by 10. In a single layout the arrows
  *   then leave the tasks to J and K; Enter goes on, as a slider has no last key of its own.
+ * - A before/after handle on the stage, or a named target of a ranking (P2-16, which moves with them), takes `←` and `→`
+ *   while it is focused (`handle` in the context): they answer nothing; every other key works as ever.
  * - A multi gives each label a letter of its own, taken from the label (or its key), never a reserved one.
  * - Enter: into a text question or a multi's free-tag field, or on to the next question. Ctrl (or Cmd) + Enter submits
  *   from anywhere. While typing only Esc and Ctrl (or Cmd) + Enter act.
@@ -35,6 +37,11 @@ export type KeyContext = {
   overlay: 'help' | 'inputs' | null;
   /** The question digits and arrows answer; the first question when the desk has not moved the focus yet. */
   focused: string | null;
+  /**
+   * The focus is on a before/after handle (a slider of the picture's own) or a ranking's named target: `←` and `→` move
+   * it and answer nothing, as in a text field, but every other key still works. Unset means false.
+   */
+  handle?: boolean;
 };
 
 export type GlobalAction =
@@ -216,6 +223,9 @@ export function keyToAction(event: KeyInput, context: KeyContext, map: Keymap): 
   const symbol = SYMBOLS[key];
   if (symbol) return { kind: symbol };
   if (key === '0') return focused ? { kind: 'clear', question: focused.question } : null;
+
+  // A focused before/after handle keeps the horizontal arrows for itself: they answer nothing and move no task.
+  if (context.handle && (key === 'ArrowLeft' || key === 'ArrowRight')) return null;
 
   // A focused slider takes the horizontal arrows, in every layout.
   if ((focused?.type === 'slider' || focused?.type === 'multi_slider') && (key === 'ArrowLeft' || key === 'ArrowRight')) {

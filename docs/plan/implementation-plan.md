@@ -503,7 +503,7 @@ touches, the browser check, the documents, `status.md`. Order: `P2-01` -> `P2-02
   the two presets (3 to 8 items, 4 by default: a best-worst of 3 is allowed and is a whole ranking), `stats/items.ts`,
   measures `rank` and `best_worst`. Migration `0016_rank_best_worst.sql`: the form and answer checks, a row per named
   item, the two measures and a ranking's duels as `win_rate`. The desk names items one press after another and says on
-  each what it was named; the results card is a table per variant, and so is the frozen page.
+  each what it was named (since `P2-16` the last press no longer sends: "Tamam" or `Enter` does, D-049; `Enter` on a half-named required one shows `missing`); the results card is a table per variant, and so is the frozen page.
 
 ### P2-04 `multi_ref`
 - **Depends on:** P2-01, P2-02.
@@ -561,6 +561,176 @@ touches, the browser check, the documents, `status.md`. Order: `P2-01` -> `P2-02
   (connections, datasets, fields, imports of a local manifest, the spec checked by core then the database, save,
   publish, status, results as JSON with no reviewer in them), `hakemli blind` (a renamed manifest, the copy commands
   for the customer's own credentials, the map they keep), and the agent skill `tools/cli/skill/hakemli/SKILL.md`.
+
+### Desk UX pass (P2-09 to P2-12, D-048)
+
+Added by the user on 2026-11-26. The goal is to fix what is weak on today's desk, not to copy a reference; the pairwise
+arena reference (`Pairwise AI Image Arena UI UX Reference.md` at the repository root) is a source of ideas only.
+Presentation and interaction only: no migration, no route, no change to how or when an answer is accepted. The four
+tasks run one after another (they share `packages/forms`). Display preferences live in the browser (`localStorage`,
+every read and write guarded, defaults when it is missing); nothing goes to the server. Deferred, to be discussed with
+the team: the three-up layout (reference between A and B), video A/B tabs, rubric chips with a category.
+
+Each task: new words are `DeskLabels` fields with entries in `apps/web/messages/tr.json` and `en.json` and the test
+labels; `product/forms.md` is updated where a rule or a key changes; checked on `/dev/forms` and `/dev/desk` at desktop
+(also 1366 by 768: answers reachable without scrolling) and at 375 by 812, keyboard only and touch only.
+
+### P2-09 Desk layout: prompt on top, countdown, confirmation
+- **Read:** `product/forms.md` (simplicity rules, keyboard), `design/direction.md`, `packages/forms/AGENTS.md`.
+- **Build:**
+  - The inputs and the fields move from the right column (and the header) into a full-width strip above the stage.
+    A long text input is never cut: the strip has a maximum height (about six lines) and scrolls inside, with a fade
+    showing there is more. Fields are shown as small chips under it at every width (today they vanish below `@3xl`).
+    An image input is a thumbnail in the strip; a click or `I` opens the existing full view. On a phone the strip keeps
+    a smaller maximum height and still scrolls inside; the page never scrolls.
+  - While answers are locked (`minViewMs`), each answer target shows the seconds left in place of its key cap; when the
+    lock ends a polite live region says so once. The flash on a key pressed during the lock stays.
+  - After a submission, a short confirmation in the header names what was chosen and offers undo ("A seçildi · U geri
+    al"), a button on touch. It never names a variant.
+  - The playback-rate badge moves from the window's corner to the stage's corner (it covered undo and send). A button
+    clicked with the pointer gives up focus, so `Space` does not press it again.
+- **As built:** `MediaStage` takes `fields` and draws one `InputsStrip` above the items (a box of about six lines, four on
+  a phone, scrolling inside with a fade while there is more; text whole, an image as a thumbnail, "Dosyayı aç" and `I`
+  open the full view; the fields as chips). The Desk header holds a `Confirmation` (the chosen option's label as it stood
+  where it was shown, undo as `U` or a button, gone after 2.5 s or on the next answer). `secondsLeft` and `chosenLabel`
+  are in `state.ts`; the answer targets show `labels.seconds(n)` instead of their key caps while locked, and a polite
+  region says `labels.unlocked` once. The rate badge is `absolute` in the stage; a pointer-clicked button blurs.
+- **Done when:** a long prompt is fully readable by scrolling inside its strip on desktop and phone with no page
+  scroll; fields show at 375 px; the countdown and the confirmation are seen in the browser; tests in `forms` cover the
+  new markup (countdown text, confirmation, strip).
+
+### P2-10 Choose by clicking the item
+- **Depends on:** P2-09.
+- **Read:** as P2-09, plus `state.ts` and `state.test.ts`.
+- **Build:**
+  - In a pair with a choice between the items (`a`, `b`) and in a set with a choice of one item (`best_of_n`), the
+    item's card is a target: hovering outlines it, and a bar at the card's foot shows its key and "Bunu seç"
+    (the countdown while locked). A click answers at once and, when it is the only required question, submits and goes
+    on, as its key does (D-048). Undo (`U`, the confirmation) takes it back.
+  - Images: the whole card is the target. Video, audio and text: the foot bar only (their own controls, seeking and
+    text selection need the clicks). On a phone (items shown in turn): the foot bar only, at least 44 px.
+  - In a ranking or a best-worst a click on the card names that item next, as its digit does; in a score per item it
+    moves to that item.
+  - `tie` and `both_bad` stay in the answer panel under the stage.
+  - The rule is a new event in `deskStep` ("the item at this place was clicked") that decides which question it
+    answers (the focused one if it is about the items, else the first that is), with tests in `state.test.ts`. A click
+    no longer zooms an image (P2-11 brings the magnifier); until then `Z` still zooms.
+- **As built:** `deskStep` has `{ kind: 'clickItem', place }` (`pick` was already a ranking's digit): `itemTarget` picks
+  the question (the focused one if it is about the items, else the first), `takesPlace` checks the place, and the click
+  runs the same case as that item's key (`answer`, `pick`, `item`), the view lock included (a locked click flashes, even
+  for a score per item). `Desk` gives `MediaStage` `onPick` and a `foot` per place (`StageFoot`: key cap, "Bunu seç"
+  from `labels.pick`, a name from `labels.pickItem`, the countdown while locked); the card is a `Frame` with a foot
+  `<button data-foot>` (44 px on a phone and touch) and, for an image, a clickable picture on a stage at least
+  `PHONE_WIDTH` wide and not coarse. `ImageView` no longer zooms on click. The pair's A/B buttons in the panel stay.
+- **Done when:** every pair and set preset on `/dev/forms` is answered by clicking items, with the stored slot right
+  when the pair is flipped and in a shuffled set; keyboard behaviour unchanged.
+
+### P2-11 Magnifier and remembered display settings
+- **Depends on:** P2-10.
+- **Build:**
+  - The magnifier replaces click zoom. `Z` or a "Büyüteç" toggle on a small stage toolbar (shown only when an image is
+    on the stage) turns it on. A lens follows the pointer over any image (the items and the reference), a rectangle
+    marks the sampled region, and the same rectangle is drawn on the other images so the same spot can be compared. The
+    wheel changes zoom and Shift+wheel the lens size, only while the pointer is over an image; a small hint says so. The
+    lens stays inside the viewport and never takes pointer events. It samples the same `<img>` source (no new fetch).
+  - On a touch screen the magnifier is off; an expand button on the card opens the image full screen.
+  - The magnifier's state, zoom and lens size are remembered in `localStorage` (one small module in `packages/forms`,
+    guarded, with defaults; pure parsing tested).
+- **As built:** `media/magnifier.ts` (pure: `fitRect` for `object-contain`, `lensGeometry`, `placeLens`) and
+  `media/prefs.ts` (one `localStorage` key `hakemli.desk.display`; `parsePrefs`, `mergePrefs` keeping unknown keys for
+  `P2-12`, clamps, wheel steps; every access guarded). `MediaStage` holds the prefs and the `Probe` (what the pointer is
+  over); `ImageView` reports the pointer in the picture's own coordinates and draws the rectangle; `LensPanel` is a
+  `pointer-events-none` fixed block with a second `<img>` on the same `src`, the place's name and the hint. The wheel
+  listener is on the stage, non-passive, and only acts with the magnifier on and the pointer over an image. Touch: no
+  toggle, no `Z`, an expand button on each image card opens the input viewer's dialog. In-place zoom is gone, also for
+  video. New labels `magnifier`, `magnifierHint`, `expand`.
+- **Done when:** lens, zoom and size work and survive a reload; the page still scrolls elsewhere; works with storage
+  blocked.
+
+### P2-12 Before/after slider for edits
+- **Depends on:** P2-11.
+- **Build:**
+  - When a task has an image reference and image items, a "Önce/Sonra" toggle (on by default, remembered) turns each
+    item card into a wipe: the reference on the left of a divider, the item on the right, in one box with the same fit.
+    The divider starts at 50 %, follows the pointer or finger while dragging (vertical page gestures still work), and
+    the dividers of all cards move together. While it is on, the reference card is not shown separately; its thumbnail
+    stays in the strip. The magnifier works over it.
+  - The handle has an accessible name and, while focused, takes `←` and `→` (they must not answer): a new typing-like
+    context in `keyToAction` (`@hakemli/core`) with a test. Moving it never answers and never restarts the lock.
+- **As built:** `media/wipe.ts` (pure: `clampWipe`, `stepWipe`, `wipeFromPointer`), `WipeView` in `views.tsx` (the item
+  under, the reference above it clipped at the divider, both `object-contain` in one box; captions `Önce`/`Sonra`; a
+  `role="slider"` handle with `data-wipe-handle` that alone takes pointer capture, `touch-action: pan-y`, stops click and
+  pointerdown propagation, and moves with `←` `→` (`Shift` bigger, `Home` `End`)). `MediaStage` holds the divider (reset
+  with the task), the toggle (`prefs.beforeAfter`, on by default, shown only with an image reference and image items) next
+  to "Büyüteç", and, while on, drops the reference card and appends the reference to the strip's inputs (smallest change:
+  no new data flow). The magnifier samples the picture under the pointer by side of the divider; its rectangle uses the
+  item's fit. Core: `KeyContext.handle`; `Desk` sets it when the focus is on `[data-wipe-handle]`. New labels
+  `beforeAfter`, `before`, `after`, `wipeHandle`.
+- **Done when:** on `ref_rating` and `ref_closer` with images the wipe works by mouse, touch and keyboard, arrows on a
+  focused handle never answer, and the toggle survives a reload.
+
+### Desk UX pass, second round (P2-13 to P2-16, D-049)
+
+Added by the user on 2026-11-26 after looking at P2-09 to P2-12. Same rules as the first round (presentation and
+interaction, one after another in `packages/forms`); P2-13 also fixes one data bug in the desk's rules.
+
+### P2-13 Graded pair mirrored, lock bar, magnifier default, classify words
+- **Build:**
+  - **Bug:** in a pair shown the other way round, a scale whose ends name the items (`ab_graded`: 1 is "A much
+    better", the left item) is stored as pressed, so it is credited to the wrong item. `deskStep` stores
+    `min + max - value` when the pair is flipped, for a scale in a pair layout; tested with a flipped and an unflipped
+    pair. Check whether results or SQL already mirror it (they should not do it twice) and say so.
+  - The lock bar fills at an even pace from 0 for each task (a CSS animation keyed by the task, linear over `minViewMs`,
+    no width transition); it is not shown on a task already seen; reduced motion shows it static.
+  - The magnifier is on by default (when no setting is stored) on every form with an image; video gets no zoom.
+  - `classify`'s default options become "Kullanılabilir" / "Düzeltilmeli" / "Kullanılamaz" (en: "Usable" / "Needs
+    fixing" / "Unusable"), question "Bu çıktı hangi sınıfa giriyor?" ("Which class is this output in?").
+  - `multi_ref` on `/dev/forms` crashed in `WipeView` (`reference.src` of undefined, `views.tsx`). Reproduce it (on
+    first render, after switching forms, after a task change) and fix it with a test; if it cannot be reproduced on the
+    current tree, say so and harden the guard.
+
+- **As built:** `mirrorScale` in `state.ts`: `deskStep`'s `score` stores `min + max - value` for a scale when the form's layout is `pair` and the pair is shown `ba` (`context.order`, else `flipped`); `Scale` in `questions.tsx` lights the mirrored cell back, so what is pressed is what is shown (resume and undo show stored answers the same way). `chosenLabel` names only choices, so a scale's confirmation is the plain "sent" (`labels.sent`) and needed no change. Nothing in `packages/db`, `apps/web` or `apps/share` mirrors by `presented` (only `0026_quality` reads it, for side bias on choices; insights `mean` and `distribution` take the stored value), so there is no double mirror; no migration. The lock bar is `@keyframes lock-fill` in `packages/ui/src/theme.css` plus an inline `animation` of `minViewMs` on a `div` keyed by task index and `shownAt`, drawn only while locked; reduced motion drops the animation (the global rule) and leaves it full. `DEFAULT_PREFS.magnifier` is `true` (a non-boolean stored value falls back to it); video unchanged. `classify`: question "Bu çıktı hangi sınıfa giriyor?", options `usable`/`fix`/`unusable` with tones good, neutral, bad; question key `pick` kept; the old `yes`/`maybe`/`no` keys were only defaults (the Review Desk migration and tests pass their own options). `multi_ref`: not reproduced (static renders of every set size and the stage keyed by task are fine, hot reload of `P2-12`'s changed `WipeView` props is the likely cause); `WipeView` is now a wrapper that shows an `ImageView` when `reference` is missing, over an inner `Wipe`, with tests. Later the same day: while the wipe shows, the magnifier follows its own remembered setting `magnifierWipe` (off by default), `magnifier` (on) otherwise.
+
+### P2-14 One look for the answers
+- **Depends on:** P2-13.
+- **Build:**
+  - Choice buttons take their content's width (about 9 to 14 rem), 48 px high, the group centred; the label on the
+    left, the key cap at the right end, muted; tone shown by the small triangle of `design/direction.md`.
+  - A scale is one joined segmented bar (shared borders, rounded ends, at most about 28 rem, centred), its end words
+    under the ends.
+  - `ab_graded` (a scale in a pair whose ends name the items): seven rounded squares, larger at the ends and smaller to
+    the middle, "A" on the left and "B" on the right, the middle one meaning equal; key digits small under them on
+    desktop; 44 px targets on touch.
+  - In a pair, the card's foot bar is the one place to choose A or B: it becomes the radio (role, checked state, the
+    chosen card outlined in the marker and saying so); the duplicate A/B buttons leave the answer panel, where `tie`
+    and `both_bad` stay as smaller secondary buttons.
+  - Several questions (rubric, checklist): a centred wrapping flow of two columns, so an odd last question sits centred
+    under the others.
+
+- **As built:** `Choice` in `questions.tsx` (flex-wrap, centred, `min-h-12 min-w-36 max-w-56`, label left, muted key cap right, `ToneMark` triangle), `Scale` (joined bar `max-w-md`; with the new `pair` prop, seven squares of 40 to 24 px inside 44 px buttons, "A"/"B" from `labels.media`, new label `equal`, digits `pointer-coarse:hidden`; ends named by `minLabel`/`maxLabel`). `Desk` gives the foot of a choice target `chosen`/`selected` (new label `selected`); `MediaStage` makes those bars `role="radio"` inside a `role="radiogroup"` on the cards' container, named by the question (`footLabel`), its figures `role="none"`; the chosen card has the marker border and bar. `QuestionView` gets `footed` (item options left out of the panel, the rest `aria-pressed` secondary buttons in a `group`) and `pair`. Several questions: centred `flex-wrap`, each `@5xl:basis-[calc(50%-0.25rem)]` when more than two. Changed test: `questions.test.tsx` "marks what was chosen..." matched the label's old class (`text-center`), now `text-left leading-tight`; nothing loosened.
+
+- **Later (2026-11-26):** with more than one question that chooses between the items (`ab_criteria`) each is a row of its own, A, "Eşit", B (`criteriaOptions`), and the cards choose nothing: `cardsChoose` and `criteriaRows` in `state.ts` (`itemTarget` skips such choices, so no foot bar and no `onPick`); with one, as above.
+
+### P2-15 Slider you can type into
+- **Depends on:** P2-14.
+- **Build:** next to a slider, a number field (typed value, clamped to the range, `Enter` goes on as today) and `−` / `+`
+  buttons that move it by 1 (Shift-click by 10). The same on each row of a score per item. Typing a number does not
+  answer anything else (the field is a typing context).
+
+- **As built:** `Stepper` in `questions.tsx`, shared by `Slider` and each row of `Scores`: `−` before the range, `+` after it, then the number field and the key caps (the buttons frame the range, so the value reads at the end like the old number did, which the field replaces). The field is `type="text" inputMode="numeric"`, not `type="number"`: no spinner, no wheel changing the answer, no `e` or `.`, and an empty field can mean "no answer yet"; its name is the question's label (a row's, `itemScore`). What is typed stays as typed while focused (5 on the way to 50 must not become the lowest allowed value), is committed on every input through the existing `score` / `scoreItem` events (clamped and rounded by `within`), and `typedScore` (`state.ts`, tested) says what counts: whole digits only. Empty or invalid leaves the answer alone and sets `aria-invalid` with the `border-bad` token (empty is invalid only when there is an answer); blur shows the stored value again. The `−` / `+` buttons send the existing `nudge` (1, Shift 10, first press on an untouched slider places it at the middle, as the key does; a row sends `item` first, as focusing its range does); 36 px, 44 on touch; labels `decrease`, `increase`; the existing click helper drops their focus. `Enter` in the field sends `enter` (the same event the focused slider's `Enter` maps to; the field's own handler, as `Desk` leaves `Enter` in a field to the field); `Esc` blurs the field (`Desk` also keeps `Esc` in a number field from leaving the desk). Digits typed there never reach the desk: the field is not a range, so `inField` counts it as typing. Locked: field and buttons are disabled. The old `<output>` is gone. Tests are rules in `state.test.ts` and markup in `questions.test.tsx`; the field's `Enter` and `Esc` handlers and the focus behaviour are not exercised without a DOM, only in the browser.
+
+### P2-16 Ranking you can see and reorder, with a confirm
+- **Depends on:** P2-15.
+- **Build:**
+  - The targets stay in a horizontal row. Once named, they reorder themselves into the order given (first place on the
+    left), the ones not yet named after them, muted. A named target can be dragged sideways to another place (pointer,
+    mouse and touch, no new dependency); a focused target moves with `←` `→` while held (a handle-like context in
+    `keyToAction`, as P2-12's).
+  - A ranking and a best-worst no longer submit on the last press: "Tamam" (and `Enter`) sends (D-049). The cost
+    estimate and keys per task count that press.
+  - Best-worst keeps its two named ends; the reordering applies to a ranking.
+
+- **As built:** `deskStep`: `pick` only names (focus stays, even on the last press); `Enter` goes through the existing path (submit when last and whole, else on to the next question; half named: as before, focus only); new event `move { question, from, to }` (indexes of the answer list, a ranking only, among the named, locked like an answer, never submits or advances). Core: `keysFor` counts the confirming `Enter` for a ranking (N - 1 + 1) and a best-worst (2 + 1), which count as submitting themselves when last; the keymap is unchanged and the existing `handle` flag is reused (`Desk`'s `onHandle` also matches `[data-rank-target]`), tested with a ranking map. `Named` in `questions.tsx`: one wrapping row, named targets first in the answer's order, the rest muted; pointer events with capture and a 6 px slop (`reorder.ts` `dropAt`, pure and tested, decides the landing place and the indicator line, reading wrapped rows), `touch-action: pan-y`, `←` `→` on a focused named target, focus given back after a move; a best-worst keeps its place order and has no `data-rank-target`. "Tamam" (new label `confirm`, en "Done") with an `Enter` key cap appears once the answer is whole and sends `focus` then `enter`. `namedWord`/`namedMarks` are unchanged: the marks read the answer list, so the stage follows a move. Multi-slider fix (`P2-15`): `Enter` in a row's number field sets a flag and an effect focuses the field of the new `item` (`data-place`); not testable without a DOM. `Enter` (and `Ctrl+Enter`) on a required ranking or best-worst not whole yet sets `problems` for it and keeps the focus (2026-11-26). Tests changed for D-049: the ranking and best-worst cases of `state.test.ts` that expected the last press to send now send on `Enter`, the "moves on to the comment" case stays on the ends until `Enter`, the click cases the same; `questions.test.tsx` expects named targets first; `estimate.test.ts` counts one key more (3, 8, 3, 3, and 5 with a comment).
 
 ### Waiting on Phase 1b and the company
 

@@ -10,10 +10,11 @@ points at them and does not repeat them.
 | Path | What |
 |---|---|
 | `src/desk/state.ts` | `deskStep(state, event, context)`: the desk's rules as a pure function. One event in, the next state and the effects out |
-| `src/desk/Desk.tsx` | Renders that state and performs the effects (submit, undo, lock); the keyboard, swipe and layout live here |
+| `src/desk/Desk.tsx` | Renders that state and performs the effects (submit, undo, lock); the keyboard, swipe, clicks on items (`clickItem`) and layout live here |
 | `src/desk/questions.tsx` | One component per answer type |
 | `src/desk/labels.ts` | `DeskLabels`: every word the desk shows |
-| `src/media/` | The stage and its viewers for image, audio, video and text; playback sync, prefetch, the text view |
+| `src/desk/reorder.ts` | Pure geometry of dragging a ranking's named target (`dropAt`); the drag itself is in `Named` (`questions.tsx`); a named target is `[data-rank-target]`, which the desk reports to core as `handle`, as it does `[data-wipe-handle]` |
+| `src/media/` | The stage and its viewers for image, audio, video and text; playback sync, prefetch, the text view; the magnifier (`magnifier.ts` geometry, `prefs.ts` the browser-remembered display settings, guarded), the before/after wipe (`wipe.ts`, `WipeView`; its handle is `[data-wipe-handle]`, which the desk reports to core as `handle`) |
 
 ## Rules that bite here
 

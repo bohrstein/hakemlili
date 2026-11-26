@@ -656,3 +656,25 @@ Format: **Decision**, **Why**, **Rules out**.
   (user feedback, 2026-11-24).
 - **Changes:** the overview of `P1A-07` and the tab of `P1A-11` (D-035).
 - **Approved:** by the user on 2026-11-24.
+
+## D-048 A click on an item chooses it
+- **Decision:** On the desk, where a choice picks between the items (a pair's `a`/`b`, a set's `best_of_n`), clicking
+  an item's card answers it, exactly as its key does: with one required question it submits and the next task opens.
+  Undo and a short confirmation take a wrong click back. A click no longer zooms an image; a magnifier (`Z` or a
+  toggle) does that. Display settings of the desk (magnifier, zoom, lens size, before/after) are kept in the browser's
+  `localStorage`, not on the server.
+- **Why:** Reviewers expect to click the output they prefer; the answers sat in a panel away from the items, and the
+  click zoomed instead (user feedback, 2026-11-26). Display settings are a convenience per browser and need no data.
+- **Changes:** `P1A-04`'s click-to-zoom and the "one question, one key" rule now covers a click as well. Tasks
+  `P2-09` to `P2-12`.
+- **Approved:** by the user on 2026-11-26; immediate submit on click to be discussed with the team later.
+
+## D-049 A ranking waits for a confirm; a graded pair is stored against the item
+- **Decision:** A ranking and a best-worst no longer submit on their last press; "Tamam" or `Enter` sends. A scale in a
+  pair whose ends name the items (`ab_graded`) is stored as the reviewer meant it about the items: in a pair shown the
+  other way round the value is mirrored (`min + max - value`).
+- **Why:** Ordering several items needs a moment to check before it is sent (user feedback, 2026-11-26). The graded
+  value was stored by screen side, so a flipped pair credited the wrong item.
+- **Changes:** simplicity rule 2 no longer covers `rank` and `best_worst`; `P2-03`'s "the last press goes on". Tasks
+  `P2-13` to `P2-16`.
+- **Approved:** by the user on 2026-11-26.

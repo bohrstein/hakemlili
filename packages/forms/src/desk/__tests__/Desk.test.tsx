@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PRESET_KEYS, PRESETS, presetForm } from '@hakemli/core';
-import { Desk, PHONE, namedMarks, scoreMarks, shownItems, shownOrder, type DeskTask } from '../Desk';
+import { Confirmation, Desk, PHONE, namedMarks, scoreMarks, shownItems, shownOrder, type DeskTask } from '../Desk';
 import { DESK_LABELS } from './labels';
 
 const video = (name: string) => ({ modality: 'video' as const, name, src: `/media/${name}` });
@@ -123,5 +123,179 @@ describe('a phone', () => {
     expect(out).toMatch(/hover:text-ink pointer-coarse:hidden"><kbd[^>]*>\?<\/kbd>/);
     expect(out.match(/pointer-coarse:min-h-11/g)?.length).toBeGreaterThanOrEqual(2);
     expect(PHONE).toBe('(max-width: 639px)');
+  });
+});
+
+describe('the strip, the countdown and the confirmation', () => {
+  const long = 'Uzun bir istem. '.repeat(80);
+  const withInputs = (): DeskTask[] => [
+    {
+      id: 't1',
+      items: { a: video('a.mp4'), b: video('b.mp4') },
+      inputs: [
+        { modality: 'text', name: 'prompt', role: 'prompt', text: long },
+        { modality: 'image', name: 'first_frame', role: 'first_frame', src: '/media/first.jpg' },
+      ],
+      fields: [{ label: 'Dil', value: 'tr' }],
+    },
+  ];
+
+  it('puts the whole input and the fields in one strip above the items, cut nowhere', () => {
+    const out = renderToStaticMarkup(<Desk form={presetForm('ab_tie', { locale: 'tr' })} tasks={withInputs()} labels={DESK_LABELS} mode="preview" />);
+    expect(out).toContain(long.trim());
+    expect(out).not.toContain('line-clamp');
+    // A strip with a maximum height that scrolls inside, and the fields as chips at every width.
+    expect(out).toMatch(/max-h-24[^"]*overflow-y-auto|overflow-y-auto[^"]*max-h-24/);
+    expect(out).toContain('<dt class="text-muted">Dil</dt><dd class="text-ink">tr</dd>');
+    expect(out).not.toContain('@3xl:flex');
+    expect(out).toContain('src="/media/first.jpg"');
+    expect(out.indexOf(`aria-label="${DESK_LABELS.media.inputs}"`)).toBeLessThan(out.indexOf('/media/a.mp4'));
+  });
+
+  it('shows the seconds left on each answer target in place of its key cap while the lock lasts', () => {
+    const base = presetForm('ab_tie', { locale: 'tr' });
+    const form = { ...base, behaviour: { ...base.behaviour, minViewMs: 4000 } };
+    const out = renderToStaticMarkup(<Desk form={form} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />);
+    expect(out).toContain('>4 sn<');
+    expect(out).toContain(DESK_LABELS.locked);
+    expect(out).toContain('aria-live="polite"');
+    expect(out).not.toContain(DESK_LABELS.unlocked);
+  });
+
+  it('fills the lock bar with a CSS animation over the minimum view time, and draws none without a lock', () => {
+    const base = presetForm('ab_tie', { locale: 'tr' });
+    const locked = renderToStaticMarkup(<Desk form={{ ...base, behaviour: { ...base.behaviour, minViewMs: 4000 } }} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />);
+    expect(locked).toContain('data-lock-bar');
+    expect(locked).toContain('animation:lock-fill 4000ms linear both');
+    const free = renderToStaticMarkup(<Desk form={{ ...base, behaviour: { ...base.behaviour, minViewMs: 0 } }} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />);
+    expect(free).not.toContain('data-lock-bar');
+  });
+
+  it('shows the key caps again when nothing is locked', () => {
+    const base = presetForm('ab_tie', { locale: 'tr' });
+    const out = renderToStaticMarkup(<Desk form={{ ...base, behaviour: { ...base.behaviour, minViewMs: 0 } }} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />);
+    expect(out).not.toContain(' sn<');
+  });
+
+  it('confirms what was chosen with a way back, a key on a keyboard and a button on touch', () => {
+    const out = renderToStaticMarkup(<Confirmation text={DESK_LABELS.chosen('A')} labels={DESK_LABELS} onUndo={() => undefined} />);
+    expect(out).toContain('A seçildi');
+    expect(out).toContain(`>U</kbd> ${DESK_LABELS.undo}`);
+    expect(out).toContain('<button');
+    expect(out).toContain('pointer-coarse:min-h-11');
+  });
+});
+
+describe('the items as targets', () => {
+  const image = (name: string) => ({ modality: 'image' as const, name, src: `/media/${name}` });
+  const feet = (out: string) => out.match(/<button[^>]*data-foot[^>]*>/g) ?? [];
+
+  it('puts a foot bar on each card of a pair with its key cap and the words', () => {
+    const out = renderToStaticMarkup(<Desk form={presetForm('ab_tie', { locale: 'tr' })} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />);
+    expect(feet(out)).toHaveLength(2);
+    expect(out).toContain(`aria-label="${DESK_LABELS.pickItem('A')}"`);
+    expect(out).toContain(`aria-label="${DESK_LABELS.pickItem('B')}"`);
+    expect(out).toContain(`<kbd`);
+    expect(out).toContain('←');
+    expect(out).toContain('→');
+    expect(out.match(new RegExp(`<span>${DESK_LABELS.pick}</span>`, 'g'))).toHaveLength(2);
+    // Targets are at least 44 px on a phone and on touch; the name never carries a variant.
+    expect(feet(out)[0]).toBeDefined();
+    expect(out).toContain('min-h-11');
+  });
+
+  it('keeps the left card A and the right B when the pair is shown the other way round', () => {
+    const flipped = tasks(true).map((task) => ({ ...task, flipped: true }));
+    const out = renderToStaticMarkup(<Desk form={presetForm('ab_tie', { locale: 'tr' })} tasks={flipped} labels={DESK_LABELS} mode="preview" />);
+    // The left place shows item b's file and still carries the first place's bar.
+    expect(out.indexOf('/media/b.mp4')).toBeLessThan(out.indexOf('/media/a.mp4'));
+    expect(out.indexOf(DESK_LABELS.pickItem('A'))).toBeLessThan(out.indexOf(DESK_LABELS.pickItem('B')));
+    expect(out.indexOf(DESK_LABELS.pickItem('A'))).toBeLessThan(out.indexOf('/media/a.mp4'));
+  });
+
+  it('makes the bars the radios of a group named by the question, the chosen card outlined and saying so', () => {
+    const form = presetForm('ab_tie', { locale: 'tr' });
+    // Not chosen yet: both unchecked, the plain words.
+    const fresh = renderToStaticMarkup(<Desk form={form} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />);
+    expect(fresh).toContain(`role="radiogroup" aria-label="${form.questions[0]!.label}"`);
+    expect(feet(fresh).every((bar) => bar.includes('role="radio"'))).toBe(true);
+    expect(feet(fresh).filter((bar) => bar.includes('aria-checked="false"'))).toHaveLength(2);
+    expect(fresh).not.toContain(`<span>${DESK_LABELS.selected}</span>`);
+    // The duplicate A/B options are gone from the panel; tie and both bad stay.
+    expect(fresh.match(/role="radio"/g)).toHaveLength(2);
+    expect(fresh).toContain('>↓</kbd>');
+    expect(fresh).toContain('>↑</kbd>');
+  });
+
+  it('leaves a set\'s numbered options to the bars and keeps the question label in the panel', () => {
+    const form = presetForm('best_of_n', { locale: 'tr' });
+    const out = renderToStaticMarkup(<Desk form={form} tasks={setTasks()} labels={DESK_LABELS} mode="preview" />);
+    expect(out.match(/role="radio"/g)).toHaveLength(4);
+    expect(out).toContain(form.questions[0]!.label);
+  });
+
+  it('answers each criterion in its own A, tie, B row and leaves the cards without a bar (ab_criteria)', () => {
+    const form = presetForm('ab_criteria', { locale: 'tr' });
+    const images: DeskTask[] = [{ id: 'i1', items: { a: image('a.jpg'), b: image('b.jpg') } }];
+    const out = renderToStaticMarkup(<Desk form={form} tasks={images} labels={DESK_LABELS} mode="preview" />);
+    expect(feet(out)).toHaveLength(0);
+    expect(out).not.toContain('@xl:cursor-pointer');
+    expect(out).not.toContain(DESK_LABELS.pickItem('A'));
+    // The cards keep their A and B captions; every criterion is a radiogroup of three, A left, tie, B right.
+    expect(out).toContain(`<span>${DESK_LABELS.media.a}</span>`);
+    expect(out.match(/role="radio"/g)).toHaveLength(9);
+    for (const question of form.questions) {
+      const at = out.indexOf(`role="radiogroup" aria-label="${question.label}"`);
+      expect(at, question.key).toBeGreaterThan(-1);
+      const row = out.slice(at, out.indexOf('</div>', at));
+      const labels = (question.type === 'choice' ? question.options : []).map((o) => [o.key, o.label] as const);
+      const at3 = (key: string) => row.indexOf(`>${labels.find(([k]) => k === key)?.[1]}<`);
+      expect(at3('a')).toBeGreaterThan(-1);
+      expect(at3('a')).toBeLessThan(at3('tie'));
+      expect(at3('tie')).toBeLessThan(at3('b'));
+    }
+    // Keys as the keymap gives them.
+    expect(out).toContain('>←</kbd>');
+    expect(out).toContain('>→</kbd>');
+    // A flipped pair keeps the same row: A is still the left place.
+    const flipped = renderToStaticMarkup(<Desk form={form} tasks={images.map((t) => ({ ...t, flipped: true }))} labels={DESK_LABELS} mode="preview" />);
+    expect(flipped.indexOf('/media/b.jpg')).toBeLessThan(flipped.indexOf('/media/a.jpg'));
+    expect(flipped.match(/role="radio"/g)).toHaveLength(9);
+  });
+
+  it('flows several questions as a centred wrap of halves', () => {
+    const out = renderToStaticMarkup(<Desk form={presetForm('rubric', { locale: 'tr' })} tasks={tasks(false)} labels={DESK_LABELS} mode="preview" />);
+    expect(out).toContain('max-w-5xl flex-wrap justify-center');
+    expect(out).toContain('@5xl:basis-[calc(50%-0.25rem)]');
+    expect(out).not.toContain('@5xl:grid-cols-2');
+  });
+
+  it('numbers a set\'s bars with the keys that pick them', () => {
+    const out = renderToStaticMarkup(<Desk form={presetForm('best_of_n', { locale: 'tr' })} tasks={setTasks()} labels={DESK_LABELS} mode="preview" />);
+    expect(feet(out)).toHaveLength(4);
+    for (const n of ['1', '2', '3', '4']) expect(out).toContain(`aria-label="${DESK_LABELS.pickItem(n)}"`);
+  });
+
+  it('counts the seconds down on the bar while answers are locked', () => {
+    const base = presetForm('ab_tie', { locale: 'tr' });
+    const form = { ...base, behaviour: { ...base.behaviour, minViewMs: 4000 } };
+    const out = renderToStaticMarkup(<Desk form={form} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />);
+    expect(out.match(/<button[^>]*data-foot[^>]*aria-disabled="true"/g) ?? out.match(/<button[^>]*aria-disabled="true"[^>]*data-foot/g)).toHaveLength(2);
+    expect(out.match(/tabular-nums">4 sn<\/span><span>Bunu seç<\/span><\/button>/g)).toHaveLength(2);
+  });
+
+  it('is a target only for a pair or a set, and only with a question about the items', () => {
+    expect(feet(renderToStaticMarkup(<Desk form={presetForm('binary', { locale: 'tr' })} tasks={tasks(false)} labels={DESK_LABELS} mode="preview" />))).toHaveLength(0);
+    expect(feet(renderToStaticMarkup(<Desk form={presetForm('rating', { locale: 'tr' })} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />))).toHaveLength(0);
+  });
+
+  it('makes the whole card of an image a target and leaves video, audio and text to their bar', () => {
+    const images: DeskTask[] = [{ id: 'i1', items: { a: image('a.jpg'), b: image('b.jpg') } }];
+    const out = renderToStaticMarkup(<Desk form={presetForm('ab_tie', { locale: 'tr' })} tasks={images} labels={DESK_LABELS} mode="preview" />);
+    expect(out.match(/@xl:cursor-pointer/g)).toHaveLength(2);
+    expect(out).not.toContain('cursor-zoom-in');
+    const videos = renderToStaticMarkup(<Desk form={presetForm('ab_tie', { locale: 'tr' })} tasks={tasks(true)} labels={DESK_LABELS} mode="preview" />);
+    expect(videos).not.toContain('@xl:cursor-pointer');
+    expect(feet(videos)).toHaveLength(2);
   });
 });

@@ -119,8 +119,12 @@ export const PRESETS: Record<PresetKey, PresetSpec> = {
         {
           type: 'choice',
           key: 'pick',
-          label: w('Hangisi?', 'Which one?'),
-          options: [YES, { key: 'maybe', label: w('Belki', 'Maybe'), tone: 'neutral' }, NO],
+          label: w('Bu çıktı hangi sınıfa giriyor?', 'Which class is this output in?'),
+          options: [
+            { key: 'usable', label: w('Kullanılabilir', 'Usable'), tone: 'good' },
+            { key: 'fix', label: w('Düzeltilmeli', 'Needs fixing'), tone: 'neutral' },
+            { key: 'unusable', label: w('Kullanılamaz', 'Unusable'), tone: 'bad' },
+          ],
         },
       ],
     },

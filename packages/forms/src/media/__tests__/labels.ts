@@ -19,4 +19,11 @@ export const LABELS: MediaLabels = {
   audible: 'Sesi duyulan',
   onlyHere: 'Yalnızca bu tarafta',
   position: (index, total) => `${index} / ${total}`,
+  magnifier: 'Büyüteç',
+  magnifierHint: 'Tekerlek: yakınlaştır · Shift+tekerlek: boyut',
+  expand: (place) => `Tam ekran aç: ${place}`,
+  beforeAfter: 'Önce/Sonra',
+  before: 'Önce',
+  after: 'Sonra',
+  wipeHandle: 'Önce ve sonra karşılaştırması',
 };

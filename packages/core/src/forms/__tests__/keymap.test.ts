@@ -346,3 +346,48 @@ describe('a score per item\'s keys', () => {
     expect(keyToAction({ key: 'j' }, desk, map)).toEqual({ kind: 'nextTask' });
   });
 });
+
+describe('keyToAction with a before/after handle focused', () => {
+  const handle: KeyContext = { typing: false, overlay: null, focused: null, handle: true };
+  const pairForm = keymap({ layout: 'pair', size: 2, questions: [{ key: 'better', type: 'choice', label: 'Better', required: true, options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] }] } as never);
+  const pairMap = pairForm.ok ? pairForm.keymap : (undefined as never);
+  const singleForm = keymap({ layout: 'single', questions: [{ key: 'q', type: 'choice', label: 'Q', required: true, options: [{ key: 'good', label: 'Good' }, { key: 'bad', label: 'Bad' }] }] } as never);
+  const singleMap = singleForm.ok ? singleForm.keymap : (undefined as never);
+
+  it('leaves the horizontal arrows to the handle: they answer nothing and move no task', () => {
+    for (const shiftKey of [false, true]) {
+      expect(keyToAction({ key: 'ArrowLeft', shiftKey }, handle, pairMap)).toBeNull();
+      expect(keyToAction({ key: 'ArrowRight', shiftKey }, handle, pairMap)).toBeNull();
+      expect(keyToAction({ key: 'ArrowRight', shiftKey }, handle, singleMap)).toBeNull();
+    }
+    // Without the handle they answer, as before.
+    expect(keyToAction({ key: 'ArrowLeft' }, { ...handle, handle: false }, pairMap)).toEqual({ kind: 'answer', question: 'better', option: 'a' });
+    expect(keyToAction({ key: 'ArrowLeft' }, { typing: false, overlay: null, focused: null }, pairMap)).toEqual({ kind: 'answer', question: 'better', option: 'a' });
+  });
+
+  it('keeps every other key working', () => {
+    expect(keyToAction({ key: '1' }, handle, pairMap)).toEqual({ kind: 'answer', question: 'better', option: 'a' });
+    expect(keyToAction({ key: 'j' }, handle, pairMap)).toEqual({ kind: 'nextTask' });
+    expect(keyToAction({ key: 'u' }, handle, pairMap)).toEqual({ kind: 'undo' });
+    expect(keyToAction({ key: ' ' }, handle, pairMap)).toEqual({ kind: 'togglePlay' });
+    expect(keyToAction({ key: 'Escape' }, handle, pairMap)).toEqual({ kind: 'escape' });
+  });
+});
+
+describe('keyToAction with a ranking\'s named target focused (the same handle flag, P2-16)', () => {
+  const ranking = keymap(presetForm('ranking', { locale: 'tr' }));
+  const map = ranking.ok ? ranking.keymap : (undefined as never);
+  const desk: KeyContext = { typing: false, overlay: null, focused: 'order' };
+
+  it('leaves ← and → to the target: they move no task, answer nothing and name nothing', () => {
+    expect(keyToAction({ key: 'ArrowRight' }, desk, map)).toEqual({ kind: 'nextTask' });
+    for (const key of ['ArrowLeft', 'ArrowRight']) expect(keyToAction({ key }, { ...desk, handle: true }, map)).toBeNull();
+  });
+
+  it('keeps the digits, 0 and Enter working while a target is focused', () => {
+    expect(keyToAction({ key: '2' }, { ...desk, handle: true }, map)).toEqual({ kind: 'pick', question: 'order', option: 'b' });
+    expect(keyToAction({ key: '0' }, { ...desk, handle: true }, map)).toEqual({ kind: 'clear', question: 'order' });
+    expect(keyToAction({ key: 'Enter' }, { ...desk, handle: true }, map)).toEqual({ kind: 'enter' });
+  });
+});
+

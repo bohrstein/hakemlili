@@ -119,17 +119,17 @@ A signed link shows the bucket name and the file path. If the path contains the 
 | Modality | Single | Pair |
 |---|---|---|
 | Text | Plain, markdown or code | Two columns, synchronized scroll, diff highlight |
-| Image | Fit to screen, zoom | Side by side, synchronized zoom |
+| Image | Fit to screen, magnifier | Side by side, the magnifier marks the same spot on both |
 | Audio | Player with waveform | Played in turn; one key switches between A and B |
 | Video | Player, loop | Side by side, synchronized playback; stacked or sequential on a phone |
 
 - Supported formats are what browsers play: mp4 (H.264), webm, mp3, wav, m4a, jpg, png, webp, gif, plain text, markdown.
   We do not convert. An unsupported format will be a warning of the study's validation (`validate(spec)`, `P1A-07`).
 - As built (`packages/forms/src/media`, decision D-027): a video loops with the browser's own controls; an image fits
-  its box and a click or `Z` zooms in two and a half times at a spot that follows the pointer; a sound shows its
+  its box and a magnifier (`Z` or the stage's toggle; a lens following the pointer, the wheel for zoom, `Shift`+wheel for size; a click on an item chooses it, D-048; `P2-11`) shows it enlarged; a sound shows its
   waveform, drawn from the decoded file, and a click seeks; markdown is rendered without raw HTML and without images.
   In a pair, videos play in step (the second follows the first within 0.12 s) with the sound of one side, which `X`
-  switches; images zoom together; texts scroll together by share of their length and highlight, in neutral grey,
+  switches; the magnifier marks the same spot on both images; texts scroll together by share of their length and highlight, in neutral grey,
   the words only one side has (plain and code; markdown is shown rendered, without a highlight); sounds are heard in
   turn and `X` hands over at the same moment. A pinned reference sits beside the items, the inputs the form shows sit
   in a column by role and open whole with `I`. The page never scrolls at 1280x800; a long text scrolls inside its box.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { presetForm, resolveForm, type FormDefinition } from '@hakemli/core';
-import { canonical, deskStep, initialDesk, isLocked, itemOf, leavesOnEscape, placeOf, resumeDesk, type DeskContext, type DeskEffect, type DeskEvent, type DeskState } from '../state';
+import { canonical, cardsChoose, chosenLabel, criteriaOptions, criteriaRows, deskStep, initialDesk, isLocked, itemOf, itemTarget, takesPlace, leavesOnEscape, placeOf, resumeDesk, secondsLeft, typedScore, type DeskContext, type DeskEffect, type DeskEvent, type DeskState } from '../state';
 
 const resolved = (input: unknown): FormDefinition => {
   const result = resolveForm(input, { locale: 'tr' });
@@ -53,6 +53,28 @@ describe('one question, one key', () => {
     ], { tasks: 2 });
     expect(state.done).toBe(true);
     expect(submits(effects)).toHaveLength(2);
+  });
+});
+
+describe('a graded pair is stored about the items', () => {
+  const form = presetForm('ab_graded', { locale: 'tr' });
+  const stored = (flipped: boolean, value: number, over: { order?: string } = {}) => submits(run(form, [{ kind: 'score', question: 'preference', value }], { flipped, ...over }).effects);
+
+  it('stores the pressed value as it is when the pair is shown as drawn', () => {
+    expect(stored(false, 2)).toEqual([[0, { preference: 2 }]]);
+    expect(stored(false, 2, { order: 'ab' })).toEqual([[0, { preference: 2 }]]);
+  });
+
+  it('mirrors it when the pair is flipped (1 means "the left item much better", the left item is b)', () => {
+    expect(stored(true, 2)).toEqual([[0, { preference: 6 }]]);
+    expect(stored(true, 1)).toEqual([[0, { preference: 7 }]]);
+    expect(stored(true, 4)).toEqual([[0, { preference: 4 }]]);
+    expect(stored(false, 2, { order: 'ba' })).toEqual([[0, { preference: 6 }]]);
+  });
+
+  it('leaves a scale on a single item alone', () => {
+    const rating = presetForm('rating', { locale: 'tr' });
+    expect(submits(run(rating, [{ kind: 'score', question: 'quality', value: 2 }], { flipped: true }).effects)).toEqual([[0, { quality: 2 }]]);
   });
 });
 
@@ -341,10 +363,16 @@ describe('a set shown in an order of its own', () => {
 describe('a ranking', () => {
   const form = presetForm('ranking', { locale: 'tr' });
   const pick = (option: string): DeskEvent => ({ kind: 'pick', question: 'order', option });
+  const enterEvent: DeskEvent = { kind: 'enter' };
 
-  it('names the items in the order pressed, the last one by itself, and sends', () => {
+  it('names the items in the order pressed, the last one by itself, and waits for Enter to send (D-049)', () => {
     // Shown as c, a, d, b: place 2 holds item a, place 1 item c, place 4 item b; item d is whoever is left.
-    const { state, effects } = run(form, [pick('b'), pick('a'), pick('d')], { order: 'cadb' });
+    const named = run(form, [pick('b'), pick('a'), pick('d')], { order: 'cadb' });
+    expect(named.effects).toEqual([]);
+    expect(named.state.index).toBe(0);
+    expect(named.state.focused).toBe('order');
+    expect(named.state.answers[0]).toEqual({ order: ['a', 'c', 'b', 'd'] });
+    const { state, effects } = run(form, [{ kind: 'enter' }], { order: 'cadb', start: named.state });
     expect(submits(effects)).toEqual([[0, { order: ['a', 'c', 'b', 'd'] }]]);
     expect(state.index).toBe(1);
   });
@@ -358,11 +386,66 @@ describe('a ranking', () => {
     expect(submits(early.effects)).toEqual([]);
     expect(early.state.problems).toEqual([{ question: 'order', code: 'too_few' }]);
     expect(early.state.index).toBe(0);
-    // Enter on a ranking half named is not a submit: nothing is sent and nothing is scolded.
+    // Enter on a required ranking half named is not a submit: nothing is sent, but it is asked for and the focus stays.
     const entered = run(form, [pick('b'), { kind: 'enter' }], { order: 'cadb' });
     expect(entered.effects).toEqual([]);
-    expect(entered.state.problems).toEqual([]);
+    expect(entered.state.problems).toEqual([{ question: 'order', code: 'too_few' }]);
     expect(entered.state.focused).toBe('order');
+    expect(entered.state.index).toBe(0);
+    // Naming one more clears the alert, as any answer does.
+    expect(run(form, [pick('a')], { order: 'cadb', start: entered.state }).state.problems).toEqual([]);
+    // Ctrl+Enter asks for it the same way.
+    expect(run(form, [pick('b'), { kind: 'submit' }], { order: 'cadb' }).state.problems).toEqual(entered.state.problems);
+    // Enter on a ranking that is whole but for a later required question goes on to it, not to a refusal.
+    const withNote = resolved({ preset: 'ranking', size: 3, questions: [{}, { type: 'text', key: 'note', label: 'Not', required: true }] });
+    const whole = run(withNote, [{ kind: 'pick', question: 'order', option: 'a' }, { kind: 'pick', question: 'order', option: 'b' }], { order: 'abc' });
+    expect(whole.state.focused).toBe('order');
+    const onward = run(withNote, [enterEvent], { order: 'abc', start: whole.state });
+    expect(onward.effects).toEqual([]);
+    expect(onward.state.focused).toBe('note');
+  });
+
+  it('can be reordered among the named items, never sends, and keeps the focus', () => {
+    const named = run(form, [pick('a'), pick('b'), pick('c')], { order: 'abcd' });
+    expect(named.state.answers[0]).toEqual({ order: ['a', 'b', 'c', 'd'] });
+    const move = (from: number, to: number): DeskEvent => ({ kind: 'move', question: 'order', from, to });
+    const after = (event: DeskEvent) => run(form, [event], { order: 'abcd', start: named.state });
+    expect(after(move(3, 0)).state.answers[0]).toEqual({ order: ['d', 'a', 'b', 'c'] });
+    expect(after(move(0, 2)).state.answers[0]).toEqual({ order: ['b', 'c', 'a', 'd'] });
+    expect(after(move(1, 2)).state.answers[0]).toEqual({ order: ['a', 'c', 'b', 'd'] });
+    expect(after(move(1, 2)).effects).toEqual([]);
+    expect(after(move(1, 2)).state.index).toBe(0);
+    expect(after(move(1, 2)).state.focused).toBe('order');
+    // Nothing happens for the same place, a place outside the answer, or a question that is not a ranking.
+    for (const event of [move(1, 1), move(-1, 0), move(0, 4), move(0.5, 1), move(Number.NaN, 0), { kind: 'move', question: 'nope', from: 0, to: 1 } as DeskEvent]) {
+      expect(after(event).state.answers[0]).toEqual({ order: ['a', 'b', 'c', 'd'] });
+    }
+  });
+
+  it('can be reordered while only part of it is named, within what is named', () => {
+    const two = run(form, [pick('a'), pick('b')], { order: 'abcd' });
+    const moved = run(form, [{ kind: 'move', question: 'order', from: 1, to: 0 }], { order: 'abcd', start: two.state });
+    expect(moved.state.answers[0]).toEqual({ order: ['b', 'a'] });
+    expect(run(form, [{ kind: 'move', question: 'order', from: 1, to: 2 }], { order: 'abcd', start: two.state }).state.answers[0]).toEqual({ order: ['a', 'b'] });
+    // Nothing named, nothing to move; a best-worst has no reordering.
+    expect(run(form, [{ kind: 'move', question: 'order', from: 0, to: 1 }]).state.answers[0]).toBeUndefined();
+    const ends = presetForm('best_worst', { locale: 'tr' });
+    const both = run(ends, [{ kind: 'pick', question: 'ends', option: 'a' }, { kind: 'pick', question: 'ends', option: 'b' }], { order: 'abcd' });
+    expect(run(ends, [{ kind: 'move', question: 'ends', from: 0, to: 1 }], { order: 'abcd', start: both.state }).state.answers[0]).toEqual({ ends: ['a', 'b'] });
+  });
+
+  it('holds a reordering to the view lock, and the stored answer follows it', () => {
+    const slow = { ...form, behaviour: { ...form.behaviour, minViewMs: 5000 } };
+    const start = { ...initialDesk(slow, 0), answers: { 0: { order: ['a', 'b'] } } };
+    const step = run(slow, [{ kind: 'move', question: 'order', from: 0, to: 1 }], { order: 'abcd', now: 100, start });
+    expect(step.effects).toEqual([{ kind: 'locked' }]);
+    expect(step.state.answers[0]).toEqual({ order: ['a', 'b'] });
+  });
+
+  it('with Enter after a reordering sends the order as it now stands', () => {
+    const named = run(form, [pick('a'), pick('b'), pick('c')], { order: 'abcd' });
+    const { effects } = run(form, [{ kind: 'move', question: 'order', from: 3, to: 0 }, enterEvent], { order: 'abcd', start: named.state });
+    expect(submits(effects)).toEqual([[0, { order: ['d', 'a', 'b', 'c'] }]]);
   });
 
   it('ignores a number already used and a place the set does not have, and starts over with 0', () => {
@@ -373,13 +456,14 @@ describe('a ranking', () => {
     expect(cleared.effects).toEqual([]);
   });
 
-  it('of three takes two keys, and waits for Enter when the form does not go on by itself', () => {
+  it('of three takes two keys and Enter, with or without the form going on by itself', () => {
     const three = presetForm('ranking', { locale: 'tr', size: 3 });
-    expect(submits(run(three, [pick('c'), pick('a')], { order: 'abc' }).effects)).toEqual([[0, { order: ['c', 'a', 'b'] }]]);
+    expect(submits(run(three, [pick('c'), pick('a')], { order: 'abc' }).effects)).toEqual([]);
+    expect(submits(run(three, [pick('c'), pick('a'), enterEvent], { order: 'abc' }).effects)).toEqual([[0, { order: ['c', 'a', 'b'] }]]);
     const manual = { ...three, behaviour: { ...three.behaviour, autoAdvance: false } };
     const waiting = run(manual, [pick('c'), pick('a')], { order: 'abc' });
     expect(waiting.effects).toEqual([]);
-    expect(submits(run(manual, [pick('c'), pick('a'), { kind: 'enter' }], { order: 'abc' }).effects)).toEqual([[0, { order: ['c', 'a', 'b'] }]]);
+    expect(submits(run(manual, [pick('c'), pick('a'), enterEvent], { order: 'abc' }).effects)).toEqual([[0, { order: ['c', 'a', 'b'] }]]);
     // Whole, it takes nothing more.
     expect(run(manual, [pick('c'), pick('a'), pick('b')], { order: 'abc' }).state.answers[0]).toEqual({ order: ['c', 'a', 'b'] });
   });
@@ -396,9 +480,11 @@ describe('a best-worst', () => {
   const form = presetForm('best_worst', { locale: 'tr' });
   const pick = (option: string): DeskEvent => ({ kind: 'pick', question: 'ends', option });
 
-  it('takes the first number as the best and the second as the worst, and sends', () => {
+  it('takes the first number as the best and the second as the worst, and sends on Enter (D-049)', () => {
     // Shown as c, a, d, b: place 3 holds item d, place 1 item c.
-    expect(submits(run(form, [pick('c'), pick('a')], { order: 'cadb' }).effects)).toEqual([[0, { ends: ['d', 'c'] }]]);
+    expect(submits(run(form, [pick('c'), pick('a')], { order: 'cadb' }).effects)).toEqual([]);
+    expect(run(form, [pick('c'), pick('a')], { order: 'cadb' }).state.answers[0]).toEqual({ ends: ['d', 'c'] });
+    expect(submits(run(form, [pick('c'), pick('a'), { kind: 'enter' }], { order: 'cadb' }).effects)).toEqual([[0, { ends: ['d', 'c'] }]]);
   });
 
   it('waits for the worst, never takes the best twice, and starts over with 0', () => {
@@ -406,7 +492,7 @@ describe('a best-worst', () => {
     expect(one.effects).toEqual([]);
     expect(one.state.answers[0]).toEqual({ ends: ['d'] });
     expect(run(form, [pick('c'), pick('c')], { order: 'cadb' }).effects).toEqual([]);
-    expect(submits(run(form, [pick('c'), { kind: 'clear', question: 'ends' }, pick('b'), pick('d')], { order: 'cadb' }).effects)).toEqual([[0, { ends: ['a', 'b'] }]]);
+    expect(submits(run(form, [pick('c'), { kind: 'clear', question: 'ends' }, pick('b'), pick('d'), { kind: 'enter' }], { order: 'cadb' }).effects)).toEqual([[0, { ends: ['a', 'b'] }]]);
   });
 
   it('takes no third item once both ends are named', () => {
@@ -416,11 +502,25 @@ describe('a best-worst', () => {
     expect(effects).toEqual([]);
   });
 
-  it('with a comment after it moves on to the comment once both ends are named', () => {
+  it('asks for the ends on Enter while one is missing, and stays there (also with a comment after it)', () => {
+    for (const events of [[], [pick('c')]]) {
+      const { state, effects } = run(form, [...events, { kind: 'enter' }], { order: 'cadb' });
+      expect(effects).toEqual([]);
+      expect(state.problems.map((p) => p.question)).toEqual(['ends']);
+      expect(state.focused).toBe('ends');
+    }
+    const withNote = resolved({ preset: 'best_worst', questions: [{}, { type: 'text', key: 'note', label: 'Not' }] });
+    const half = run(withNote, [pick('a'), { kind: 'enter' }], { order: 'abcd' });
+    expect(half.state.focused).toBe('ends');
+    expect(half.state.problems.map((p) => p.question)).toEqual(['ends']);
+  });
+
+  it('with a comment after it stays on the ends once both are named, and Enter moves on to the comment', () => {
     const withNote = resolved({ preset: 'best_worst', questions: [{}, { type: 'text', key: 'note', label: 'Not' }] });
     const { state, effects } = run(withNote, [pick('a'), pick('b')], { order: 'abcd' });
     expect(effects).toEqual([]);
-    expect(state.focused).toBe('note');
+    expect(state.focused).toBe('ends');
+    expect(run(withNote, [{ kind: 'enter' }], { order: 'abcd', start: state }).state.focused).toBe('note');
     expect(run(withNote, [pick('a')], { order: 'abcd' }).state.focused).toBe('ends');
   });
 });
@@ -491,5 +591,225 @@ describe('a score per item', () => {
     const slider = presetForm('slider', { locale: 'tr' });
     expect(run(slider, [{ kind: 'item', question: 'score', option: 'b' }]).state.item).toBe('a');
     expect(run(slider, [{ kind: 'scoreItem', question: 'score', option: 'a', value: 5 }]).state.answers).toEqual({});
+  });
+});
+
+describe('the view lock seconds and the confirmation', () => {
+  it('counts the seconds left, rounded up, and none once the lock is over', () => {
+    const base = presetForm('ab_tie', { locale: 'tr' });
+    const form: FormDefinition = { ...base, behaviour: { ...base.behaviour, minViewMs: 3000 } };
+    const state = initialDesk(form, 0);
+    expect(secondsLeft(state, { form, now: 0 })).toBe(3);
+    expect(secondsLeft(state, { form, now: 2100 })).toBe(1);
+    expect(secondsLeft(state, { form, now: 3000 })).toBe(0);
+    expect(secondsLeft(state, { form, now: 9000 })).toBe(0);
+  });
+
+  it('names the option chosen as it stood where it was shown, never the item behind it', () => {
+    const form = presetForm('ab_tie', { locale: 'tr' });
+    expect(chosenLabel(form, { better: 'a' }, 'ab')).toBe('A');
+    // Shown the other way round, item a stood on the right: the reviewer pressed B.
+    expect(chosenLabel(form, { better: 'a' }, 'ba')).toBe('B');
+    expect(chosenLabel(form, { better: 'tie' }, 'ba')).not.toMatch(/^[AB]$/);
+    expect(chosenLabel(presetForm('rating', { locale: 'tr' }), { quality: 4 }, 'ab')).toBeUndefined();
+  });
+});
+
+describe('a click on an item', () => {
+  const click = (place: string): DeskEvent => ({ kind: 'clickItem', place });
+
+  it('answers a pair as its key does, against the item shown at the place', () => {
+    const form = presetForm('ab_tie', { locale: 'tr' });
+    expect(submits(run(form, [click('a')]).effects)).toEqual([[0, { better: 'a' }]]);
+    // Shown the other way round: the left place holds item b.
+    expect(submits(run(form, [click('a')], { flipped: true }).effects)).toEqual([[0, { better: 'b' }]]);
+    expect(submits(run(form, [click('b')], { flipped: true, order: 'ba' }).effects)).toEqual([[0, { better: 'a' }]]);
+    expect(run(form, [click('a')]).state.index).toBe(1);
+  });
+
+  it('answers a shuffled set against the item shown at the place', () => {
+    const form = presetForm('best_of_n', { locale: 'tr' });
+    expect(submits(run(form, [click('b')], { order: 'cadb' }).effects)).toEqual([[0, { best: 'a' }]]);
+    expect(submits(run(form, [click('d')], { order: 'cadb' }).effects)).toEqual([[0, { best: 'b' }]]);
+  });
+
+  it('is held back by the view lock, as a key is', () => {
+    const form = { ...presetForm('ab_tie', { locale: 'tr' }), behaviour: { minViewMs: 3000, autoAdvance: true, allowSkip: false } };
+    const early = run(form, [click('a')], { now: 1000 });
+    expect(early.effects).toEqual([{ kind: 'locked' }]);
+    expect(early.state.answers[0]).toBeUndefined();
+    expect(submits(run(form, [click('a')], { now: 3000 }).effects)).toHaveLength(1);
+  });
+
+  it('can be taken back with undo', () => {
+    const form = presetForm('ab_tie', { locale: 'tr' });
+    const sent = run(form, [click('a')]);
+    const back = run(form, [{ kind: 'undo' }], { start: sent.state });
+    expect(back.effects).toEqual([{ kind: 'undo', index: 0 }]);
+    expect(back.state.answers[0]).toEqual({ better: 'a' });
+  });
+
+  it('names the item next in a ranking, as its digit does', () => {
+    const form = presetForm('ranking', { locale: 'tr' });
+    const { state, effects } = run(form, [click('c')], { order: 'cadb' });
+    expect(state.answers[0]).toEqual({ order: ['d'] });
+    expect(effects).toEqual([]);
+    // Clicking a named item again does nothing.
+    expect(run(form, [click('c'), click('c')], { order: 'cadb' }).state.answers[0]).toEqual({ order: ['d'] });
+  });
+
+  it('names the best and then the worst in a best-worst, and sends on Enter', () => {
+    const form = presetForm('best_worst', { locale: 'tr' });
+    expect(submits(run(form, [click('c'), click('a')], { order: 'cadb' }).effects)).toEqual([]);
+    expect(submits(run(form, [click('c'), click('a'), { kind: 'enter' }], { order: 'cadb' }).effects)).toEqual([[0, { ends: ['d', 'c'] }]]);
+  });
+
+  it('moves to that item in a score per item, scoring nothing', () => {
+    const form = presetForm('multi_ref', { locale: 'tr', size: 3 });
+    const { state, effects } = run(form, [click('c')], { order: 'cab' });
+    expect(state.item).toBe('c');
+    expect(state.answers[0]).toBeUndefined();
+    expect(effects).toEqual([]);
+    // The arrows then score the item at that place.
+    expect(run(form, [{ kind: 'nudge', question: 'scores', delta: 1 }], { start: state, order: 'cab' }).state.answers[0]).toEqual({ scores: { b: 50 } });
+  });
+
+  it('does nothing when no question is about the items, or the place is not one', () => {
+    for (const form of [presetForm('binary', { locale: 'tr' }), presetForm('rating', { locale: 'tr' })]) {
+      const { state, effects } = run(form, [click('a')]);
+      expect(effects).toEqual([]);
+      expect(state.answers[0]).toBeUndefined();
+    }
+    const pair = presetForm('ab_tie', { locale: 'tr' });
+    for (const place of ['c', 'tie', 'z', '']) expect(run(pair, [click(place)]).effects, place).toEqual([]);
+    expect(run(presetForm('ranking', { locale: 'tr' }), [click('h')]).state.answers[0]).toBeUndefined();
+  });
+
+  describe('which question it answers', () => {
+    // Two questions about the items that are not choices (a choice between items twice is `ab_criteria`: rows, no clicks).
+    const pair = presetForm('ab_tie', { locale: 'tr' });
+    const ranked = presetForm('ranking', { locale: 'tr' });
+    const first = ranked.questions[0] as (typeof ranked.questions)[number];
+    const form = { ...ranked, questions: [first, { ...first, key: 'second' }] } as FormDefinition;
+    const withNote = { ...ranked, questions: [{ type: 'text', key: 'note', label: 'Not', required: false, multiline: false, maxLength: 200 }, first] } as unknown as FormDefinition;
+
+    it('is the focused one when it is about the items', () => {
+      const focused = { ...initialDesk(form, 0), focused: 'second' };
+      expect(itemTarget(form, 'second')?.key).toBe('second');
+      expect(run(form, [click('b')], { start: focused }).state.answers[0]).toEqual({ second: ['b'] });
+    });
+
+    it('is the first one that is, when the focus is on something else', () => {
+      expect(itemTarget(withNote, 'note')?.key).toBe(first.key);
+      const typing = { ...initialDesk(withNote, 0), focused: 'note' };
+      expect(run(withNote, [click('a')], { start: typing }).state.answers[0]).toEqual({ [first.key]: ['a'] });
+      expect(itemTarget(form, 'nowhere')?.key).toBe(first.key);
+    });
+
+    it('knows which places a question takes', () => {
+      const choice = pair.questions[0] as (typeof pair.questions)[number];
+      expect(takesPlace(pair, choice, 'a')).toBe(true);
+      expect(takesPlace(pair, choice, 'tie')).toBe(false);
+      expect(takesPlace(pair, choice, 'c')).toBe(false);
+    });
+  });
+});
+
+describe('a slider you type into', () => {
+  const form = presetForm('slider', { locale: 'tr' });
+  const score = (value: number): DeskEvent => ({ kind: 'score', question: 'score', value });
+  const nudge = (delta: number): DeskEvent => ({ kind: 'nudge', question: 'score', delta });
+  const scoreOf = (state: DeskState) => state.answers[state.index]?.score;
+
+  it('reads whole numbers only; empty, letters and decimals leave the answer alone', () => {
+    expect(typedScore('72')).toBe(72);
+    expect(typedScore(' 072 ')).toBe(72);
+    for (const bad of ['', ' ', 'a', '7a', '7.5', '-3', '1e2', '12345678901']) expect(typedScore(bad)).toBeUndefined();
+  });
+
+  it('clamps a typed value to the ends, and does not advance or send', () => {
+    expect(scoreOf(run(form, [score(250)]).state)).toBe(100);
+    expect(scoreOf(run(form, [score(0)]).state)).toBe(0);
+    const typed = run(form, [score(72)]);
+    expect(typed.effects).toEqual([]);
+    expect(typed.state.index).toBe(0);
+    // A value typed after the first keeps the answer; nothing typed (not a number) never reaches deskStep.
+    expect(scoreOf(run(form, [score(72), score(Number.NaN)]).state)).toBe(72);
+  });
+
+  it('steps by 1 and, with Shift, by 10 from the typed value; the first press on an untouched slider places it', () => {
+    expect(scoreOf(run(form, [score(40), nudge(1)]).state)).toBe(41);
+    expect(scoreOf(run(form, [score(40), nudge(-10)]).state)).toBe(30);
+    expect(scoreOf(run(form, [nudge(1)]).state)).toBe(50);
+    expect(scoreOf(run(form, [nudge(1), nudge(-1)]).state)).toBe(49);
+    expect(scoreOf(run(form, [score(95), nudge(10)]).state)).toBe(100);
+  });
+
+  it('goes on with Enter as on the slider: sends on the last question, and not an empty one', () => {
+    const sent = run(form, [{ kind: 'focus', question: 'score' }, score(72), { kind: 'enter' }]);
+    expect(submits(sent.effects)).toEqual([[0, { score: 72 }]]);
+    expect(sent.state.index).toBe(1);
+    // Required and still empty: nothing is sent.
+    expect(submits(run(form, [{ kind: 'focus', question: 'score' }, { kind: 'enter' }]).effects)).toEqual([]);
+  });
+
+  it('aims a typed value and a step at the row, in a score per item', () => {
+    const multi = presetForm('multi_ref', { locale: 'tr', size: 3 });
+    const key = multi.questions[0]!.key;
+    const after = run(multi, [
+      { kind: 'item', question: key, option: 'b' },
+      { kind: 'scoreItem', question: key, option: 'b', value: 30 },
+      { kind: 'item', question: key, option: 'c' },
+      { kind: 'nudge', question: key, delta: 10 },
+      { kind: 'item', question: key, option: 'b' },
+      { kind: 'nudge', question: key, delta: -1 },
+    ]);
+    expect(after.state.answers[0]?.[key]).toEqual({ c: 50, b: 29 });
+  });
+});
+
+
+describe('several questions that choose between the items (ab_criteria)', () => {
+  const criteria = presetForm('ab_criteria', { locale: 'tr' });
+
+  it('has the cards choose only when exactly one question does', () => {
+    for (const key of ['ab', 'ab_tie', 'ref_closer', 'real_or_generated'] as const) {
+      const form = presetForm(key, { locale: 'tr', layout: 'pair' });
+      expect(cardsChoose(form), key).toBe(true);
+      expect(criteriaRows(form), key).toBe(false);
+    }
+    expect(cardsChoose(presetForm('best_of_n', { locale: 'tr' }))).toBe(true);
+    expect(cardsChoose(criteria)).toBe(false);
+    expect(criteriaRows(criteria)).toBe(true);
+    // A single item has no cards to choose, and a ranking is not a choice.
+    expect(criteriaRows(presetForm('binary', { locale: 'tr' }))).toBe(false);
+    expect(cardsChoose(presetForm('ranking', { locale: 'tr' }))).toBe(false);
+  });
+
+  it('makes a click on a card answer nothing, and no card the target of a question', () => {
+    expect(itemTarget(criteria, 'visual')).toBeUndefined();
+    expect(run(criteria, [{ kind: 'clickItem', place: 'a' }]).state.answers[0]).toBeUndefined();
+    // With one choice it stays as it was.
+    expect(itemTarget(presetForm('ab_tie', { locale: 'tr' }), 'better')?.key).toBe('better');
+  });
+
+  it('orders a criterion\'s row A, the tie, B, then both bad', () => {
+    const keys = (list: { key: string }[]) => criteriaOptions(list).map((o) => o.key);
+    expect(keys(criteria.questions.flatMap((q) => (q.type === 'choice' ? [q.options] : []))[0] ?? [])).toEqual(['a', 'tie', 'b']);
+    expect(keys([{ key: 'a' }, { key: 'b' }, { key: 'tie' }, { key: 'both_bad' }])).toEqual(['a', 'tie', 'b', 'both_bad']);
+    expect(keys([{ key: 'a' }, { key: 'b' }])).toEqual(['a', 'b']);
+    // A set's numbered options keep their order.
+    expect(keys([{ key: 'a' }, { key: 'b' }, { key: 'c' }, { key: 'd' }])).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('answers each criterion in its own row, against the item shown at the place', () => {
+    const answer = (question: string, option: string): DeskEvent => ({ kind: 'answer', question, option });
+    const shown = run(criteria, [answer('visual', 'a'), answer('prompt', 'tie'), answer('natural', 'b')]);
+    expect(submits(shown.effects)).toEqual([[0, { visual: 'a', prompt: 'tie', natural: 'b' }]]);
+    // Flipped: the left place (A) holds item b, and the right (B) item a; a tie stays a tie.
+    const flipped = run(criteria, [answer('visual', 'a'), answer('prompt', 'tie'), answer('natural', 'b')], { flipped: true });
+    expect(submits(flipped.effects)).toEqual([[0, { visual: 'b', prompt: 'tie', natural: 'a' }]]);
+    const ordered = run(criteria, [answer('visual', 'b'), answer('prompt', 'b'), answer('natural', 'a')], { order: 'ba' });
+    expect(submits(ordered.effects)).toEqual([[0, { visual: 'a', prompt: 'a', natural: 'b' }]]);
   });
 });
