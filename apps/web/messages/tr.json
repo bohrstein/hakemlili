@@ -883,7 +883,7 @@
       },
       "rating": {
         "name": "Puan ver",
-        "hint": "1-5 ya da 1-7 arası bir puan"
+        "hint": "1-5 arası bir puan"
       },
       "rubric": {
         "name": "Ölçütlere göre puan",
@@ -922,7 +922,7 @@
         "hint": "Referansla karşılaştırarak puanla"
       },
       "ref_closer": {
-        "name": "Hangisi referansa daha yakın?",
+        "name": "Önce / Sonra",
         "hint": "İki çıktı, yanında referans"
       },
       "slider": {
@@ -988,8 +988,7 @@
       "saved": "Taslak kaydedildi.",
       "published": "Yayınlandı: {tasks, plural, other {# görev}} hazır.",
       "name": {
-        "label": "Çalışmanın adı",
-        "follows": "Veri setine ve forma göre önerildi. Yazarsanız sizinki kalır."
+        "label": "Çalışmanın adı"
       },
       "data": {
         "title": "Veri",
@@ -998,9 +997,9 @@
         "slice": "Veri seçimi",
         "items": "{count, plural, =0 {çıktı yok} other {# çıktı}}",
         "all": "Tüm çıktılar",
-        "allHint": "Yayınlarken o anki çıktılar, çalışmanın adıyla bir veri seçimi olarak sabitlenir.",
-        "definition": "JSON’daki seçim",
-        "definitionHint": "Yapıştırılan JSON’un kendi seçimi. Yayınlarken sabitlenir."
+        "definition": "Tanımdaki seçim",
+        "definitionHint": "Tanımın kendi seçimi. Yayınlarken sabitlenir.",
+        "sliceHint": "Verinin alt kümesini seçer."
       },
       "form": {
         "title": "Form",
@@ -1016,12 +1015,13 @@
         },
         "suggestedNote": "Öneri",
         "suggested": {
-          "shared": "{a} ile {b} aynı {cases, plural, other {# girdi}} için çıktı üretmiş: {form} önerildi.",
-          "reference": "Çıktıların referansı var: {form} önerildi.",
-          "plain": "Çıktılar eşleşmiyor: {form} önerildi."
+          "set": "Öneri: {variants} aynı {cases, plural, other {# girdi}} için çıktı üretmiş, {form} önerildi.",
+          "shared": "Öneri: {a} ile {b} aynı {cases, plural, other {# girdi}} için çıktı üretmiş, {form} önerildi.",
+          "plain": "Öneri: Çıktılar eşleşmiyor, {form} önerildi."
         },
         "cost": "Görev başına {keys, plural, other {# tuş}} · yaklaşık {seconds} sn",
-        "unreadable": "JSON’daki form okunamadı. Yukarıdan bir form seçin."
+        "unreadable": "Tanımdaki form okunamadı. Yukarıdan bir form seçin.",
+        "details": "Detaylar"
       },
       "questions": {
         "number": "Soru {number}",
@@ -1047,7 +1047,6 @@
         "newCriterion": "Ölçüt {number}",
         "addCriterion": "Ölçüt ekle",
         "addTags": "Etiket sorusu ekle",
-        "addComment": "Yorum sorusu ekle",
         "remove": "Kaldır",
         "required": "Zorunlu",
         "optional": "İsteğe bağlı",
@@ -1099,14 +1098,6 @@
         "title": "Kimler cevaplayacak",
         "internal": "Ekibiniz",
         "internalHint": "Şirketinizin üyeleri görevleri kendi hesaplarıyla alır.",
-        "mode": "Cevaplama şekli",
-        "independent": "Herkes ayrı",
-        "shared": "Ortak karar",
-        "independentHint": "Her hakem her göreve bir kez, başkalarının cevabını görmeden cevap verir.",
-        "sharedHint": "Her görevin tek bir kararı olur; herkes görür ve değiştirebilir, geçmişi saklanır.",
-        "responses": "Görev başına cevap",
-        "responsesHint": "Her görevi kaç farklı kişinin cevaplayacağı, 1 ile 20 arası.",
-        "responsesShared": "Ortak kararda her görevin tek cevabı olur.",
         "panel": "Panel",
         "panelHint": "Bir panelinizin kişileri cevaplar. Cevaplar bağımsızdır, gruplama yoktur.",
         "whichPanel": "Hangi panel",
@@ -1115,14 +1106,6 @@
         "noPanel": "Bir panele açmak için önce <link>bir panel oluşturun</link>.",
         "link": "Açık link",
         "linkHint": "Linki alan herkes cevaplar, hesapla ya da hesapsız. Ödeme yok; hesapsız cevaplar ayrı sayılır."
-      },
-      "advanced": {
-        "title": "Paketler ve sıra",
-        "grouping": "Görevleri paketlere böl",
-        "groupSize": "Paket başına görev",
-        "groupSizeHint": "Bir hakem bir paketi baştan sona alır. Paketler en çok bir görev farkla eşit dağıtılır.",
-        "seed": "Karıştırma anahtarı",
-        "seedHint": "Görev sırasını ve paketleri belirler. Aynı anahtar aynı sırayı verir."
       },
       "summary": {
         "title": "Özet",
@@ -1134,8 +1117,7 @@
         "none": "–",
         "problems": "{count, plural, other {# sorun}} var",
         "warnings": "Dikkat",
-        "reward": "Görev başına ödül",
-        "rewardTotal": "Toplam ödül"
+        "timeHint": "Görev başına yaklaşık {seconds} sn"
       },
       "warnings": {
         "noTasks": "Bu seçim hiç görev üretmiyor. Veriyi, karşılaştırmayı ya da formu değiştirin.",
@@ -1157,33 +1139,17 @@
         "body": "{items, plural, other {# çıktıdan}} {tasks, plural, other {# görev}} oluşacak ve cevaplayanlar görevleri alabilecek. Yayınlandıktan sonra çıktılar ve form değişmez; değiştirmek için kopyasını oluşturursunuz.",
         "confirm": "Yayınla"
       },
-      "copy": {
-        "open": "JSON olarak kopyala"
-      },
-      "paste": {
-        "open": "JSON yapıştır",
-        "done": "JSON yüklendi. Sorunları özetten kontrol edin."
-      },
       "errors": {
         "invalid": "JSON kurallara uymuyor ya da yapılacak görev yok. Özetteki sorunlara bakın.",
         "not_found": "Veri seti ya da veri seçimi artık yok. Sayfayı yenileyin.",
         "in_use": "Bu çalışma yayınlanmış; artık değişmez. Değiştirmek için kopyasını oluşturun.",
         "conflict": "Aynı anda aynı adla bir çalışma daha kaydedildi. Tekrar deneyin."
-      }
-    },
-    "spec": {
-      "copyTitle": "Çalışma tanımı (JSON)",
-      "copyBody": "Bu JSON’u yeni bir çalışmaya yapıştırınca aynı çalışma kurulur: aynı çıktılar, form, karşılaştırma, cevaplayanlar ve karıştırma anahtarı.",
-      "copy": "Kopyala",
-      "copied": "JSON kopyalandı.",
-      "pasteTitle": "JSON yapıştır",
-      "pasteBody": "Bir çalışma tanımını JSON olarak yapıştırın. Sayfa onunla dolar; kaydetmeden önce değiştirebilirsiniz.",
-      "pasteLabel": "Çalışma tanımı (JSON)",
-      "load": "Yükle",
-      "problems": {
-        "empty": "Bir JSON yapıştırın.",
-        "not_json": "Bu metin JSON değil.",
-        "not_object": "JSON tek bir nesne olmalı."
+      },
+      "layers": {
+        "basics": "Ad ve veri",
+        "next": "Devam",
+        "toSummary": "Özete geç",
+        "problems": "{count, plural, other {# sorun}}"
       }
     },
     "preview": {
@@ -1192,8 +1158,6 @@
       "failed": "Önizleme şu an açılamadı. Biraz sonra tekrar deneyin.",
       "noData": "Veri seti ya da dilim bulunamadı.",
       "noTasks": "Bu seçim görev üretmiyor; önizlenecek bir şey yok.",
-      "count": "İlk {count, plural, other {# görev}}.",
-      "clickToTry": "Tuşları denemek için önizlemeye tıklayın.",
       "listening": "Klavye önizlemede. Çıkmak için dışarı tıklayın.",
       "fullScreen": "Tam ekran",
       "close": "Kapat"
@@ -1208,7 +1172,6 @@
       "preview": "Hakem olarak önizle",
       "form": "Form",
       "fields": "Görev ekranında gösterilen alanlar: {fields}",
-      "spec": "Çalışma tanımı",
       "figures": "Çalışma",
       "tasks": "Görev",
       "groups": "Grup",
@@ -1246,9 +1209,7 @@
       "progress": "{done} / {total} cevap",
       "progressLabel": "Gelen cevaplar",
       "links": "Açık linkler ({count})",
-      "asked": "Hakemlere sorulanlar",
-      "specToggle": "JSON tanımı",
-      "copySpec": "JSON olarak kopyala"
+      "asked": "Hakemlere sorulanlar"
     },
     "tabs": {
       "label": "Çalışma",

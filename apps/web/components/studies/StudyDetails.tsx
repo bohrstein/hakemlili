@@ -3,22 +3,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { formatMoney, isLocale, specText, studyMinutes, type Question } from '@hakemli/core';
+import { formatMoney, isLocale, studyMinutes, type Question } from '@hakemli/core';
 import { getStudy, type StudyRecord, type StudySpend } from '@hakemli/db';
-import { CodeBlock, SectionTitle, cn, useToast } from '@hakemli/ui';
+import { SectionTitle, cn } from '@hakemli/ui';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { audienceOf } from './StudyFrame';
 import { useDuration } from './words';
 
 /**
- * What a study is (docs/product/studies.md): its figures, what its reviewers are asked, and its JSON definition, folded
- * away until someone opens it.
+ * What a study is (docs/product/studies.md): its figures and what its reviewers are asked.
  */
 export function StudyDetails({ initial, spend = null }: { initial: StudyRecord; spend?: StudySpend | null }) {
   const t = useTranslations('studies.overview');
-  const tStudies = useTranslations('studies');
   const format = useFormatter();
-  const toast = useToast();
   const duration = useDuration();
   const locale = useLocale();
   const moneyLocale = isLocale(locale) ? locale : 'tr';
@@ -76,18 +73,7 @@ export function StudyDetails({ initial, spend = null }: { initial: StudyRecord; 
         </ol>
         {study.form.show.fields.length > 0 && <p className="text-[0.8125rem] text-muted">{t('fields', { fields: study.form.show.fields.join(', ') })}</p>}
       </section>
-
-      <details className="group flex flex-col rounded-lg border border-line bg-surface">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-          <SectionTitle level={2}>{t('specToggle')}</SectionTitle>
-          <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
-            ›
-          </span>
-        </summary>
-        <div className="flex flex-col gap-3 border-t border-line p-5">
-          <CodeBlock code={specText(spec)} label={t('spec')} copyLabel={tStudies('spec.copy')} onCopied={() => toast.show({ title: tStudies('spec.copied'), tone: 'good' })} />
-        </div>
-      </details>
+      {/* The JSON definition is not shown here (D-050): the command line and agents read it (`hakemli`, docs/engineering/cli.md). */}
     </div>
   );
 }

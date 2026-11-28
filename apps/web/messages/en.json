@@ -883,7 +883,7 @@
       },
       "rating": {
         "name": "Rating",
-        "hint": "A score from 1-5 or 1-7"
+        "hint": "A score from 1 to 5"
       },
       "rubric": {
         "name": "Rubric",
@@ -922,7 +922,7 @@
         "hint": "Score against the reference"
       },
       "ref_closer": {
-        "name": "Closer to the reference",
+        "name": "Before / After",
         "hint": "Which is closer to the reference"
       },
       "slider": {
@@ -988,8 +988,7 @@
       "saved": "Draft saved.",
       "published": "Published: {tasks, plural, one {# task} other {# tasks}} ready.",
       "name": {
-        "label": "Study name",
-        "follows": "Suggested from the dataset and form. Type one and yours stays."
+        "label": "Study name"
       },
       "data": {
         "title": "Data",
@@ -998,9 +997,9 @@
         "slice": "Slice",
         "items": "{count, plural, =0 {no items} one {# item} other {# items}}",
         "all": "All items",
-        "allHint": "On publishing, the items of that moment are frozen as a slice named after the study.",
         "definition": "Selection in the spec",
-        "definitionHint": "The pasted spec's own selection. Frozen on publishing."
+        "definitionHint": "The spec's own selection. Frozen on publishing.",
+        "sliceHint": "Chooses a subset of the data."
       },
       "form": {
         "title": "Form",
@@ -1016,12 +1015,13 @@
         },
         "suggestedNote": "Suggested",
         "suggested": {
-          "shared": "{a} and {b} share {cases, plural, one {# case} other {# cases}}: {form} is suggested.",
-          "reference": "The items carry a reference input: {form} is suggested.",
-          "plain": "The items do not pair: {form} is suggested."
+          "set": "Suggestion: {variants} answered the same {cases, plural, one {# input} other {# inputs}}, so {form} is suggested.",
+          "shared": "Suggestion: {a} and {b} answered the same {cases, plural, one {# input} other {# inputs}}, so {form} is suggested.",
+          "plain": "Suggestion: the outputs do not match, so {form} is suggested."
         },
         "cost": "{keys, plural, one {# key} other {# keys}} per task · about {seconds} s",
-        "unreadable": "The spec's form cannot be read. Choose a preset above."
+        "unreadable": "The spec's form cannot be read. Choose a preset above.",
+        "details": "Details"
       },
       "questions": {
         "number": "Question {number}",
@@ -1047,7 +1047,6 @@
         "newCriterion": "Criterion {number}",
         "addCriterion": "Add criterion",
         "addTags": "Add tags question",
-        "addComment": "Add comment question",
         "remove": "Remove",
         "required": "Required",
         "optional": "Optional",
@@ -1099,14 +1098,6 @@
         "title": "Audience",
         "internal": "Internal team",
         "internalHint": "The organization's members take tasks with their own accounts.",
-        "mode": "Response mode",
-        "independent": "Independent",
-        "shared": "Shared",
-        "independentHint": "Each reviewer answers each task once, without seeing others' answers.",
-        "sharedHint": "Each task has one decision; everyone sees it and may change it, and its history is kept.",
-        "responses": "Responses per task",
-        "responsesHint": "How many different people answer each task, 1 to 20.",
-        "responsesShared": "In shared mode each task has one decision.",
         "panel": "Panel",
         "panelHint": "The people of one of your panels answer. Answers are independent, with no groups.",
         "whichPanel": "Which panel",
@@ -1115,14 +1106,6 @@
         "noPanel": "To open it to a panel, first <link>create a panel</link>.",
         "link": "Link",
         "linkHint": "Anyone with the link answers, with or without an account. Nobody is paid; answers without an account are counted apart."
-      },
-      "advanced": {
-        "title": "Groups and order",
-        "grouping": "Deal tasks into groups",
-        "groupSize": "Tasks per group",
-        "groupSizeHint": "A reviewer takes a group whole. Groups differ in size by one task at most.",
-        "seed": "Seed",
-        "seedHint": "Decides the task order and the groups. The same seed gives the same order."
       },
       "summary": {
         "title": "Summary",
@@ -1134,8 +1117,7 @@
         "none": "–",
         "problems": "{count, plural, one {# problem} other {# problems}}",
         "warnings": "Worth knowing",
-        "reward": "Reward per task",
-        "rewardTotal": "Total reward"
+        "timeHint": "About {seconds} s per task"
       },
       "warnings": {
         "noTasks": "This selection makes no tasks. Change the data, the pairing or the form.",
@@ -1157,33 +1139,17 @@
         "body": "{tasks, plural, one {# task} other {# tasks}} will be made from {items, plural, one {# item} other {# items}} and the internal team can take them. After publishing the items and the form never change; to change them, duplicate the study.",
         "confirm": "Publish"
       },
-      "copy": {
-        "open": "Copy as spec"
-      },
-      "paste": {
-        "open": "Paste a spec",
-        "done": "Spec loaded. Check the summary for problems."
-      },
       "errors": {
         "invalid": "The spec breaks a rule or makes no task. See the problems in the summary.",
         "not_found": "The dataset or slice is gone. Reload the page.",
         "in_use": "This study is published and no longer changes. Duplicate it to change it.",
         "conflict": "Another study with the same name was saved at the same moment. Try again."
-      }
-    },
-    "spec": {
-      "copyTitle": "Study spec",
-      "copyBody": "Paste this text into a new study to set up the same study: the same items, form, pairing, audience and seed.",
-      "copy": "Copy",
-      "copied": "Spec copied.",
-      "pasteTitle": "Paste a spec",
-      "pasteBody": "Paste a spec copied from another study. The page fills with it; you can change it before saving.",
-      "pasteLabel": "Spec (JSON)",
-      "load": "Load",
-      "problems": {
-        "empty": "Paste a spec.",
-        "not_json": "This text is not JSON. Paste the spec as it was copied.",
-        "not_object": "A spec is one JSON object."
+      },
+      "layers": {
+        "basics": "Name and data",
+        "next": "Continue",
+        "toSummary": "Go to summary",
+        "problems": "{count, plural, one {# problem} other {# problems}}"
       }
     },
     "preview": {
@@ -1192,8 +1158,6 @@
       "failed": "The preview could not open. Try again in a moment.",
       "noData": "The dataset or slice was not found.",
       "noTasks": "This selection makes no tasks; there is nothing to preview.",
-      "count": "The first {count, plural, one {# task} other {# tasks}}.",
-      "clickToTry": "Click the preview to try its keys.",
       "listening": "The keyboard is in the preview. Click outside to leave.",
       "fullScreen": "Full screen",
       "close": "Close"
@@ -1208,7 +1172,6 @@
       "preview": "Preview as reviewer",
       "form": "Form",
       "fields": "Fields shown on the desk: {fields}",
-      "spec": "Study spec",
       "figures": "Study",
       "tasks": "Tasks",
       "groups": "Groups",
@@ -1246,9 +1209,7 @@
       "progress": "{done} / {total} answers",
       "progressLabel": "Answers in",
       "links": "Open links ({count})",
-      "asked": "What reviewers are asked",
-      "specToggle": "JSON definition",
-      "copySpec": "Copy as JSON"
+      "asked": "What reviewers are asked"
     },
     "tabs": {
       "label": "Study",

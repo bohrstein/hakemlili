@@ -12,7 +12,6 @@ import { deskPath, orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
 import { PreviewPanel } from './PreviewPanel';
-import { CopySpecDialog } from './SpecDialogs';
 import { StudyLinks } from './StudyLinks';
 import { StudyStatus } from './StudyStatus';
 import { StudyTabs } from './StudyTabs';
@@ -59,7 +58,6 @@ export function StudyFrame({
   const edits = hasRole(org.role, 'editor');
   const [closing, setClosing] = useState(false);
   const [full, setFull] = useState(false);
-  const [copying, setCopying] = useState(false);
   const [linking, setLinking] = useState(false);
 
   const study = useQuery({ queryKey: ['study', initial.id], queryFn: async () => (await getStudy(browserSupabase(), initial.id)) ?? initial, initialData: initial }).data;
@@ -160,9 +158,6 @@ export function StudyFrame({
                 {t('duplicate')}
               </Link>
             )}
-            <Button variant="ghost" size="sm" onClick={() => setCopying(true)}>
-              {t('copySpec')}
-            </Button>
             {edits && live && (
               <Button variant="ghost" size="sm" className="text-bad" onClick={() => setClosing(true)}>
                 {t('close')}
@@ -186,8 +181,6 @@ export function StudyFrame({
         full={full}
         onFull={setFull}
       />
-
-      <CopySpecDialog open={copying} spec={study.spec} onClose={() => setCopying(false)} />
 
       {audience.kind === 'link' && (
         <Dialog open={linking} onClose={() => setLinking(false)} title={t('links', { count: openLinks })} closeLabel={tCommon('close')} className="w-[min(46rem,calc(100vw-2rem))]">

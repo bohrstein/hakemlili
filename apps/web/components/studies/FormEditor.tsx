@@ -150,7 +150,8 @@ export function FormEditor({
               </>
             )}
 
-            {question.type === 'scale' && <ScaleFields question={question} maxes={isOwn ? (preset.scaleMax ?? [5, 7]) : [5, 7]} error={(at) => errorAt(`questions.${index}.${at}`)} onChange={(next) => setQuestion(index, next)} />}
+            {/* Five points are enough (D-050): seven is kept only for a form that already has it. */}
+            {question.type === 'scale' && <ScaleFields question={question} maxes={question.max === 7 ? [5, 7] : [5]} error={(at) => errorAt(`questions.${index}.${at}`)} onChange={(next) => setQuestion(index, next)} />}
             {question.type === 'slider' && <SliderFields question={question} error={(at) => errorAt(`questions.${index}.${at}`)} onChange={(next) => setQuestion(index, next)} />}
             {question.type === 'multi_slider' && (
               <>
@@ -183,11 +184,7 @@ export function FormEditor({
             {t('addTags')}
           </Button>
         )}
-        {!hasComment && form.questions.length < FORM_LIMITS.questions && preset.own.type !== 'text' && (
-          <Button size="sm" onClick={() => addCompanion('comment')}>
-            {t('addComment')}
-          </Button>
-        )}
+        {/* No free comment is added from here any more (D-050); a form that has one keeps it and may remove it. */}
       </div>
 
       {form.reference && (

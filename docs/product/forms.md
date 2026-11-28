@@ -58,6 +58,12 @@ The only method left out is the live chat arena, which needs real-time model cal
 | `multi_ref` | Multi-stimulus with hidden reference | set + reference | slider per item | MUSHRA, SAMVIQ | 2 (built) |
 | `mark` | Marking | single | mark | Argilla Span; Rapidata Locate; RichHF | 3 |
 
+**Offered in the console (D-050).** The study editor offers seven of them: `binary` (İyi / Kötü), `rating` (Puan ver,
+five points), `ab`, `ab_tie`, `ref_closer` (named "Önce / Sonra" in the interface), `best_of_n` and `ranking`
+(`OFFERED_PRESETS` in `presets.ts`). The others are hidden from the picker, not removed: core, the database, the desk,
+results, the command line and every study that already names one keep working, and a draft whose form is one of them
+still shows it. Removing them for good waits on the user's approval.
+
 A preset is a `FormDefinition` with defaults. The company edits question text, options and criteria; it cannot change
 the layout or the answer type of the preset's own questions. After them it may add at most one tags question
 (`multi`) and one comment question (`text`), optional unless it says otherwise: the old Review Desk form is `binary`

@@ -6,6 +6,10 @@ studies: datasets, imports, the study spec from check to publish, and results as
 wrappers the console uses (`@hakemli/db`), so a refusal means the same thing in both. The agent skill that drives it is
 `tools/cli/skill/hakemli/SKILL.md`.
 
+The study spec as JSON is this tool's, and agents': the console no longer copies or pastes it, nor shows it on a
+study's page (D-050). Read a study's spec with `study <id>`, write one with `study validate` and `study save`; a draft
+saved here opens in the console's editor like any other.
+
 ## Running it
 
 ```bash
