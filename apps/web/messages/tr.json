@@ -261,8 +261,7 @@
       "edit": "Düzenle",
       "check": {
         "title": "Kontrol",
-        "lead": "Rolü üstlenmeyi, klasörü listelemeyi, bir dosyayı okumayı, imzalı linki, CORS'u, dosya türünü ve aralık isteğini sırayla dener.",
-        "leadGcs": "Okuyucu hesabı, işaret dosyasını, klasörü listelemeyi, bir dosyayı okumayı, imzalı linki, CORS'u, dosya türünü ve aralık isteğini sırayla dener.",
+        "lead": "Kurulumu baştan sona dener. Bir adım başarısız olursa nedenini ve çözümünü burada görürsünüz.",
         "run": "Bağlantıyı kontrol et",
         "never": "Henüz kontrol edilmedi.",
         "at": "Son kontrol {when}",
@@ -295,66 +294,66 @@
       "failures": {
         "trust_or_external_id": {
           "title": "Rol üstlenilemedi",
-          "fix": "Rolün güven politikası Hakemli'nin rolünü ve bu sayfadaki harici kimliği tam olarak içermeli."
+          "fix": "Rolün güven politikasında Hakemli’nin rolü ve bu sayfadaki harici kimlik olmalı. Rol komutunu yeniden çalıştırın."
         },
         "credentials_unavailable": {
-          "title": "Kimlik bilgisi alınamadı",
-          "fix": "Rol adresi girilmemiş ya da yanlış olabilir. Adresi kontrol edip tekrar deneyin."
+          "title": "Rol adresi eksik ya da yanlış",
+          "fix": "Rol komutunun verdiği adresi girip kaydedin."
         },
         "ownership_missing": {
           "title": "İşaret dosyası yok",
-          "fix": "Aşağıdaki ikinci komutla işaret dosyasını klasöre koyun. Bu dosya, bağlantıyı bucket'ın sahibinin kurduğunu gösterir."
+          "fix": "İşaret dosyası komutunu çalıştırıp dosyayı klasöre koyun."
         },
         "wrong_region": {
-          "title": "Bucket başka bölgede",
-          "fix": "Bağlantıyı düzenleyip bucket'ın bulunduğu bölgeyi seçin."
+          "title": "Bucket başka bir bölgede",
+          "fix": "Bağlantıyı düzenleyip bucket’ın bölgesini seçin."
         },
         "list_denied": {
           "title": "Klasör listelenemedi",
-          "fix": "Rolde bu klasör için s3:ListBucket izni olmalı. Klasör adını da kontrol edin."
+          "fix": "Rolün bu klasörü listeleme izni yok ya da klasör adı yanlış. Klasör adını kontrol edip rol komutunu yeniden çalıştırın."
         },
         "prefix_empty": {
           "title": "Klasör boş",
-          "fix": "Klasörde en az bir dosya olmalı. Klasör adını kontrol edin."
+          "fix": "Klasöre en az bir dosya koyun ya da klasör adını düzeltin."
         },
         "get_denied": {
           "title": "Dosya okunamadı",
-          "fix": "Rolde s3:GetObject izni olmalı. Dosyalar kendi KMS anahtarınızla şifreliyse şablonun KMS parametresini doldurun."
+          "fix": "Rolün dosya okuma izni yok. Dosyalar kendi KMS anahtarınızla şifreliyse şablonun KMS alanını doldurun."
         },
         "link_blocked": {
           "title": "İmzalı link açılmadı",
-          "fix": "Bir bucket politikası, ağ kuralı ya da şifreleme dışarıdan okumayı engelliyor."
+          "fix": "Bir bucket politikası, ağ kuralı ya da şifreleme dışarıdan okumayı engelliyor. Bu kuralı gevşetin."
         },
         "cors_missing": {
           "title": "CORS kuralı eksik",
-          "fix": "Aşağıdaki CORS komutunu çalıştırın. Görüntü ve video yine açılır; metin ve dalga formu için gerekir."
+          "fix": "CORS komutunu çalıştırın. Metin ve ses dalgası bu kural olmadan açılmaz."
         },
         "content_type_wrong": {
           "title": "Dosya türü yanlış",
-          "fix": "Dosyalar genel bir türle kaydedilmiş. Yüklenirken doğru Content-Type verilmeli."
+          "fix": "Dosyalar genel bir türle yüklenmiş. Yüklerken doğru Content-Type verin."
         },
         "range_unsupported": {
           "title": "Aralık isteği desteklenmiyor",
-          "fix": "Videoda ileri atlamak için gerekir. Bucket'ın önündeki bir ara sunucu Range başlığını siliyor olabilir."
+          "fix": "Videoda ileri sarmak için gerekir. Bucket’ın önündeki ara sunucu Range başlığını silmemeli."
         },
         "upstream_failed": {
           "title": "Depolama servisi yanıt vermedi",
           "fix": "Biraz sonra tekrar deneyin."
         },
         "not_configured": {
-          "title": "Hakemli tarafında erişim ayarı eksik",
-          "fix": "Bu sizin yapacağınız bir şey değil. Ayar tamamlanınca kontrolü tekrarlayın."
+          "title": "Hakemli tarafında ayar eksik",
+          "fix": "Sizin yapacağınız bir şey yok. Ayar tamamlanınca tekrar kontrol edin."
         }
       },
       "failuresGcs": {
-        "credentials_unavailable": "Hakemli'nin okuyucu hesabına ulaşılamadı. Biraz sonra tekrar deneyin; sürerse Hakemli tarafının bakması gerekir.",
-        "list_denied": "Okuyucu hesabımızın bucket'ta Storage Object Viewer rolü olmalı (storage.objects.list). Klasör adını da kontrol edin.",
-        "get_denied": "Okuyucu hesabımızın bucket'ta Storage Object Viewer rolü olmalı. Dosyalar kendi anahtarınızla şifreliyse hesabın o anahtarı kullanabilmesi de gerekir.",
-        "link_blocked": "Bir bucket kuralı, VPC Service Controls ya da şifreleme dışarıdan okumayı engelliyor."
+        "credentials_unavailable": "Hakemli’nin okuyucu hesabına ulaşılamadı. Biraz sonra tekrar deneyin; sürerse Hakemli’ye haber verin.",
+        "list_denied": "Okuyucu hesabımızın bucket’ta okuma izni yok ya da klasör adı yanlış. İzin komutunu yeniden çalıştırın.",
+        "get_denied": "Okuyucu hesabımız dosyayı okuyamadı. Dosyalar kendi anahtarınızla şifreliyse hesaba o anahtarı kullanma izni verin.",
+        "link_blocked": "Bir bucket kuralı, VPC Service Controls ya da şifreleme dışarıdan okumayı engelliyor. Bu kuralı gevşetin."
       },
       "preview": {
         "title": "Dosya önizle",
-        "lead": "Klasördeki bir dosyanın tam yolunu yazın.",
+        "lead": "Klasördeki bir dosyanın yolunu yazın.",
         "key": "Dosya yolu",
         "show": "Göster",
         "unsupported": "Bu dosya türü burada gösterilemiyor.",
@@ -364,40 +363,36 @@
       },
       "setup": {
         "title": "Müşteri tarafında kurulum",
-        "lead": "Bu adımları bucket'ın bulunduğu AWS hesabında, IAM yetkisi olan bir geliştirici yapar.",
+        "lead": "Bu adımları bucket’ın AWS hesabında IAM yetkisi olan biri yapar. Her adımı bitirince “Yaptım, devam”a basın.",
         "externalId": "Harici kimlik",
         "copy": "Kopyala",
         "role": {
           "title": "Okuma rolünü oluşturun",
-          "body": "Şablonu indirip bu komutla kurun. Rol yalnızca bu klasörü okuyabilir ve onu yalnızca Hakemli, bu harici kimlikle üstlenebilir.",
+          "body": "Şablonu indirin ve komutu çalıştırın. Rol yalnızca bu klasörü okur.",
           "download": "Şablonu indir",
           "brokerMissing": "Hakemli'nin rol adresi bu ortamda tanımlı değil; komuttaki yer tutucu kurulumdan önce doldurulmalı."
         },
         "cors": {
           "title": "CORS kuralını ekleyin",
-          "body": "Kuralı {file} adıyla kaydedip komutu çalıştırın. Komut bucket'taki mevcut CORS kurallarının yerine geçer; varsa önce birleştirin."
+          "body": "Kuralı {file} adıyla kaydedin ve komutu çalıştırın. Bucket’ta başka CORS kuralı varsa önce birleştirin."
         },
         "roleArn": {
           "title": "Rol adresini girin",
-          "body": "Kurulum bitince bu komutun verdiği adresi buraya yapıştırın.",
+          "body": "Komutun verdiği adresi aşağıya yapıştırıp kaydedin.",
           "label": "Rol ARN'si",
           "save": "Kaydet"
         }
       },
       "setupGcs": {
-        "lead": "Bu adımları bucket'ın bulunduğu Google Cloud projesinde, bucket üzerinde yetkisi olan bir geliştirici yapar.",
+        "lead": "Bu adımları bucket’ın Google Cloud projesinde yetkisi olan biri yapar. Her adımı bitirince “Yaptım, devam”a basın.",
         "grant": {
-          "title": "Hakemli'nin okuyucu hesabına okuma izni verin",
-          "body": "Bu komut okuyucu hesabımıza bucket'ta Storage Object Viewer rolünü verir: nesneleri listeleyip okuyabilir, başka bir şey yapamaz.",
+          "title": "Okuma izni verin",
+          "body": "Komutu çalıştırın. Hakemli’nin okuyucu hesabı bucket’ı yalnızca okuyabilir.",
           "readerMissing": "Hakemli'nin okuyucu hesabı bu ortamda tanımlı değil; komuttaki yer tutucu çalıştırmadan önce doldurulmalı."
         },
         "marker": {
           "title": "İşaret dosyasını oluşturun",
-          "body": "Bu bağlantının harici kimliğiyle adlandırılmış boş bir dosya, klasörünün içinde. Dosya orada olmadan Hakemli bucket'tan hiçbir şey okumaz; böylece başka biri bucket'ınızın adını yazarak onu bağlayamaz."
-        },
-        "cors": {
-          "title": "CORS kuralını ekleyin",
-          "body": "Kuralı {file} adıyla kaydedip komutu çalıştırın. Komut bucket'taki mevcut CORS kurallarının yerine geçer; varsa önce birleştirin."
+          "body": "Komutu çalıştırın. Bu boş dosya bucket’ın sizin olduğunu gösterir."
         }
       },
       "remove": {
@@ -412,6 +407,14 @@
         "removed": "{name} kaldırıldı",
         "copied": "Kopyalandı",
         "checked": "Kontrol tamamlandı"
+      },
+      "steps": {
+        "done": "Yaptım, devam",
+        "locked": "Önceki adımı bitirin",
+        "show": "Göster",
+        "hide": "Gizle",
+        "doneState": "Tamamlandı",
+        "goTo": "“{step}” adımına dön"
       }
     },
     "inUse": "Bu bağlantıyı bir veri seti ya da bir veri setinin dosyası kullanıyor. Adı ve rolü değişebilir; bucket'ı, bölgesi ve klasörü değişemez, bağlantı kaldırılamaz."
