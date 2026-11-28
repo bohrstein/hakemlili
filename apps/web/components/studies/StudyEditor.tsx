@@ -313,7 +313,9 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
 
   // The figures are behind the page while the database has not answered for what is on it. A refetch of the same
   // question is not that: its answer cannot change what is shown.
-  const stale = check.ok && (settled === null || validation.isPending || validation.isPlaceholderData || JSON.stringify(settled.spec) !== JSON.stringify(spec));
+  // The database was asked about the spec with its panel or link terms added (`withPanelTerms`), so the page's spec is
+  // compared the same way: compared bare, a panel or link study was always behind and could never be published.
+  const stale = check.ok && (settled === null || validation.isPending || validation.isPlaceholderData || JSON.stringify(settled.spec) !== JSON.stringify(withPanelTerms(spec, check.form)));
   const tasks = dry?.tasks ?? null;
   const responsesPerTask = typeof spec.responses_per_task === 'number' ? spec.responses_per_task : 1;
   const canPublish = check.ok && dry !== null && (tasks ?? 0) > 0 && !stale;
