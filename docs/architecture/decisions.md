@@ -678,3 +678,24 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Changes:** simplicity rule 2 no longer covers `rank` and `best_worst`; `P2-03`'s "the last press goes on". Tasks
   `P2-13` to `P2-16`.
 - **Approved:** by the user on 2026-11-26.
+
+## D-050 Fewer forms, a layered study page, a connection set up one step at a time
+- **Decision:** The study editor offers seven presets: `binary`, `rating` (five points), `ab`, `ab_tie`, `ref_closer`
+  (named "Önce / Sonra"), `best_of_n` and `ranking` (`OFFERED_PRESETS`). The rest are hidden from the picker, not
+  removed, and nothing is suggested that is not offered: three variants that share cases suggest a `ranking` of them,
+  two suggest `ab_tie` (or `ref_closer` with a reference), anything else `rating`; the reference rating is no longer
+  suggested. The page is three layers that open and close (name and data, form, who answers), the desk preview and the
+  summary last, with the estimated time as its first figure. A form's questions are folded under "Detaylar"; no free
+  comment is added there. The response mode, answers per task, groups and seed are not set on the page; a spec that
+  names them keeps them. The spec as JSON is not copied, pasted or shown in the console: the command line and agents
+  use it. A connection's page is a sequence: the setup steps in the customer's cloud (S3: role, CORS, role address;
+  Google Cloud: grant, marker, CORS), each opening once the one before is done, then the check, then a file preview.
+  A setup step is done when the person presses "Yaptım, devam" (kept in their browser), when its value is saved (the
+  role address) or when the last check got past it. A failed check names its cause and fix in one or two sentences and
+  links back to the step that fixes it.
+- **Why:** The user's review of the study and connection pages (notes of 2026-11-23, decided 2026-11-28): too many
+  forms that repeat each other, too much text, and a setup that showed everything at once.
+- **Changes:** `P1A-07`'s "three choices on one page" and its copy and paste of a spec; the presets of D-025 and D-042 stay in
+  code but leave the picker. Choosing specific members as the audience, and removing the hidden presets for good, are
+  to be discussed (`docs/plan/status.md`, "Follow-ups").
+- **Approved:** by the user on 2026-11-28.

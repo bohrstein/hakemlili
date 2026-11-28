@@ -249,6 +249,15 @@ to Phase 1b's reviewer side (D-046).
 
 Problems noticed while doing something else. Add a line; do not fix them inside an unrelated task.
 
+- **To discuss after D-050 (2026-11-28).** Choosing specific members as a study's audience (the user's note: "kitle
+  mantığı spesifik üyeler üzerine olacak"); removing the hidden presets for good (needs the user's approval); whether
+  the tags companion ("Etiket sorusu ekle" under "Detaylar") stays now that the `tags` preset is hidden; `ref_closer` is
+  now named "Önce / Sonra", the same words as the desk's wipe toggle.
+- **Three test suites fail on Windows, before and after D-050.** `packages/ui`'s colour-discipline test compares paths
+  with `/` and so flags its own token files under `\`; `packages/db`'s scratch Postgres does not start
+  (`unix_socket_directories=''` reaches Postgres 18 with its quotes: "could not create lock file ''/.s.PGSQL..."), even
+  with `HAKEMLI_PG_BIN` set; `tools/cli`'s `main.test.ts` expects Unix file modes (0o755). None of the three touches
+  what D-050 changed; `pnpm check` stops at the first.
 - **Connector against a real bucket.** `connector.local.test.ts` has not been run: it needs an SSO login and
   `HAKEMLI_LOCAL_BUCKET`, `HAKEMLI_LOCAL_REGION`, `HAKEMLI_LOCAL_PREFIX`, `HAKEMLI_AWS_SSO_PROFILE` (and
   `HAKEMLI_APP_ORIGIN` for the CORS part). Run `pnpm --filter @hakemli/connectors test:local` once before `P0-08`; it
@@ -355,6 +364,23 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-11-28: D-050, on branch `feat/study-pages-ux`. The study editor is three layers (name and data, form, who
+  answers) with the preview and summary last (time first); seven presets offered (`OFFERED_PRESETS`), the rest hidden;
+  `suggestForm` ranks three variants that share cases and never suggests a hidden preset; questions folded under
+  "Detaylar", no comment added there, scales five points; mode, answers per task, groups and seed off the page; the spec
+  JSON gone from the console (copy, paste, the definition tab). The connection page is a sequence of steps ("Yaptım,
+  devam", `apps/web/lib/connectionSteps.ts`), then the check with a link back to the failing step, then a file preview;
+  its words shortened; every setup step, the role address too, can be marked done, since a laptop on SSO needs no
+  role (`engineering/setup.md` and the agent skill updated). Tests: core 674, web 202 (12 new), forms, share,
+  connectors, tools green. In the browser on the
+  local stack (`deneme`, 3-variant manifest) at desktop dark and 375 px light: layers, suggestion, tiles, details,
+  summary, a draft on a hidden preset, the definition tab, every connection step (a role address saved and removed
+  again to see the check step). The local stack needed `pnpm local:migrate` first (0020 to 0026 were missing).
+  The `sh` entries of `.claude/launch.json` do not start on Windows; a local `web-pnpm` entry (not committed) did. Later the same day: the editor's summary no
+  longer shows a panel study's reward (still saved), and the line under the preview ("Tuşları denemek...", "İlk 12
+  görev.") is gone. Fixed: a panel or link study could never be published from the editor (since
+  `P1B-05`: the page compared its bare spec with the one sent to the database, which carries the panel terms, so it
+  was always "behind"); checked in the browser for team, panel and link.
 - 2026-11-26: Fixed the `multi_ref` and `ref_rating` crash on `/dev/forms`: `WipeView` read `event.currentTarget` inside a state updater that ran after the event (null by then); the size is now read in the `onLoad` handler. Not caught by tests (static render, no image load).
 
 - 2026-11-26: desk follow-ups (decisions of the day): `ab_criteria` answers every criterion in its own A, Eşit, B row and the cards choose nothing (`cardsChoose`, `criteriaRows`); `Enter` on a required half-named ranking or best-worst shows `missing` and stays; the magnifier is off by default while the wipe shows (`magnifierWipe`). Tests added; browser check still to do.
