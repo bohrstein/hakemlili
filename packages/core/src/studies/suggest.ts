@@ -1,10 +1,12 @@
 /**
- * A form suggested from the data (docs/product/studies.md, "Spec"; implementation plan, P1A-07). The study editor asks
- * the database how the data looks and this decides what to start from; the person can always choose another form.
+ * A form suggested from the data (docs/product/studies.md, "Spec"; implementation plan, P1A-07; D-050). The study
+ * editor asks the database how the data looks and this decides what to start from; the person can always choose
+ * another form. Only presets the editor offers are suggested (`OFFERED_PRESETS`).
  *
- * - Two variants that share cases make a pair study: the two variants with the most items are compared (`compare`),
- *   with a tie and "both bad" (`ab_tie`), or against the reference when the items carry one (`ref_closer`).
- * - Otherwise a reference makes a rating against it (`ref_rating`), and anything else a plain rating (`rating`).
+ * - Three or more variants that share cases make a set study: the three with the most items are ranked (`ranking`).
+ * - Two variants that share cases make a pair study: the two with the most items are compared, with a tie and "both
+ *   bad" (`ab_tie`), or against the reference when the items carry one (`ref_closer`).
+ * - Anything else is rated one output at a time (`rating`).
  */
 import { DEFAULT_REFERENCE_ROLE } from '../forms/presets';
 import { SET_SIZES, type Layout, type PresetKey } from '../forms/schema';
@@ -18,11 +20,13 @@ export type DataProfile = {
   variants: readonly VariantCount[];
   /** Cases the two variants of `suggestedPair` share; null when there was no pair to ask about. */
   sharedCases: number | null;
+  /** Cases every variant of `suggestedSet(variants, SET_SIZES.min)` has; null or absent when there was no set to ask about. */
+  setCases?: number | null;
   /** Input roles seen on the dataset's items. */
   roles: readonly string[];
 };
 
-export type SuggestionReason = 'shared_cases' | 'reference' | 'plain';
+export type SuggestionReason = 'shared_set' | 'shared_cases' | 'plain';
 
 export type FormSuggestion = { preset: PresetKey; layout: Layout; pairing?: Pairing; reason: SuggestionReason };
 
@@ -43,11 +47,12 @@ export function suggestedSet(variants: readonly VariantCount[], size: number): s
 }
 
 export function suggestForm(profile: DataProfile): FormSuggestion {
+  const set = suggestedSet(profile.variants, SET_SIZES.min);
+  if (set && (profile.setCases ?? 0) > 0) return { preset: 'ranking', layout: 'set', pairing: { compare: set }, reason: 'shared_set' };
   const pair = suggestedPair(profile.variants);
-  const reference = profile.roles.includes(DEFAULT_REFERENCE_ROLE);
   if (pair && (profile.sharedCases ?? 0) > 0) {
+    const reference = profile.roles.includes(DEFAULT_REFERENCE_ROLE);
     return { preset: reference ? 'ref_closer' : 'ab_tie', layout: 'pair', pairing: { compare: pair }, reason: 'shared_cases' };
   }
-  if (reference) return { preset: 'ref_rating', layout: 'single', reason: 'reference' };
   return { preset: 'rating', layout: 'single', reason: 'plain' };
 }

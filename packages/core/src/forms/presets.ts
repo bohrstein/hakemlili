@@ -315,6 +315,16 @@ export const PRESETS: Record<PresetKey, PresetSpec> = {
   },
 };
 
+/**
+ * The presets the study editor offers and suggests (D-050). The rest stay in the schema: a spec written by the command
+ * line or an agent, a draft and a published study that name one keep working, the editor just does not offer it.
+ */
+export const OFFERED_PRESETS = ['binary', 'rating', 'ab', 'ab_tie', 'ref_closer', 'best_of_n', 'ranking'] as const satisfies readonly PresetKey[];
+
+export function isOffered(preset: PresetKey): boolean {
+  return (OFFERED_PRESETS as readonly PresetKey[]).includes(preset);
+}
+
 /** The input role a reference preset pins until the company names another. */
 export const DEFAULT_REFERENCE_ROLE = 'reference';
 
