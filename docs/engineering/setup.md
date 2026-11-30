@@ -71,10 +71,10 @@ pnpm dev
    `samples/destek-yanitlari.jsonl`. Confirm the fields on the **Alanlar** tab.
 4. **Çalışmalar → Yeni çalışma:** choose the dataset; the form suggests an A/B of `model-a` and `model-b`. Preview with
    `P`, then publish.
-5. **Masayı aç:** answer with the keys (`1`, `2`, ...). A second person: invite them under **Ayarlar → Üyeler**, sign in
+5. **Görev ekranını aç:** answer with the keys (`1`, `2`, ...). A second person: invite them under **Ayarlar → Üyeler**, sign in
    as them in a private window with the code from the mail catcher, and take the same study.
-6. **Sonuçlar:** break the results down by `topic`, open the answers behind a bar, download CSV, then **Görünümü
-   dondur** and make a link. Open the link (<http://localhost:3031/r/...>) in a private window.
+6. **Sonuçlar:** break the results down by `topic`, open the answers behind a bar, download CSV, then **Rapor olarak
+   kaydet** and make a link. Open the link (<http://localhost:3031/r/...>) in a private window.
 7. **Raporlar:** see the frozen view and its link's opens; revoke it and open it again.
 
 `supabase stop` keeps the data for next time; `supabase stop --no-backup` empties it.
@@ -137,8 +137,9 @@ HAKEMLI_BUCKET_SOURCE=sso-profile
 HAKEMLI_AWS_SSO_PROFILE=<your profile>
 ```
 
-In the console, add a connection with the development bucket, its region and a folder that holds files, run the check,
-and preview an image and a video by path. Without a CORS rule for `http://localhost:3030` the check stops at CORS;
+In the console, add a connection with the development bucket, its region and a folder that holds files. Its page goes
+one step at a time (D-050): through your SSO login no role and no role address are needed, so press "Yaptım, devam" on
+each setup step (the CORS one after adding the rule), then run the check and preview an image and a video by path. Without a CORS rule for `http://localhost:3030` the check stops at CORS;
 images and video still open. Without `HAKEMLI_BUCKET_SOURCE` the check fails by name and the preview answers 503.
 
 Then the datasets: put a small manifest in that folder whose paths name real files (an image, a video, an audio file
@@ -163,7 +164,7 @@ HAKEMLI_GCS_READER=<the reader's address>
 
 In the console, add a connection with the cloud "Google Cloud Storage", the bucket and a folder that holds files. On
 its page, run the three commands for the bucket (grant the reader, put the marker file, add the CORS rule for
-`http://localhost:3030`), then run the check and preview a file. Without the marker the check stops at "Marker file";
+`http://localhost:3030`), pressing "Yaptım, devam" after each, then run the check and preview a file. Without the marker the check stops at "Marker file";
 without `HAKEMLI_GCS_SOURCE` it says bucket access is not set up. S3 keeps working beside it with its own variables. A
 manifest may then mix `gs://<bucket>/<folder>/...` addresses with S3 paths in one dataset (D-040).
 

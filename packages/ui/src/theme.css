@@ -216,6 +216,16 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* The desk's view-lock bar: fills from empty to full at an even pace; its duration is set where it is used. */
+@keyframes lock-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

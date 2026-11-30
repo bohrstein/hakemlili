@@ -6,15 +6,15 @@ import { cn } from '@hakemli/ui';
 import { orgPath } from '@/lib/paths';
 
 /**
- * The pages of a published study, as tabs across the top (docs/design/direction.md, "Console: results"): what the study
- * is, and its results. Drawn as a section's pages are: a grey track, the current page lifted off it. A draft has nothing
+ * The pages of a published study, as tabs across the top (docs/design/direction.md, "Console: results"): its results,
+ * which a study opens on, and what the study is. Drawn as a section's pages are: a grey track, the current page lifted off it. A draft has nothing
  * to show here yet.
  */
-export function StudyTabs({ org, study, current }: { org: string; study: string; current: 'overview' | 'results' }) {
+export function StudyTabs({ org, study, current }: { org: string; study: string; current: 'results' | 'details' }) {
   const t = useTranslations('studies.tabs');
   const tabs = [
-    { key: 'overview' as const, href: orgPath(org, 'studies', study) },
-    { key: 'results' as const, href: orgPath(org, 'studies', study, 'results') },
+    { key: 'results' as const, href: orgPath(org, 'studies', study) },
+    { key: 'details' as const, href: orgPath(org, 'studies', study, 'details') },
   ];
   return (
     <nav aria-label={t('label')} className="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-lg bg-fill p-1 [scrollbar-width:none]">

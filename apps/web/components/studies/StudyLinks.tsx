@@ -14,7 +14,7 @@ const codeOf = (error: unknown) => (error instanceof DbError ? error.code : 'une
  * A study's public links (D-046): whoever holds one takes the study, with an account or without. A new link is shown
  * once; afterwards only its first characters are known. Editors make and revoke links.
  */
-export function StudyLinks({ studyId, edits, origin }: { studyId: string; edits: boolean; origin: string }) {
+export function StudyLinks({ studyId, edits, origin, titled = true }: { studyId: string; edits: boolean; origin: string; titled?: boolean }) {
   const t = useTranslations('studies.links');
   const tError = useTranslations('errors');
   const tCommon = useTranslations('common');
@@ -62,7 +62,7 @@ export function StudyLinks({ studyId, edits, origin }: { studyId: string; edits:
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <SectionTitle>{t('title')}</SectionTitle>
+          {titled && <SectionTitle>{t('title')}</SectionTitle>}
           <p className="max-w-[64ch] text-sm text-muted">{t('lead')}</p>
         </div>
         {edits && (

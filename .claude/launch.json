@@ -12,6 +12,12 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": ["-c", "export PATH=\"$HOME/.nvm/versions/node/v22.13.1/bin:$PATH\"; exec pnpm --filter @hakemli/share dev"],
       "port": 3031
+    },
+    {
+      "name": "web-pnpm",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@hakemli/web", "dev"],
+      "port": 3030
     }
   ]
 }

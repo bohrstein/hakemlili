@@ -31,12 +31,29 @@ function snapshot(overrides: Partial<ResultsSnapshot> = {}): ResultsSnapshot {
 }
 
 describe('snapshotHtml', () => {
+  it('reads a breakdown against the whole: its row first, the difference in points, a small group tagged by its number', () => {
+    const html = snapshotHtml(snapshot(), 'tr');
+    expect(html).toContain('<th>Genele göre fark (puan)</th>');
+    expect(html).toMatch(/<tr class="whole"><td>Tümü<\/td><td class="right num">40<\/td><td class="right num">%75,0<\/td>/);
+    // The group of ten answers: its value carries the tag, its count stays a number.
+    expect(html).toMatch(/<td class="right num">10<\/td><td class="right num">%30,0 <span class="tag">az veri<\/span><\/td>/);
+  });
+
+  it('puts each question\'s result in a line on top, linked to its card, only with two questions or more', () => {
+    const html = snapshotHtml(snapshot(), 'tr');
+    expect(html).toContain('<ol class="findings">');
+    expect(html).toContain('<a href="#q1"><span class="num">%75,0</span>');
+    expect(html).toContain('<section id="q2">');
+    const one = snapshotHtml(snapshot({ questions: snapshot().questions.slice(0, 1) }), 'tr');
+    expect(one).not.toContain('class="findings"');
+  });
+
   it('draws each question from the frozen counts: headline, split bar, breakdown against the whole', () => {
     const html = snapshotHtml(snapshot(), 'tr');
     expect(html).toContain('%75,0');
-    expect(html).toContain('40 yanıt');
+    expect(html).toContain('40 cevap');
     expect(html).toContain('width:75.000%');
-    expect(html).toContain('Kırılım: Aile');
+    expect(html).toContain('Gruplama: Aile');
     // ugc: 90% good, 15 points above the whole; the empty group 45 points below, in red.
     expect(html).toContain('%90,0');
     expect(html).toContain('+15,0');
@@ -45,7 +62,7 @@ describe('snapshotHtml', () => {
     // A scale: its mean out of 5 and the spread under it; six responses only point a direction.
     expect(html).toContain('4,00');
     expect(html).toContain('ortalama, 5 üzerinden');
-    expect(html).toContain('yön gösterir');
+    expect(html).toContain('>az veri</span>');
     expect(html).toContain('15 Kasım 2026');
   });
 
@@ -62,11 +79,11 @@ describe('snapshotHtml', () => {
       ],
     });
     const tr = snapshotHtml(bySegment, 'tr');
-    expect(tr).toContain('Kırılım: Cinsiyet');
+    expect(tr).toContain('Gruplama: Cinsiyet');
     expect(tr).toContain('Kadın');
     expect(tr).toContain('Erkek');
     expect(tr).toContain('İl: İzmir');
-    expect(tr).toContain('Katılımcı: Reviewer');
+    expect(tr).toContain('Katılımcı: Hakem');
     expect(tr).not.toContain('female');
     expect(snapshotHtml(bySegment, 'en')).toContain('Woman');
   });
@@ -140,7 +157,7 @@ describe('a frozen ranking and best-worst', () => {
     expect(html).toContain('m1 · ortalama sıra');
     expect(html).toContain('>1,25<');
     // A mean place's interval is in places, not in points: m1's runs from 1 (it cannot be better) to 1,57.
-    expect(html).toContain('±0,29 · 8 sıralama');
+    expect(html).toContain('±0,29 hata payı · 8 sıralama');
     const rows = [...html.matchAll(/<tr><td><span class="key">(\d)<\/span> <span class="num">([^<]+)<\/span><\/td><td class="right num">([\d,]+)[^<]*(?:<span class="dim">[^<]*<\/span>)?<\/td><td class="right num">([^<]+)<\/td><td class="right num">([^<]+)<\/td>/g)].map((m) => m.slice(1, 6));
     // m1 won 7 of its 8 duels, m2 4 of 8, m3 1 of 8.
     expect(rows).toEqual([
@@ -230,7 +247,7 @@ describe('a frozen score per item', () => {
     ]);
     // m2's scores were all the same: no interval beside its mean.
     expect(html).toMatch(/>40,0<\/td>/);
-    expect(html).toContain('Gizli referansa 6 yanıtın 3 tanesinde 90 ve üstü verildi (%50,0).');
+    expect(html).toContain('Gizli referansa 6 cevabın 3 tanesinde 90 ve üstü verildi (%50,0).');
   });
 
   it('has no column against a reference when the study hid none', () => {
@@ -247,9 +264,9 @@ describe('a frozen page\'s honesty', () => {
 
   it('says a pair\'s lead is not a significant difference while the leader\'s interval holds a half', () => {
     const close = snapshot({ study: { id: STUDY, name: 'A/B', layout: 'pair' }, view: { by: null, filters: {} }, dimensions: {}, questions: [snapshotQuestion(abTie as never, 'pair', { overall: [{ group: {}, n: 20, pairs: [{ a: 'm1', b: 'm2', a_wins: 11, b_wins: 9, ties: 0, both_bad: 0 }] }], breakdown: null, spread: null })] });
-    expect(snapshotHtml(close, 'tr')).toContain('fark anlamlı değil');
+    expect(snapshotHtml(close, 'tr')).toContain('belirgin fark yok');
     const clear = snapshot({ study: { id: STUDY, name: 'A/B', layout: 'pair' }, view: { by: null, filters: {} }, dimensions: {}, questions: [snapshotQuestion(abTie as never, 'pair', { overall: [{ group: {}, n: 100, pairs: [{ a: 'm1', b: 'm2', a_wins: 70, b_wins: 30, ties: 0, both_bad: 0 }] }], breakdown: null, spread: null })] });
-    expect(snapshotHtml(clear, 'tr')).not.toContain('fark anlamlı değil');
+    expect(snapshotHtml(clear, 'tr')).not.toContain('belirgin fark yok');
   });
 
   it('shows no number from fewer than five answers, in the headline or a group', () => {
@@ -264,24 +281,24 @@ describe('a frozen page\'s honesty', () => {
     });
     const html = snapshotHtml(few, 'tr');
     expect(html).toContain('<span class="numeral dim">–</span>');
-    expect(html).toContain('yeterli veri yok');
+    expect(html).toContain('çok az cevap');
     expect(html).not.toContain('%100,0');
     // Not "directional" as well, in the headline or the group: too few is said once. (The footer explains the word.)
-    expect(html).not.toContain('>yön gösterir</span>');
+    expect(html).not.toContain('>az veri</span>');
     // The group of two has no difference bar, only the words.
-    expect(html).toContain('<td><span class="small">yeterli veri yok</span></td>');
+    expect(html).toContain('<td><span class="small">çok az cevap</span></td>');
     expect(html).not.toContain('class="diff"');
   });
 
   it('says how much the reviewers agreed, its level only from ten tasks', () => {
     const agreement = (units: number) => ({ group: {}, n: units * 2, units, coincidences: [{ a: 'good', b: 'good', weight: units }, { a: 'bad', b: 'bad', weight: units - 1 }, { a: 'good', b: 'bad', weight: 0.5 }, { a: 'bad', b: 'good', weight: 0.5 }] });
     const page = (units: number) => snapshotHtml(snapshot({ questions: [snapshotQuestion(binary as never, 'single', { overall: [{ group: {}, n: 40, counts: { good: 30, bad: 10 } }], breakdown: null, spread: null, agreement: [agreement(units)] })] }), 'tr');
-    expect(page(12)).toMatch(/Reviewer uyumu:<\/b> α 0,\d\d · yüksek · 12 görevde iki ve üstü yanıt/);
-    expect(page(4)).toContain('bir değerlendirme için en az 10 görev gerekir');
+    expect(page(12)).toMatch(/Hakemler arası uyum:<\/b> α 0,\d\d · yüksek · birden çok cevabı olan 12 görev/);
+    expect(page(4)).toContain('ölçmek için en az 10 görev gerekir');
     // A frozen study answered once a task has no agreement to say, whether or not its counts were asked for.
-    expect(snapshotHtml(snapshot(), 'tr')).not.toContain('Reviewer uyumu');
+    expect(snapshotHtml(snapshot(), 'tr')).not.toContain('Hakemler arası uyum');
     const once = snapshot({ questions: [snapshotQuestion(binary as never, 'single', { overall: [{ group: {}, n: 40, counts: { good: 30, bad: 10 } }], breakdown: null, spread: null, agreement: [{ group: {}, n: 0, units: 0, coincidences: [] }] })] });
-    expect(snapshotHtml(once, 'tr')).not.toContain('Reviewer uyumu');
+    expect(snapshotHtml(once, 'tr')).not.toContain('Hakemler arası uyum');
   });
 
   it('lists a multi\'s labels picked together under their labels', () => {

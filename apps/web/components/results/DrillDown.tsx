@@ -43,7 +43,7 @@ export function DrillDown({
   const sent = row?.entries ?? [];
   const entries = pick ? sent.filter((entry) => answerIn(pick.measure, pick.key, entry, question.type, layout)) : sent;
   return (
-    <Dialog open={open} onClose={onClose} title={t('title')} description={t('lead')} closeLabel={tc('close')} className="w-[min(48rem,calc(100vw-2rem))]">
+    <Dialog open={open} onClose={onClose} title={t('title')} closeLabel={tc('close')} className="w-[min(48rem,calc(100vw-2rem))]">
       {list.loading ? (
         <div className="flex flex-col gap-3">
           <Skeleton className="h-24" />

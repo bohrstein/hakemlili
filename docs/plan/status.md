@@ -162,7 +162,20 @@ hosted settings exist; payouts are not built (the user's choice: the earnings re
 | P2-08 | CLI and agent skill | done | 2026-11-16 | `tools/cli` (`engineering/cli.md`): `hakemli` over the key API with `@hakemli/db`'s typed wrappers (whoami, connections, datasets, a dataset with its fields, variants and imports, dataset create, fields confirm, import of a local manifest, study validate, save, publish, status, results as JSON with intervals and agreement and nothing by reviewer), `hakemli blind` (a manifest with neutral names, the copy commands for the customer's own credentials, the map they keep; nothing overwritten), and the agent skill `tools/cli/skill/hakemli/SKILL.md`. Against the local stack with a key made in Settings: a dataset made, a manifest of twelve texts imported (one line refused and reported), a spec checked (its problems at once, then the dry run), saved, saved again, published, published again (`in_use`), paused and resumed, results of a set and of a slider study matching the pages' numbers, a breakdown by variant on a pair answered per measure as `invalid`, by reviewer refused; a blind plan imported: the plain manifest counted 6 paths naming a variant, the blind one 0. 64 tests; 73 mutations, 11 survivors: six closed by tests, five by removing code that changed nothing. Found by them: a line whose second output could not be renamed still planned the first one's copy; a line is now renamed whole or not at all. Found in the run against the local stack: the client read every refusal as an empty answer (zod's `unknown` takes a missing key); fixed and tested. Not done: publishing the CLI as a package (waits for a customer who asks); the copy script was not run against a real bucket (H-17) |
 
 Waiting on Phase 1b and the company: phone and identity verification, bank and Pluxee payouts, the ledger, quotas
-(`implementation-plan.md`, "Waiting on Phase 1b and the company"). Open registration, segments and public tests moved
+(`implementation-plan.md`, "Waiting on Phase 1b and the company").
+
+Desk UX pass (D-048, added 2026-11-26, run one after another):
+
+| Task | Title | State | Updated | Note |
+|---|---|---|---|---|
+| P2-09 | Desk layout: prompt on top, countdown, confirmation | doing | 2026-11-26 | Built and tested, not yet looked at in a browser (no browser tool in the session): one full-width strip above the stage (inputs in a box of about six lines, four on a phone, scrolling inside with a fade; an image as a thumbnail; the fields as chips at every width), the seconds left on each answer target during the view lock with one polite announcement when it ends, a header confirmation ("A seçildi · U geri al", a button on touch, 2.5 s) from `chosenLabel`, the rate badge in the stage's corner, a button clicked with the pointer gives up focus. `secondsLeft` and `chosenLabel` in `state.ts` with tests; 114 tests in `forms`, 190 in `web`. Left: look at `/dev/forms` and `/dev/desk` at desktop, 1366 by 768 and 375 by 812, then mark done |
+| P2-10 | Choose by clicking the item | doing | 2026-11-26 | Built and tested, not yet looked at in a browser (none in the session): `clickItem` in `deskStep` (flipped pair, shuffled set, lock, rank, best-worst, score per item, focused vs first question), a foot bar button on each card (key cap and "Bunu seç", the countdown while locked, 44 px on a phone and touch), an image's whole card a target on a wide desk, click-to-zoom removed (`Z` stays). 131 tests in `forms`. Left: try every pair and set preset on `/dev/forms` and `/dev/desk` by mouse, by touch and at 375 by 812, then mark done |
+| P2-11 | Magnifier and remembered display settings | doing | 2026-11-26 | Built and tested, not yet looked at in a browser (none in the session): `media/magnifier.ts` (fit, lens region, placement; pure) and `media/prefs.ts` (remembered state, zoom, size; guarded `localStorage`; tested), a lens following the pointer with the sampled rectangle on every image, wheel and `Shift`+wheel, the toggle and `Z`, an expand button and full-screen view for touch, in-place zoom (also a video's) removed. 154 tests in `forms`. Left: try it on `/dev/desk` and `/dev/forms` by mouse (lens placement near edges, wheel, reload, storage blocked) and by touch at 375 by 812, then mark done |
+| P2-12 | Before/after slider for edits | doing | 2026-11-26 | Built and tested, not yet looked at in a browser (none in the session): `media/wipe.ts` (pure position, step, pointer), `WipeView` (reference clipped left of the divider, one box and one fit, `Önce`/`Sonra` captions, a `role=slider` handle that alone drags), an `Önce/Sonra` toggle remembered as `beforeAfter`, the reference joining the inputs strip while on, and `handle` in core's `keyToAction` so `←` `→` on the handle answer nothing. Left: try `ref_rating` and `ref_closer` with images on `/dev/forms` by mouse, touch (375 by 812) and keyboard, then mark done | Open registration, segments and public tests moved
+| P2-13 | Graded pair mirrored, lock bar, magnifier default, classify words | doing | 2026-11-26 | Built and tested, not yet looked at in a browser (none in the session): a scale in a flipped pair is stored mirrored (`mirrorScale`, shown mirrored back), the lock bar is a CSS animation keyed by the task, the magnifier is on by default (off while the wipe shows), `classify` has its new question and three words, `WipeView` without a reference falls back to a plain picture (the `multi_ref` crash did not reproduce). Left: look at the lock bar, the lens on first load and `multi_ref` on `/dev/forms`, then mark done | |
+| P2-14 | One look for the answers | doing | 2026-11-26 | Built and tested, not yet looked at in a browser (none in the session): choice buttons sized to content with the key cap at the right and tone triangles, a joined scale bar, the graded pair as seven squares with A, B and "Eşit", the foot bars as the radios of a radiogroup ("Seçildi"; the panel keeps only `tie` and `both_bad`; with several item questions, `ab_criteria`, each is an A, Eşit, B row and the bars are gone), several questions as a centred wrap of halves. Left: look at all of it at desktop and 375 px, by keyboard and by touch, then mark done | |
+| P2-15 | Slider you can type into | doing | 2026-11-26 | Built and tested, not yet looked at in a browser (none in the session): a number field (text, numeric keyboard) after the range and `−` / `+` either side of it, on a slider and on each row of a score per item; typed value clamped by `score`, invalid or empty ignored and marked, `Enter` in the field goes on (sends on the last question), `Esc` leaves the field, all locked with the countdown. `typedScore` in `state.ts`; 186 tests in `forms`. Left: try it on `/dev/forms` (`slider`, `multi_ref`) at desktop and 375 by 812, by keyboard and touch, then mark done |
+| P2-16 | Ranking you can see and reorder, with a confirm | doing | 2026-11-26 | Built and tested, not yet looked at in a browser (none in the session): `pick` never sends (D-049), "Tamam" with an Enter cap and `Enter` send or go on, a ranking's targets in one wrapping row with the named ones first and the rest muted, drag by pointer (`reorder.ts`) and `←` `→` on a focused target (`move` event, `handle` flag reused), keys per task count the confirm, and the `multi_slider` Enter now takes the focus to the next row. Left: try `ranking` and `best_worst` on `/dev/forms` by mouse drag, touch (375 by 812) and keyboard (Tab to a named target, `←` `→`), wrapped rows, then mark done |
 to Phase 1b's reviewer side (D-046).
 
 ## Human steps
@@ -192,6 +205,32 @@ to Phase 1b's reviewer side (D-046).
 
 ## Follow-ups
 
+- **Ranking drag across wrapped rows is geometry-only (`P2-16`).** `dropAt` reads wrapped rows but was only tested with numbers; try dragging between lines at 375 px. A drag does not auto-scroll the answer panel.
+- **Tone triangle is local to the desk (`P2-14`).** `ToneMark` in `packages/forms/src/desk/questions.tsx` draws the triangle; `packages/ui` has none. If another screen needs it, move it to `packages/ui` with a `/dev/ui` entry.
+
+- **Graded answers stored before `P2-13` are by screen side.** `ab_graded` values submitted with a flipped pair before this change were stored as pressed, so they credit the other item. Nothing in SQL or the results mirrors by `presented` (checked: only `0026_quality` reads `presented`, for side bias on choices), so insights over old `ab_graded` data need the value mirrored where `presented = 'ba'`, or the data left out. Decide with the team; no migration was written.
+- **`multi_ref` crash on `/dev/forms` did not reproduce (`P2-13`).** `MediaStage` only renders `WipeView` with a reference and is keyed by task; the likeliest cause is a stale hot-reload while `WipeView`'s props changed in `P2-12`. `WipeView` now falls back to a plain picture. If it comes back with a fresh `pnpm dev`, note the steps.
+- **A database test fails on this laptop, untouched by `P2-09`.** `packages/db` `migrations/__tests__/0004_datasets.test.ts` ("a connection in use") gets `unavailable` where it expects `in_use` from `saveConnection`; `pnpm check` stops there. Look at it before the next database task.
+
+- **A click on a locked score-per-item card flashes the lock, though the digit key that moves to an item does not.** `P2-10`
+  treats every click on an item as an answer (it is held by the view lock). Say if moving to an item should stay free.
+
+- **Before/after: check by eye (`P2-12`).** Written without a browser: (a) the handle's strip (24 px, 44 px on touch) sits over the image's middle and swallows clicks there, so a click on the divider never chooses; (b) with the wipe on, the magnifier's rectangle is drawn over the item's own fit, which differs from the reference's where the two pictures have different shapes; (c) the reference's thumbnail in the strip is named "Referans" and the strip appears for a task with no inputs; (d) the toggle floats at the stage's top right beside "Büyüteç" and can cover the "Sonra" caption of a lone card.
+- **Magnifier: check by eye (`P2-11`).** Written without a browser: (a) the lens is `position: fixed` inside the stage, which an ancestor with a transform or containment would break (it measures where the window's corner really is and corrects, but look); (b) the toggle floats at the stage's top right and can cover the corner of a lone image; (c) a video has no zoom now (`Z` does nothing without an image); say if videos should get one.
+
+- **The editor's preview starts over at every change of the form.** The desk restarts when its form changes (`packages/forms`, `Desk`), so typing a question's words sends the preview back to its first task. Keep the place when only words change, if it gets in the way.
+
+- **"Reviewer" is still the word outside the study, results and dataset pages.** The glossary now says Hakem; `login`, `console`, `reviewer`, `panels` and `ops` still say Reviewer (the consent text too, which waits for the legal text). The word Çalışma stays until the team decides on Test.
+
+- **Project overview drift.** The README still places the reviewer home and ops in the future, and both the README
+  and the architecture overview still place public tests on the share origin. The current routes are `/r`, `/ops`
+  and `/t/<token>` in `apps/web` (D-046). The follow-ups on the account theme selector and Git initialization also
+  predate the code and repository state.
+
+- **`conventions.md` says `forms` ships catalogs of its own.** It does not: the desk's words come from the app's `desk`
+  catalog through `DeskLabels` (`apps/web/lib/useDeskLabels.ts`; "Text and i18n", the sentence on a package with text of
+  its own). `packages/forms/AGENTS.md` states it as built; the sentence in `conventions.md` is out of date.
+
 - **The seed has text only; real media for the team is not shared yet.** `pnpm local:seed` uses `samples/`, so a screen
   that shows an image or a video has nothing to show on a fresh laptop. The way to give the team real media is a manifest
   made from an export, kept outside the repository and passed to a `--manifest` option of the seed (the bucket from
@@ -209,6 +248,36 @@ to Phase 1b's reviewer side (D-046).
 - **Toasts cover the reviewer app's tab bar on a phone.** A toast sits at the bottom of the screen, over the three places, until it goes. Lift it above the bar in the reviewer frame if it gets in the way (`P1B-02`).
 
 Problems noticed while doing something else. Add a line; do not fix them inside an unrelated task.
+
+- **To discuss after D-050 (2026-11-28).** Choosing specific members as a study's audience (the user's note: "kitle
+  mantığı spesifik üyeler üzerine olacak"); removing the hidden presets for good (needs the user's approval); whether
+  the tags companion ("Etiket sorusu ekle" under "Detaylar") stays now that the `tags` preset is hidden; `ref_closer` is
+  now named "Önce / Sonra", the same words as the desk's wipe toggle.
+- **Three test suites fail on Windows, before and after D-050.** `packages/ui`'s colour-discipline test compares paths
+  with `/` and so flags its own token files under `\`; `packages/db`'s scratch Postgres does not start
+  (`unix_socket_directories=''` reaches Postgres 18 with its quotes: "could not create lock file ''/.s.PGSQL..."), even
+  with `HAKEMLI_PG_BIN` set; `tools/cli`'s `main.test.ts` expects Unix file modes (0o755). None of the three touches
+  what D-050 changed; `pnpm check` stops at the first.
+- **Pages feel slow in development (measured 2026-11-24, one laptop, one run each).** Time to first byte over ten
+  console pages: production (`next build` 1 min 45 s, then `next start`) 37 to 103 ms; turbopack dev 0.37 to 0.60 s on
+  a revisit, about 2 s the first time a route is visited, 2 to 4.5 s after a restart (15.5 keeps no cache that helps),
+  and 11 to 15 s for the very first request after a start (`/`, middleware and layout); webpack dev 5 to 15 s on a
+  first visit, 3.9 to 6.8 s on every return after about a minute (it drops idle pages and compiles them again), 0.45 to
+  1.6 s only for requests a few seconds apart. Production carries the same middleware, session check and data calls
+  in about 50 ms, so the database and the page code are not the slow part: development mode is. Memory: production
+  134 MB, turbopack dev 0.9 GB fresh and 1.8 GB after hours. A turbopack server left running for hours was the
+  slowest case in daily use: 1.0 to 1.6 s on pages it had already compiled, against 0.37 to 0.60 s on a fresh one
+  (one run); a restart costs 11 to 15 s once and is worth it. Use production (`pnpm --filter @hakemli/web build`, then
+  `start`) for clicking through the product and for judging the desk's speed; keep turbopack for editing. Not tried: a
+  Windows Defender exclusion for the repository and `.next` (needs an administrator), and Node 22 (`.nvmrc`; this
+  machine runs 24).
+- **A stray lockfile makes Next treat the home folder as the workspace root.** `C:\Users\arsla\package-lock.json`
+  (empty, from February) is picked over the repository's, and every start prints the warning. Setting
+  `outputFileTracingRoot` and `turbopack.root` to the repository was tried and changed no timing, so it is not the
+  cause of the slowness; deleting that file or setting the two options silences the warning.
+- **`.claude/launch.json` entries do not start from the desktop app on Windows.** `runtimeExecutable: "sh"` answers
+  "Command not found: sh". A `pnpm` entry (`runtimeArgs: ["--filter", "@hakemli/web", "dev"]`) starts fine; it was
+  added as `web-pnpm` beside the `sh` entries, which were left as they were.
 
 - **Connector against a real bucket.** `connector.local.test.ts` has not been run: it needs an SSO login and
   `HAKEMLI_LOCAL_BUCKET`, `HAKEMLI_LOCAL_REGION`, `HAKEMLI_LOCAL_PREFIX`, `HAKEMLI_AWS_SSO_PROFILE` (and
@@ -316,10 +385,58 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-11-28: D-050, on branch `feat/study-pages-ux`. The study editor is three layers (name and data, form, who
+  answers) with the preview and summary last (time first); seven presets offered (`OFFERED_PRESETS`), the rest hidden;
+  `suggestForm` ranks three variants that share cases and never suggests a hidden preset; questions folded under
+  "Detaylar", no comment added there, scales five points; mode, answers per task, groups and seed off the page; the spec
+  JSON gone from the console (copy, paste, the definition tab). The connection page is a sequence of steps ("Yaptım,
+  devam", `apps/web/lib/connectionSteps.ts`), then the check with a link back to the failing step, then a file preview;
+  its words shortened; every setup step, the role address too, can be marked done, since a laptop on SSO needs no
+  role (`engineering/setup.md` and the agent skill updated). Tests: core 674, web 202 (12 new), forms, share,
+  connectors, tools green. In the browser on the
+  local stack (`deneme`, 3-variant manifest) at desktop dark and 375 px light: layers, suggestion, tiles, details,
+  summary, a draft on a hidden preset, the definition tab, every connection step (a role address saved and removed
+  again to see the check step). The local stack needed `pnpm local:migrate` first (0020 to 0026 were missing).
+  The `sh` entries of `.claude/launch.json` do not start on Windows; a local `web-pnpm` entry (not committed) did. Later the same day: the editor's summary no
+  longer shows a panel study's reward (still saved), and the line under the preview ("Tuşları denemek...", "İlk 12
+  görev.") is gone. Fixed: a panel or link study could never be published from the editor (since
+  `P1B-05`: the page compared its bare spec with the one sent to the database, which carries the panel terms, so it
+  was always "behind"); checked in the browser for team, panel and link.
+- 2026-11-26: Fixed the `multi_ref` and `ref_rating` crash on `/dev/forms`: `WipeView` read `event.currentTarget` inside a state updater that ran after the event (null by then); the size is now read in the `onLoad` handler. Not caught by tests (static render, no image load).
+
+- 2026-11-26: desk follow-ups (decisions of the day): `ab_criteria` answers every criterion in its own A, Eşit, B row and the cards choose nothing (`cardsChoose`, `criteriaRows`); `Enter` on a required half-named ranking or best-worst shows `missing` and stays; the magnifier is off by default while the wipe shows (`magnifierWipe`). Tests added; browser check still to do.
+- 2026-11-26: `P2-14` built (browser check still to do): choice buttons by content width, joined scale bar, graded pair as seven squares, foot bars as the A/B radios, two-column centred flow for several questions; new labels `selected` and `equal`.
+- 2026-11-26: `P2-15` built (browser check still to do): slider number field and `−` / `+` buttons, also per row of a score per item; new labels `decrease`, `increase`.
+- 2026-11-26: `P2-13` built (browser check still to do): `ab_graded` stored mirrored in a flipped pair, lock bar as a CSS animation, magnifier on by default, `classify` words "Kullanılabilir / Düzeltilmeli / Kullanılamaz", `WipeView` safe without a reference.
+- 2026-11-26: `P2-12` built (browser check still to do): an "Önce/Sonra" wipe for edits (image reference and image items), remembered, one divider for all cards, a slider handle whose `←` `→` answer nothing (`handle` in core's `keyToAction`).
+- 2026-11-26: `P2-11` built (browser check still to do): a magnifier (lens, same-spot rectangles, wheel zoom and size,
+  `Z` and a toggle) replaces click zoom, remembered in `localStorage`; touch gets an expand button instead.
+
+- 2026-11-26: `P2-10` built (browser check still to do): a click on an item answers as its key does (`clickItem`), foot
+  bars on the cards, an image's whole card a target on a wide desk, click-to-zoom gone.
+
+- 2026-11-26: `P2-09` built (browser check still to do): the inputs and fields in a strip above the stage, the view lock
+  counted down on the answer targets, a confirmation with undo in the header, the rate badge in the stage's corner.
+
+- 2026-11-26: `P2-16` built (browser check still to do): ranking and best-worst confirmed by "Tamam"/`Enter`, ranking targets reorderable by drag and `←` `→`.
+- 2026-11-26: D-049 and the second desk UX round `P2-13` to `P2-16` planned (graded pair mirrored, answer look, typed slider, reorderable ranking with a confirm).
+- 2026-11-26: D-048 and the desk UX pass `P2-09` to `P2-12` planned: prompt strip on top, countdown on the answers,
+  click an item to choose it, a magnifier, a before/after slider; display settings in `localStorage`.
+
+- 2026-11-26: Reviewed the current project structure and phase status; recorded outdated overview references above.
+
+- 2026-11-26: An `AGENTS.md` (and a `CLAUDE.md` importing it) in `apps/web`, `packages/core`, `packages/db`,
+  `packages/forms` and `packages/ui`: the gate tests, the traps and the places a change reaches, as of this date. The
+  root `AGENTS.md` points at them and asks that a change keeps them true.
+
 - 2026-11-25: `pnpm local:seed`: the same made-up data on every laptop (organization `demo`: studies in every state and
   audience, a panel of twenty reviewers, results by age and gender, earnings, flags, panel requests), through the
   apps' own functions. Setup: `engineering/setup.md`, "The same data on every laptop".
 
+- 2026-11-24: The study editor: each choice a card, the form picker by how many items a task shows, the desk preview in the panel beside the form, the desk laid out by its own width rather than the window's (it keeps the last whole form while a field is half typed), JSON paste on drafts too, a floating preview button on a phone; explanatory leads removed from the results page.
+- 2026-11-24: D-047. A published study opens on its results under one header (answers so far, the one action, the rest small); its definition is a tab; the console's breakdown reads against an "All answers" row like the shared report.
+- 2026-11-24: The shared report reads against the whole: an "All answers" row atop a breakdown, the difference header names its unit, a small group's tag sits by its value, a titled block per part, one line per question on top.
+- 2026-11-24: Turkish UI words on the study, results, dataset and report pages: Çıktı, Sürüm, Veri seçimi, Gruplama, Genele göre fark, hata payı, Hakem, Cevap, JSON olarak kopyala/yapıştır; glossary updated.
 - 2026-11-24: `P1B-04` done. Quality flags (too fast, same side) that hold an earning back, our staff's `/ops`; migration `0026`.
 - 2026-11-24: `P1B-12` done. Public links answered with or without an account, kept apart and never paid; migration `0025`.
 - 2026-11-24: `P1B-11` done. Results by age, gender, province, education, occupation and participant, in groups of five or more; migration `0024`.
@@ -330,10 +447,19 @@ Newest first. One line per finished task or decision.
 - 2026-11-24: D-046: the reviewer side of Phase 1b is built before the company: open reviewer accounts, consent,
   panels, earnings (record only), segments of five or more in results, public links answered without an account.
   Phase 1b detailed in `implementation-plan.md` (`P1B-01` to `P1B-13`).
+- 2026-11-24: Timed the console three ways (webpack dev, turbopack dev, production build and start); production
+  answers about 10 times faster than turbopack on a revisit and 30 to 100 times on a first visit, and the stray
+  home-folder lockfile is not the cause. No code changed; numbers and follow-ups under "Follow-ups".
 - 2026-11-23: D-045: the analysis theme (after artificialanalysis.ai): white and black with hairlines, serif titles,
   pills, one violet marker, six data colours, `Card`, `Badge`, `SectionTitle`; a person's own theme in the account
   menu. On branch `design/analysis-theme`. The logo: a black pill with three frames and the name, chosen from twelve
   MarketingX vector concepts (`docs/design/logos/`).
+- 2026-11-23: A second made-up manifest, `samples/urun-aciklamalari.jsonl` (12 cases x `model-a`/`model-b`/`model-c`,
+  inline text only). Read with the upload's own reader: 36 items, no problems; core's planner makes 12 tasks for an A/B
+  and for a set of three. Imported through the console on the local stack (Bilgisayarımda): 36 lines, 36 added, none
+  rejected; 12 items per variant; field types confirmed. The local organization `deneme` now holds the connection
+  "Örnek", the dataset "Ürün açıklamaları" and a draft A/B study on it (`ab_tie`, `model-a` against `model-b`, 12
+  tasks, about 6 minutes; the editor warns that `model-c`'s 12 items are not compared). Not published.
 - 2026-11-16: `P2-08` done. The `hakemli` command line, the blind-copy plan and the agent skill. The part of Phase 2
   that needs no company is done.
 - 2026-11-16: `P2-07` done. Organization keys (D-044, approved): checked in the database, acting as a member of their

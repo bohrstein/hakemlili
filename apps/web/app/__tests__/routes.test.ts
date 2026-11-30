@@ -97,7 +97,9 @@ const CONSOLE_PAGES: Record<string, { min: 'viewer' | 'editor' | 'admin' | 'owne
   // A panel's people are codes to everyone (D-046); editors make panels and codes, as the database says.
   'c/[org]/panel': { min: 'viewer' },
   'c/[org]/panel/[id]': { min: 'viewer' },
-  'c/[org]/studies/[id]/results': { min: 'viewer' },
+  // A study opens on its results; the old address only redirects there.
+  'c/[org]/studies/[id]/results': { min: 'redirect' },
+  'c/[org]/studies/[id]/details': { min: 'viewer' },
 };
 
 function pageFiles(dir: string): string[] {

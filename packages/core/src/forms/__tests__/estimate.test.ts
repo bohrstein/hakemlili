@@ -75,14 +75,14 @@ describe('a set\'s time', () => {
 });
 
 describe('a ranking and a best-worst', () => {
-  it('take a key less than the items to rank, and two for the two ends, the last one sending', () => {
-    expect(keysPerTask(presetForm('ranking', { locale: 'tr', size: 3 }))).toBe(2);
-    expect(keysPerTask(presetForm('ranking', { locale: 'tr', size: 8 }))).toBe(7);
-    expect(keysPerTask(presetForm('best_worst', { locale: 'tr', size: 3 }))).toBe(2);
-    expect(keysPerTask(presetForm('best_worst', { locale: 'tr', size: 8 }))).toBe(2);
-    // With a comment after it, the ranking no longer sends: one key more.
+  it('take a key less than the items to rank, and two for the two ends, then the Enter that confirms (D-049)', () => {
+    expect(keysPerTask(presetForm('ranking', { locale: 'tr', size: 3 }))).toBe(3);
+    expect(keysPerTask(presetForm('ranking', { locale: 'tr', size: 8 }))).toBe(8);
+    expect(keysPerTask(presetForm('best_worst', { locale: 'tr', size: 3 }))).toBe(3);
+    expect(keysPerTask(presetForm('best_worst', { locale: 'tr', size: 8 }))).toBe(3);
+    // With a comment after it, the Enter goes on to the comment and the comment's own send is one key more.
     const withComment = presetForm('ranking', { locale: 'tr', size: 4 });
-    expect(keysPerTask({ ...withComment, questions: [...withComment.questions, companion('comment', 'tr')] })).toBe(4);
+    expect(keysPerTask({ ...withComment, questions: [...withComment.questions, companion('comment', 'tr')] })).toBe(5);
   });
 
   it('cost more the more items there are, a ranking more than its two ends', () => {

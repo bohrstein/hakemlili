@@ -111,11 +111,9 @@ export function PreviewPanel({
               >
                 {!full && <Desk form={form} tasks={tasks} labels={labels} mode="preview" keyboard={active} />}
               </div>
+              {/* No standing hint under the desk (the user's call, 2026-11-28); only while it holds the keyboard, how to leave. */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[0.8125rem] text-muted">
-                  <span className="hidden lg:inline">{active ? t('listening') : t('clickToTry')} </span>
-                  {t('count', { count: tasks.length })}
-                </p>
+                <p className="text-[0.8125rem] text-muted">{active && <span className="hidden lg:inline">{t('listening')}</span>}</p>
                 <Button size="sm" kbd={fullKey} onClick={() => onFull(true)}>
                   {t('fullScreen')}
                 </Button>

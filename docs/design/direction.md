@@ -42,7 +42,7 @@ paper console.
 | Interface | Geist | Everything else, at 14 px; tables at 13 px; large figures |
 | Data | Geist Mono | Numbers in tables, money, timecodes, key caps |
 
-A result is set as one very large figure with a plain sentence beside it ("%61,2", "model-a tercih edildi").
+A result is set as one very large figure with a plain sentence beside it ("%61,2", "model-a daha çok seçildi").
 That figure is the signature of a results page; there is one per view.
 
 ## Shape and depth
@@ -117,9 +117,11 @@ sample data.
 - Input outlines are lighter in the pictures than in the build. The build keeps 3:1 so a field can be found without
   its label.
 - The new study (`web-3-new-study.jpg`) differs on purpose (`P1A-07`, D-032): the name is a field of its own; the forms
-  are fourteen tiles grouped by "two items side by side" and "one item"; the desk preview is a section under the form,
-  not thumbnails; the audience shows only the internal team (panel and link are later phases); publishing has no
-  `Enter` key and asks once in a dialog.
+  are tiles behind a switch of how many items a task shows (one, two side by side, several), one layout at a time;
+  each choice is a card of its own with its square; the desk preview sits in the panel beside them, above the
+  summary, and a phone opens it full screen from a floating button. The desk is laid out by its own width (container
+  queries, not the window's), so a preview in a narrow panel shows what that width will look like; publishing has no `Enter` key and asks once in a
+  dialog. Still no wizard and no step numbers (user feedback, 2026-11-24).
 
 ## How the pictures were made
 

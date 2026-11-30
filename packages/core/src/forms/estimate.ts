@@ -64,10 +64,11 @@ function keysFor(question: Question, size: number): number {
   if (!question.required) return 0;
   switch (question.type) {
     case 'rank':
-      // The last place is whoever is left, so a ranking of N takes N - 1 keys.
-      return Math.max(itemsNamed(question, size) - 1, 1);
+      // The last place is whoever is left, so a ranking of N takes N - 1 keys, then Enter confirms (D-049).
+      return Math.max(itemsNamed(question, size) - 1, 1) + 1;
     case 'best_worst':
-      return itemsNamed(question, size);
+      // The two ends, then Enter confirms (D-049).
+      return itemsNamed(question, size) + 1;
     case 'multi_slider':
       // Per item: an arrow puts its score at the middle, Enter goes to the next one; the last Enter is the submit.
       return 2 * size - 1;
@@ -86,7 +87,8 @@ function keysFor(question: Question, size: number): number {
 
 /**
  * Keys per task: the presses of the fastest complete answer, typing not counted. The answer to the last question
- * submits when it is a required choice, scale, ranking or best-worst (rules 2 and 3); otherwise one more key submits.
+ * submits when it is a required choice or scale (rules 2 and 3); a ranking's or a best-worst's last key is the Enter that
+ * confirms it (counted with the question), and it submits when it is last; otherwise one more key submits.
  */
 export function keysPerTask(form: FormDefinition): number {
   const answers = form.questions.reduce((sum, question) => sum + keysFor(question, form.size ?? SET_SIZES.min), 0);

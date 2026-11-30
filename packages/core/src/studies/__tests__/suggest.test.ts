@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { OFFERED_PRESETS, PRESETS, isOffered } from '../../forms/presets';
+import { PRESET_KEYS } from '../../forms/schema';
 import { suggestForm, suggestedPair, suggestedSet } from '../suggest';
 
 const v = (variant: string, items: number) => ({ variant, items });
@@ -36,9 +38,50 @@ describe('suggestForm', () => {
     expect(suggestForm({ variants: [v('model-a', 2)], sharedCases: 5, roles: [] }).layout).toBe('single');
   });
 
-  it('rates single items against a reference, or plainly', () => {
-    expect(suggestForm({ variants: [], sharedCases: null, roles: ['prompt', 'reference'] })).toEqual({ preset: 'ref_rating', layout: 'single', reason: 'reference' });
+  it('rates single items plainly, with or without a reference (D-050: the reference rating is not offered)', () => {
+    expect(suggestForm({ variants: [], sharedCases: null, roles: ['prompt', 'reference'] })).toEqual({ preset: 'rating', layout: 'single', reason: 'plain' });
     expect(suggestForm({ variants: [], sharedCases: null, roles: [] })).toEqual({ preset: 'rating', layout: 'single', reason: 'plain' });
+  });
+
+  it('ranks three variants that share cases, the three with the most items', () => {
+    const variants = [v('model-d', 4), v('model-c', 12), v('model-a', 12), v('model-b', 12)];
+    expect(suggestForm({ variants, sharedCases: 12, setCases: 12, roles: [] })).toEqual({
+      preset: 'ranking',
+      layout: 'set',
+      pairing: { compare: ['model-a', 'model-b', 'model-c'] },
+      reason: 'shared_set',
+    });
+    // A set wins over a reference pair: the third variant would otherwise be left out.
+    expect(suggestForm({ variants, sharedCases: 12, setCases: 12, roles: ['reference'] }).preset).toBe('ranking');
+  });
+
+  it('falls back to a pair when the three share no case, and never ranks two', () => {
+    const three = [v('model-a', 12), v('model-b', 12), v('model-c', 3)];
+    expect(suggestForm({ variants: three, sharedCases: 12, setCases: 0, roles: [] })).toMatchObject({ preset: 'ab_tie', layout: 'pair' });
+    expect(suggestForm({ variants: three, sharedCases: 12, setCases: null, roles: [] })).toMatchObject({ preset: 'ab_tie', layout: 'pair' });
+    expect(suggestForm({ variants: three, sharedCases: 12, roles: [] })).toMatchObject({ preset: 'ab_tie', layout: 'pair' });
+    expect(suggestForm({ variants: [v('model-a', 2), v('model-b', 2)], sharedCases: 2, setCases: 2, roles: [] })).toMatchObject({ layout: 'pair' });
+  });
+
+  it('only ever suggests a preset the editor offers', () => {
+    const profiles = [
+      { variants: [], sharedCases: null, roles: [] },
+      { variants: [], sharedCases: null, roles: ['reference'] },
+      { variants: [v('model-a', 2), v('model-b', 2)], sharedCases: 2, roles: [] },
+      { variants: [v('model-a', 2), v('model-b', 2)], sharedCases: 2, roles: ['reference'] },
+      { variants: [v('model-a', 2), v('model-b', 2), v('model-c', 2)], sharedCases: 2, setCases: 2, roles: [] },
+    ];
+    for (const profile of profiles) expect(isOffered(suggestForm(profile).preset)).toBe(true);
+  });
+});
+
+describe('OFFERED_PRESETS', () => {
+  it('offers seven presets, each a real one, and a form for every layout', () => {
+    expect(OFFERED_PRESETS).toHaveLength(7);
+    for (const key of OFFERED_PRESETS) expect(PRESET_KEYS).toContain(key);
+    for (const layout of ['single', 'pair', 'set'] as const) expect(OFFERED_PRESETS.some((key) => PRESETS[key].layouts.includes(layout))).toBe(true);
+    expect(isOffered('slider')).toBe(false);
+    expect(isOffered('comment')).toBe(false);
   });
 });
 

@@ -10,12 +10,14 @@
  */
 export type { Icon } from '@phosphor-icons/react';
 export { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
+export { ArrowsOutIcon } from '@phosphor-icons/react/dist/csr/ArrowsOut';
 export { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
 export { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
 export { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
 export { DownloadSimpleIcon } from '@phosphor-icons/react/dist/csr/DownloadSimple';
 export { InfoIcon } from '@phosphor-icons/react/dist/csr/Info';
 export { ListChecksIcon } from '@phosphor-icons/react/dist/csr/ListChecks';
+export { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 export { PauseIcon } from '@phosphor-icons/react/dist/csr/Pause';
 export { PlayIcon } from '@phosphor-icons/react/dist/csr/Play';
 export { SpeakerHighIcon } from '@phosphor-icons/react/dist/csr/SpeakerHigh';

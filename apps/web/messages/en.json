@@ -322,8 +322,7 @@
       "edit": "Edit",
       "check": {
         "title": "Check",
-        "lead": "Tries, in order: assuming the role, listing the folder, reading a file, a signed link, CORS, the file type and a range request.",
-        "leadGcs": "Tries, in order: our reader account, the marker file, listing the folder, reading a file, a signed link, CORS, the file type and a range request.",
+        "lead": "Tries the whole setup. If a step fails, you see why and how to fix it here.",
         "run": "Check the connection",
         "never": "Not checked yet.",
         "at": "Last check {when}",
@@ -356,66 +355,66 @@
       "failures": {
         "trust_or_external_id": {
           "title": "The role could not be assumed",
-          "fix": "The role's trust policy must name Hakemli's role and the external id on this page exactly."
+          "fix": "The role’s trust policy must name Hakemli’s role and this page’s external id. Run the role command again."
         },
         "credentials_unavailable": {
-          "title": "No credentials",
-          "fix": "The role address may be missing or wrong. Check it and try again."
+          "title": "The role address is missing or wrong",
+          "fix": "Enter and save the address the role command printed."
         },
         "ownership_missing": {
           "title": "The marker file is missing",
-          "fix": "Put the marker file in the folder with the second command below. It shows that the bucket's owner made this connection."
+          "fix": "Run the marker command to put the file in the folder."
         },
         "wrong_region": {
           "title": "The bucket is in another region",
-          "fix": "Edit the connection and choose the bucket's region."
+          "fix": "Edit the connection and choose the bucket’s region."
         },
         "list_denied": {
           "title": "The folder could not be listed",
-          "fix": "The role needs s3:ListBucket for this folder. Check the folder name too."
+          "fix": "The role may not list this folder, or the folder name is wrong. Check the name and run the role command again."
         },
         "prefix_empty": {
           "title": "The folder is empty",
-          "fix": "The folder needs at least one file. Check the folder name."
+          "fix": "Put at least one file in the folder or correct its name."
         },
         "get_denied": {
           "title": "A file could not be read",
-          "fix": "The role needs s3:GetObject. If the files are encrypted with your own KMS key, fill in the template's KMS parameter."
+          "fix": "The role may not read files. If they are encrypted with your own KMS key, fill in the template’s KMS field."
         },
         "link_blocked": {
           "title": "The signed link did not open",
-          "fix": "A bucket policy, a network rule or encryption blocks reading from outside."
+          "fix": "A bucket policy, network rule or encryption blocks reading from outside. Loosen that rule."
         },
         "cors_missing": {
           "title": "The CORS rule is missing",
-          "fix": "Run the CORS command below. Images and video still open; text and waveforms need it."
+          "fix": "Run the CORS command. Text and audio waveforms do not open without it."
         },
         "content_type_wrong": {
           "title": "Wrong file type",
-          "fix": "The files were stored with a generic type. Uploads must set the right Content-Type."
+          "fix": "The files were uploaded with a generic type. Give the right Content-Type when uploading."
         },
         "range_unsupported": {
           "title": "Range requests are not supported",
-          "fix": "Needed to skip ahead in a video. A proxy in front of the bucket may be removing the Range header."
+          "fix": "Needed to seek in a video. A proxy in front of the bucket must not drop the Range header."
         },
         "upstream_failed": {
           "title": "The storage service did not answer",
           "fix": "Try again in a moment."
         },
         "not_configured": {
-          "title": "Bucket access is not set up on Hakemli's side",
-          "fix": "Nothing for you to do. Run the check again once it is set up."
+          "title": "Hakemli’s side is not set up",
+          "fix": "Nothing for you to do. Check again once it is set up."
         }
       },
       "failuresGcs": {
-        "credentials_unavailable": "Hakemli's reader account could not be reached. Try again later; if it keeps failing, Hakemli's side needs a look.",
-        "list_denied": "Our reader account needs Storage Object Viewer on the bucket (storage.objects.list). Check the folder name too.",
-        "get_denied": "Our reader account needs Storage Object Viewer on the bucket. If the files are encrypted with your own key, it must be allowed to use that key too.",
-        "link_blocked": "A bucket rule, VPC Service Controls or encryption blocks reading from outside."
+        "credentials_unavailable": "Hakemli’s reader account could not be reached. Try again in a moment; tell Hakemli if it lasts.",
+        "list_denied": "Our reader account may not read the bucket, or the folder name is wrong. Run the grant command again.",
+        "get_denied": "Our reader account could not read a file. If files are encrypted with your own key, let the account use that key.",
+        "link_blocked": "A bucket rule, VPC Service Controls or encryption blocks reading from outside. Loosen that rule."
       },
       "preview": {
         "title": "Preview a file",
-        "lead": "Enter the full path of a file in the folder.",
+        "lead": "Type the path of a file in the folder.",
         "key": "File path",
         "show": "Show",
         "unsupported": "This kind of file cannot be shown here.",
@@ -425,40 +424,36 @@
       },
       "setup": {
         "title": "Setup on the customer's side",
-        "lead": "A developer with IAM rights does these steps in the AWS account that holds the bucket.",
+        "lead": "Someone with IAM rights in the bucket’s AWS account does these steps. Press “Done, continue” after each one.",
         "externalId": "External id",
         "copy": "Copy",
         "role": {
           "title": "Create the read-only role",
-          "body": "Download the template and deploy it with this command. The role can read only this folder, and only Hakemli can assume it, with this external id.",
+          "body": "Download the template and run the command. The role reads this folder only.",
           "download": "Download the template",
           "brokerMissing": "Hakemli's role address is not set in this environment; the placeholder in the command must be filled in before deploying."
         },
         "cors": {
           "title": "Add the CORS rule",
-          "body": "Save the rule as {file} and run the command. The command replaces the bucket's existing CORS rules; merge them first if there are any."
+          "body": "Save the rule as {file} and run the command. Merge it first if the bucket has other CORS rules."
         },
         "roleArn": {
           "title": "Enter the role address",
-          "body": "When the setup is done, paste the address this command prints.",
+          "body": "Paste the address the command prints below and save it.",
           "label": "Role ARN",
           "save": "Save"
         }
       },
       "setupGcs": {
-        "lead": "A developer with rights on the bucket does these steps in the Google Cloud project that holds it.",
+        "lead": "Someone with rights in the bucket’s Google Cloud project does these steps. Press “Done, continue” after each one.",
         "grant": {
-          "title": "Let Hakemli's reader account read the bucket",
-          "body": "This gives our reader account Storage Object Viewer on the bucket: it can list and read objects, nothing else.",
+          "title": "Grant read access",
+          "body": "Run the command. Hakemli’s reader account can only read the bucket.",
           "readerMissing": "Hakemli's reader account is not set in this environment; the placeholder in the command must be filled in before running it."
         },
         "marker": {
           "title": "Create the marker file",
-          "body": "An empty file named after this connection's external id, in its folder. Hakemli reads nothing from the bucket until it is there, so nobody else can connect your bucket by typing its name."
-        },
-        "cors": {
-          "title": "Add the CORS rule",
-          "body": "Save the rule as {file} and run the command. The command replaces the bucket's existing CORS rules; merge them first if there are any."
+          "body": "Run the command. This empty file shows the bucket is yours."
         }
       },
       "remove": {
@@ -473,6 +468,14 @@
         "removed": "{name} was removed",
         "copied": "Copied",
         "checked": "Check finished"
+      },
+      "steps": {
+        "done": "Done, continue",
+        "locked": "Finish the step before",
+        "show": "Show",
+        "hide": "Hide",
+        "doneState": "Done",
+        "goTo": "Back to “{step}”"
       }
     },
     "inUse": "A dataset or a file of one uses this connection. Its name and role can change; its bucket, region and folder cannot, and it cannot be removed."
@@ -801,7 +804,14 @@
       "next": "Next",
       "audible": "The side you hear",
       "onlyHere": "Only on this side",
-      "position": "{index} / {total}"
+      "position": "{index} / {total}",
+      "magnifier": "Magnifier",
+      "magnifierHint": "Wheel: zoom · Shift+wheel: size",
+      "expand": "Open full screen: {place}",
+      "beforeAfter": "Before/After",
+      "before": "Before",
+      "after": "After",
+      "wipeHandle": "Before and after comparison"
     },
     "progress": "{index} / {total}",
     "preview": "Preview: nothing is saved",
@@ -809,6 +819,14 @@
     "submit": "Submit",
     "undo": "Undo",
     "locked": "Answers open in a moment; watch first.",
+    "seconds": "{seconds}s",
+    "unlocked": "Answers are open",
+    "pick": "Choose this",
+    "pickItem": "Choose this: {place}",
+    "selected": "Chosen",
+    "equal": "Equal",
+    "chosen": "{what} chosen",
+    "sent": "Sent",
     "optional": "Optional",
     "missing": "Needs an answer",
     "tagPlaceholder": "Type a tag and press Enter",
@@ -826,7 +844,7 @@
       "togglePlay": "Play, pause",
       "restart": "Play from the start",
       "mute": "Sound off, on",
-      "zoom": "Zoom",
+      "zoom": "Magnifier on, off",
       "undo": "Take back the last answer",
       "help": "This help",
       "escape": "Close, leave a field",
@@ -841,14 +859,17 @@
       "faster": "Faster",
       "enter": "Start typing",
       "submit": "Submit",
-      "rank": "Rank the items, the best first; the last one places itself",
-      "ends": "The first one pressed is the best, the second the worst",
+      "rank": "Rank the items, the best first; the last one places itself. Move a named item with ← →, confirm with Enter",
+      "ends": "The first one pressed is the best, the second the worst; confirm with Enter",
       "items": "Go to the item with that number",
       "nextItem": "Next item; after the last one, go on"
     },
     "place": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
     "nextNamed": "Next: {what}",
     "startOver": "Start over",
+    "confirm": "Done",
+    "decrease": "Decrease",
+    "increase": "Increase",
     "itemScore": "Score of item {place}",
     "item": "Item {place}"
   },
@@ -963,7 +984,7 @@
       },
       "rating": {
         "name": "Rating",
-        "hint": "A score from 1-5 or 1-7"
+        "hint": "A score from 1 to 5"
       },
       "rubric": {
         "name": "Rubric",
@@ -1002,7 +1023,7 @@
         "hint": "Score against the reference"
       },
       "ref_closer": {
-        "name": "Closer to the reference",
+        "name": "Before / After",
         "hint": "Which is closer to the reference"
       },
       "slider": {
@@ -1060,8 +1081,6 @@
     },
     "editor": {
       "titleNew": "New study",
-      "lead": "Choose the data, the form and the audience. The summary shows what they make, the preview the screen a reviewer will see.",
-      "draftLead": "Draft. Everything can change until it is published.",
       "back": "Studies",
       "copyName": "{name} (copy)",
       "duplicate": "Duplicate",
@@ -1070,8 +1089,7 @@
       "saved": "Draft saved.",
       "published": "Published: {tasks, plural, one {# task} other {# tasks}} ready.",
       "name": {
-        "label": "Study name",
-        "follows": "Suggested from the dataset and form. Type one and yours stays."
+        "label": "Study name"
       },
       "data": {
         "title": "Data",
@@ -1080,9 +1098,9 @@
         "slice": "Slice",
         "items": "{count, plural, =0 {no items} one {# item} other {# items}}",
         "all": "All items",
-        "allHint": "On publishing, the items of that moment are frozen as a slice named after the study.",
         "definition": "Selection in the spec",
-        "definitionHint": "The pasted spec's own selection. Frozen on publishing."
+        "definitionHint": "The spec's own selection. Frozen on publishing.",
+        "sliceHint": "Chooses a subset of the data."
       },
       "form": {
         "title": "Form",
@@ -1098,12 +1116,13 @@
         },
         "suggestedNote": "Suggested",
         "suggested": {
-          "shared": "{a} and {b} share {cases, plural, one {# case} other {# cases}}: {form} is suggested.",
-          "reference": "The items carry a reference input: {form} is suggested.",
-          "plain": "The items do not pair: {form} is suggested."
+          "set": "Suggestion: {variants} answered the same {cases, plural, one {# input} other {# inputs}}, so {form} is suggested.",
+          "shared": "Suggestion: {a} and {b} answered the same {cases, plural, one {# input} other {# inputs}}, so {form} is suggested.",
+          "plain": "Suggestion: the outputs do not match, so {form} is suggested."
         },
         "cost": "{keys, plural, one {# key} other {# keys}} per task · about {seconds} s",
-        "unreadable": "The spec's form cannot be read. Choose a preset above."
+        "unreadable": "The spec's form cannot be read. Choose a preset above.",
+        "details": "Details"
       },
       "questions": {
         "number": "Question {number}",
@@ -1129,7 +1148,6 @@
         "newCriterion": "Criterion {number}",
         "addCriterion": "Add criterion",
         "addTags": "Add tags question",
-        "addComment": "Add comment question",
         "remove": "Remove",
         "required": "Required",
         "optional": "Optional",
@@ -1175,21 +1193,12 @@
       },
       "preview": {
         "title": "Preview",
-        "aside": "Nothing is saved",
         "open": "Preview as reviewer"
       },
       "audience": {
         "title": "Audience",
         "internal": "Internal team",
         "internalHint": "The organization's members take tasks with their own accounts.",
-        "mode": "Response mode",
-        "independent": "Independent",
-        "shared": "Shared",
-        "independentHint": "Each reviewer answers each task once, without seeing others' answers.",
-        "sharedHint": "Each task has one decision; everyone sees it and may change it, and its history is kept.",
-        "responses": "Responses per task",
-        "responsesHint": "How many different people answer each task, 1 to 20.",
-        "responsesShared": "In shared mode each task has one decision.",
         "panel": "Panel",
         "panelHint": "The people of one of your panels answer. Answers are independent, with no groups.",
         "whichPanel": "Which panel",
@@ -1198,14 +1207,6 @@
         "noPanel": "To open it to a panel, first <link>create a panel</link>.",
         "link": "Link",
         "linkHint": "Anyone with the link answers, with or without an account. Nobody is paid; answers without an account are counted apart."
-      },
-      "advanced": {
-        "title": "Groups and order",
-        "grouping": "Deal tasks into groups",
-        "groupSize": "Tasks per group",
-        "groupSizeHint": "A reviewer takes a group whole. Groups differ in size by one task at most.",
-        "seed": "Seed",
-        "seedHint": "Decides the task order and the groups. The same seed gives the same order."
       },
       "summary": {
         "title": "Summary",
@@ -1217,8 +1218,7 @@
         "none": "–",
         "problems": "{count, plural, one {# problem} other {# problems}}",
         "warnings": "Worth knowing",
-        "reward": "Reward per task",
-        "rewardTotal": "Total reward"
+        "timeHint": "About {seconds} s per task"
       },
       "warnings": {
         "noTasks": "This selection makes no tasks. Change the data, the pairing or the form.",
@@ -1240,33 +1240,17 @@
         "body": "{tasks, plural, one {# task} other {# tasks}} will be made from {items, plural, one {# item} other {# items}} and the internal team can take them. After publishing the items and the form never change; to change them, duplicate the study.",
         "confirm": "Publish"
       },
-      "copy": {
-        "open": "Copy as spec"
-      },
-      "paste": {
-        "open": "Paste a spec",
-        "done": "Spec loaded. Check the summary for problems."
-      },
       "errors": {
         "invalid": "The spec breaks a rule or makes no task. See the problems in the summary.",
         "not_found": "The dataset or slice is gone. Reload the page.",
         "in_use": "This study is published and no longer changes. Duplicate it to change it.",
         "conflict": "Another study with the same name was saved at the same moment. Try again."
-      }
-    },
-    "spec": {
-      "copyTitle": "Study spec",
-      "copyBody": "Paste this text into a new study to set up the same study: the same items, form, pairing, audience and seed.",
-      "copy": "Copy",
-      "copied": "Spec copied.",
-      "pasteTitle": "Paste a spec",
-      "pasteBody": "Paste a spec copied from another study. The page fills with it; you can change it before saving.",
-      "pasteLabel": "Spec (JSON)",
-      "load": "Load",
-      "problems": {
-        "empty": "Paste a spec.",
-        "not_json": "This text is not JSON. Paste the spec as it was copied.",
-        "not_object": "A spec is one JSON object."
+      },
+      "layers": {
+        "basics": "Name and data",
+        "next": "Continue",
+        "toSummary": "Go to summary",
+        "problems": "{count, plural, one {# problem} other {# problems}}"
       }
     },
     "preview": {
@@ -1275,8 +1259,6 @@
       "failed": "The preview could not open. Try again in a moment.",
       "noData": "The dataset or slice was not found.",
       "noTasks": "This selection makes no tasks; there is nothing to preview.",
-      "count": "The first {count, plural, one {# task} other {# tasks}}.",
-      "clickToTry": "Click the preview to try its keys.",
       "listening": "The keyboard is in the preview. Click outside to leave.",
       "fullScreen": "Full screen",
       "close": "Close"
@@ -1291,7 +1273,6 @@
       "preview": "Preview as reviewer",
       "form": "Form",
       "fields": "Fields shown on the desk: {fields}",
-      "spec": "Study spec",
       "figures": "Study",
       "tasks": "Tasks",
       "groups": "Groups",
@@ -1307,8 +1288,6 @@
       "publishedAt": "Published",
       "closedAt": "Closed",
       "none": "–",
-      "draftNote": "Draft. Editing it needs the editor role.",
-      "frozenNote": "A published study's items and form never change. Duplicate it to change them; the copy is a draft with the same spec.",
       "done": {
         "paused": "Study paused. No new tasks are handed out; submitted responses stay.",
         "published": "Study resumed.",
@@ -1327,12 +1306,16 @@
       "reward": "Reward per task",
       "spent": "Earned",
       "spentOf": "{spent} of {planned}",
-      "linkAudience": "Link"
+      "linkAudience": "Link",
+      "progress": "{done} / {total} answers",
+      "progressLabel": "Answers in",
+      "links": "Open links ({count})",
+      "asked": "What reviewers are asked"
     },
     "tabs": {
       "label": "Study",
-      "overview": "Overview",
-      "results": "Results"
+      "results": "Results",
+      "details": "Definition"
     },
     "links": {
       "title": "Links",
@@ -1361,7 +1344,6 @@
   },
   "results": {
     "title": "Results",
-    "lead": "Every question, in the form's order. The breakdown and filters live in the address: whoever opens the link sees the same view.",
     "breakdown": "Breakdown",
     "none": "No breakdown",
     "dimensions": {
@@ -1405,10 +1387,12 @@
       "group": "Group",
       "n": "Responses",
       "value": "Value",
-      "difference": "Difference",
+      "difference": "Difference from overall",
       "actions": "Actions",
       "empty": "empty",
-      "mean": "Mean"
+      "mean": "Mean",
+      "differencePoints": "Difference from overall (points)",
+      "overall": "All answers"
     },
     "narrow": "Filter",
     "answers": "See the answers",
@@ -1418,7 +1402,6 @@
     },
     "drill": {
       "title": "Answers",
-      "lead": "The answers behind this number, in the study's order of tasks; who gave them shows in internal studies.",
       "limit": "Showing the first {shown} of {total} answers.",
       "reviewer": "Reviewer",
       "answer": "Answer",
@@ -1488,7 +1471,6 @@
     },
     "leads": {
       "title": "Differences that stand out",
-      "lead": "Each group's answers are set against the rest; differences with 30 answers or more on both sides whose interval leaves out zero, the largest first. These are places to look, not conclusions.",
       "none": "No difference stands out yet.",
       "loading": "Working out the differences…",
       "line": "{question}: {what} {value}, {rest} in the rest",
@@ -1509,7 +1491,8 @@
       "reviewer": "Reviewer",
       "anonymous": "Without an account"
     },
-    "segmentNote": "When looking by people’s details, groups of fewer than five people are not shown."
+    "segmentNote": "When looking by people’s details, groups of fewer than five people are not shown.",
+    "emptyTitle": "No answers yet"
   },
   "reports": {
     "title": "Reports",

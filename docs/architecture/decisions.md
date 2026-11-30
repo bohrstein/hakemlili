@@ -645,3 +645,57 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Changes:** D-010 (open registration before Phase 2), D-013 and D-022 (invite-only accounts: now for the console
   only), D-042 (segments and anonymous tests no longer wait), and the place of public tests in D-008.
 - **Approved:** by the user on 2026-11-24 (the plan and its four answers).
+
+## D-047 A published study opens on its results
+- **Decision:** `/c/[org]/studies/[id]` shows a published study's results; what the study is (figures, the questions,
+  the spec folded away) moves to `/[id]/details`, and `/[id]/results` redirects with its view. One header serves both:
+  name, status, form, dataset, audience, answers so far against the tasks times the answers per task (the first
+  question's count, the same query the results ask), the one action that matters (the desk for an internal study, the
+  links for a link study, else the preview) and the rest as small buttons. A link study's links open in a dialog.
+- **Why:** People open a study to see how it is going; the form and the spec took the first screen and were read rarely
+  (user feedback, 2026-11-24).
+- **Changes:** the overview of `P1A-07` and the tab of `P1A-11` (D-035).
+- **Approved:** by the user on 2026-11-24.
+
+## D-048 A click on an item chooses it
+- **Decision:** On the desk, where a choice picks between the items (a pair's `a`/`b`, a set's `best_of_n`), clicking
+  an item's card answers it, exactly as its key does: with one required question it submits and the next task opens.
+  Undo and a short confirmation take a wrong click back. A click no longer zooms an image; a magnifier (`Z` or a
+  toggle) does that. Display settings of the desk (magnifier, zoom, lens size, before/after) are kept in the browser's
+  `localStorage`, not on the server.
+- **Why:** Reviewers expect to click the output they prefer; the answers sat in a panel away from the items, and the
+  click zoomed instead (user feedback, 2026-11-26). Display settings are a convenience per browser and need no data.
+- **Changes:** `P1A-04`'s click-to-zoom and the "one question, one key" rule now covers a click as well. Tasks
+  `P2-09` to `P2-12`.
+- **Approved:** by the user on 2026-11-26; immediate submit on click to be discussed with the team later.
+
+## D-049 A ranking waits for a confirm; a graded pair is stored against the item
+- **Decision:** A ranking and a best-worst no longer submit on their last press; "Tamam" or `Enter` sends. A scale in a
+  pair whose ends name the items (`ab_graded`) is stored as the reviewer meant it about the items: in a pair shown the
+  other way round the value is mirrored (`min + max - value`).
+- **Why:** Ordering several items needs a moment to check before it is sent (user feedback, 2026-11-26). The graded
+  value was stored by screen side, so a flipped pair credited the wrong item.
+- **Changes:** simplicity rule 2 no longer covers `rank` and `best_worst`; `P2-03`'s "the last press goes on". Tasks
+  `P2-13` to `P2-16`.
+- **Approved:** by the user on 2026-11-26.
+
+## D-050 Fewer forms, a layered study page, a connection set up one step at a time
+- **Decision:** The study editor offers seven presets: `binary`, `rating` (five points), `ab`, `ab_tie`, `ref_closer`
+  (named "Önce / Sonra"), `best_of_n` and `ranking` (`OFFERED_PRESETS`). The rest are hidden from the picker, not
+  removed, and nothing is suggested that is not offered: three variants that share cases suggest a `ranking` of them,
+  two suggest `ab_tie` (or `ref_closer` with a reference), anything else `rating`; the reference rating is no longer
+  suggested. The page is three layers that open and close (name and data, form, who answers), the desk preview and the
+  summary last, with the estimated time as its first figure. A form's questions are folded under "Detaylar"; no free
+  comment is added there. The response mode, answers per task, groups and seed are not set on the page; a spec that
+  names them keeps them. The spec as JSON is not copied, pasted or shown in the console: the command line and agents
+  use it. A connection's page is a sequence: the setup steps in the customer's cloud (S3: role, CORS, role address;
+  Google Cloud: grant, marker, CORS), each opening once the one before is done, then the check, then a file preview.
+  A setup step is done when the person presses "Yaptım, devam" (kept in their browser), when its value is saved (the
+  role address) or when the last check got past it. A failed check names its cause and fix in one or two sentences and
+  links back to the step that fixes it.
+- **Why:** The user's review of the study and connection pages (notes of 2026-11-23, decided 2026-11-28): too many
+  forms that repeat each other, too much text, and a setup that showed everything at once.
+- **Changes:** `P1A-07`'s "three choices on one page" and its copy and paste of a spec; the presets of D-025 and D-042 stay in
+  code but leave the picker. Choosing specific members as the audience, and removing the hidden presets for good, are
+  to be discussed (`docs/plan/status.md`, "Follow-ups").
+- **Approved:** by the user on 2026-11-28.

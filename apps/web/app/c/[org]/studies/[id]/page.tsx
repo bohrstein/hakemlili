@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasRole } from '@hakemli/core';
-import { getStudy, listDatasets, listPanels, studySpend } from '@hakemli/db';
+import { getStudy, listDatasets, listPanels } from '@hakemli/db';
+import { Results } from '@/components/results/Results';
+import { StudyDetails } from '@/components/studies/StudyDetails';
 import { StudyEditor } from '@/components/studies/StudyEditor';
+import { StudyFrame } from '@/components/studies/StudyFrame';
 import { appOrigin } from '@/lib/origin';
-import { StudyOverview } from '@/components/studies/StudyOverview';
 import { orgPath } from '@/lib/paths';
 import { requireOrg } from '@/lib/session';
 import { STUDY_ID } from '@/lib/studyId';
@@ -20,20 +22,31 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 /**
- * One study. A draft opens in the editor for editors and up; a published study, or any study for a viewer, shows what
- * it is and what can still be done with it. A study of another organization is a page that does not exist.
+ * One study. A draft opens in the editor for editors and up, and as its definition for anyone else; a published study
+ * opens on its results (docs/product/insights.md, "The page"), its definition one tab away. A study of another
+ * organization is a page that does not exist.
  */
 export default async function StudyPage({ params }: { params: Promise<{ org: string; id: string }> }) {
   const { org: slug, id } = await params;
   const { me, org } = await requireOrg(slug, { next: orgPath(slug, 'studies', id) });
   const study = await load(id);
   if (!study || study.orgId !== org.id) notFound();
+  const supabase = await serverSupabase();
   if (study.status === 'draft' && hasRole(org.role, 'editor')) {
-    const supabase = await serverSupabase();
     const [datasets, panels] = await Promise.all([listDatasets(supabase, org.id), listPanels(supabase, org.id)]);
     return <StudyEditor key={study.id} org={org} viewer={me.userId} datasets={datasets} panels={panels} study={study} initialSpec={study.spec} />;
   }
-  // What a panel study pays and has spent (D-046); a study that pays nothing shows no money.
-  const spend = await studySpend(await serverSupabase(), study.id);
-  return <StudyOverview key={study.id} org={org} viewer={me.userId} initial={study} spend={spend.rewardMinor === null ? null : spend} origin={await appOrigin()} />;
+  const origin = await appOrigin();
+  if (study.status === 'draft') {
+    return (
+      <StudyFrame key={study.id} org={org} viewer={me.userId} initial={study} origin={origin} current="details">
+        <StudyDetails initial={study} />
+      </StudyFrame>
+    );
+  }
+  return (
+    <StudyFrame key={study.id} org={org} viewer={me.userId} initial={study} origin={origin} current="results">
+      <Results org={org} study={study} />
+    </StudyFrame>
+  );
 }

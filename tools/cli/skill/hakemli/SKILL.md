@@ -53,7 +53,10 @@ Refusal codes: `signed_out` (not a live key), `forbidden` (the role or organizat
 7. `hakemli study validate spec.json` until it says `ok: true`. Read its warnings and report them to the user:
    `blindPaths` (files whose path names a variant), `mixedSources` (compared variants in different buckets),
    `hiddenFields` shown by the form, cases left out in `report`.
-8. `hakemli study save spec.json` gives a draft id; change it with `--id <study-id>`.
+8. `hakemli study save spec.json` gives a draft id; change it with `--id <study-id>`. The console has no JSON copy or
+   paste (D-050): a spec reaches it only this way, and the user then opens the draft in the console to look at it.
+   The console offers fewer presets than the list above (`binary`, `rating`, `ab`, `ab_tie`, `ref_closer`,
+   `best_of_n`, `ranking`); a draft on another one still opens and works there.
 9. **Ask the user before** `hakemli study publish <study-id>`: publishing freezes the items and the form and makes
    the tasks people will spend time on. It cannot be undone; `hakemli study status <id> paused|closed` only pauses or
    ends it.

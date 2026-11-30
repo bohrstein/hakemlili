@@ -33,12 +33,10 @@ export function MediaPreview({ connectionId, prefix }: { connectionId: string; p
   const name = shown ? shown.slice(shown.lastIndexOf('/') + 1) : '';
   const failed = () => setProblem('failed');
 
+  // The title is the connection page's: this is the last of its steps.
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <h2 className="type-heading text-ink">{t('title')}</h2>
-        <p className="text-sm text-muted">{t('lead')}</p>
-      </div>
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted">{t('lead')}</p>
       <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <Field label={t('key')} className="min-w-0 flex-1" error={problem === 'outside' ? t('outside') : undefined}>
           <Input value={draft} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(event) => setDraft(event.target.value)} className="font-mono" />
@@ -70,6 +68,6 @@ export function MediaPreview({ connectionId, prefix }: { connectionId: string; p
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }

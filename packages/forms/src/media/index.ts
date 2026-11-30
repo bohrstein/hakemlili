@@ -5,4 +5,7 @@ export * from './prefetch';
 export * from './useTextFile';
 export * from './TextView';
 export * from './views';
+export * from './magnifier';
+export * from './prefs';
 export * from './MediaStage';
+export * from './wipe';

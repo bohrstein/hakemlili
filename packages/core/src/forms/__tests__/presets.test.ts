@@ -23,6 +23,21 @@ describe('the slider preset', () => {
   });
 });
 
+describe('the classify preset', () => {
+  it('asks which class the output is in, with three words that name the verdict (P2-13)', () => {
+    const tr = presetForm('classify', { locale: 'tr' }).questions[0];
+    const en = presetForm('classify', { locale: 'en' }).questions[0];
+    expect(tr).toMatchObject({ key: 'pick', label: 'Bu çıktı hangi sınıfa giriyor?' });
+    expect(en).toMatchObject({ key: 'pick', label: 'Which class is this output in?' });
+    expect(tr?.type === 'choice' && tr.options.map((o) => [o.key, o.label, o.tone])).toEqual([
+      ['usable', 'Kullanılabilir', 'good'],
+      ['fix', 'Düzeltilmeli', 'neutral'],
+      ['unusable', 'Kullanılamaz', 'bad'],
+    ]);
+    expect(en?.type === 'choice' && en.options.map((o) => o.label)).toEqual(['Usable', 'Needs fixing', 'Unusable']);
+  });
+});
+
 describe('PRESETS', () => {
   it('are the rows of the preset table in docs/product/forms.md that are built: Phase 1a\'s, and Phase 2\'s marked so', () => {
     const forms = readFileSync(resolve(__dirname, '../../../../../docs/product/forms.md'), 'utf8');

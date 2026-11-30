@@ -18,9 +18,9 @@ The only method left out is the live chat arena, which needs real-time model cal
 | `multi` | Toggles labels; may allow free tags | The label's letter toggles | 1a |
 | `scale` | Gives 1-5 or 1-7 | Digit | 1a |
 | `text` | Writes a comment, a correction or what they heard | `Enter` focuses, `Ctrl`+`Enter` submits | 1a |
-| `slider` | Gives 0-100 | `←` `→` by 1, with `Shift` by 10; `Enter` goes on | 2 (built, `P2-01`) |
-| `rank` | Orders a set's items, the best first | Press item numbers in order; the last one places itself | 2 (built, `P2-03`) |
-| `best_worst` | Picks best and worst of a set | First number pressed is best, second is worst | 2 (built, `P2-03`) |
+| `slider` | Gives 0-100 | `←` `→` by 1, with `Shift` by 10; `Enter` goes on; a number field and `−` `+` buttons (`P2-15`) | 2 (built, `P2-01`) |
+| `rank` | Orders a set's items, the best first | Press item numbers in order; the last one places itself; `Enter` or "Tamam" confirms; a named item is dragged or moved with `←` `→` to reorder | 2 (built, `P2-03`, `P2-16`) |
+| `best_worst` | Picks best and worst of a set | First number pressed is best, second is worst; `Enter` or "Tamam" confirms | 2 (built, `P2-03`, `P2-16`) |
 | `multi_slider` | Gives each item of a set its own 0-100 (`multi_ref`) | A digit goes to the item, `←` `→` score it, `Enter` the next item | 2 (built, `P2-04`) |
 | `mark` | Points at the problem: words, region, time range | `I` and `O` on video; pointer on images | 3 |
 
@@ -58,6 +58,12 @@ The only method left out is the live chat arena, which needs real-time model cal
 | `multi_ref` | Multi-stimulus with hidden reference | set + reference | slider per item | MUSHRA, SAMVIQ | 2 (built) |
 | `mark` | Marking | single | mark | Argilla Span; Rapidata Locate; RichHF | 3 |
 
+**Offered in the console (D-050).** The study editor offers seven of them: `binary` (İyi / Kötü), `rating` (Puan ver,
+five points), `ab`, `ab_tie`, `ref_closer` (named "Önce / Sonra" in the interface), `best_of_n` and `ranking`
+(`OFFERED_PRESETS` in `presets.ts`). The others are hidden from the picker, not removed: core, the database, the desk,
+results, the command line and every study that already names one keep working, and a draft whose form is one of them
+still shows it. Removing them for good waits on the user's approval.
+
 A preset is a `FormDefinition` with defaults. The company edits question text, options and criteria; it cannot change
 the layout or the answer type of the preset's own questions. After them it may add at most one tags question
 (`multi`) and one comment question (`text`), optional unless it says otherwise: the old Review Desk form is `binary`
@@ -69,7 +75,7 @@ What each preset fixes:
 | Preset | Layout | Own questions | Fixed |
 |---|---|---|---|
 | `binary` | single | one choice | exactly two options |
-| `classify` | single | one choice | two to nine options |
+| `classify` | single | one choice | two to nine options (default: "Bu çıktı hangi sınıfa giriyor?" with Kullanılabilir, Düzeltilmeli, Kullanılamaz; keys `usable`, `fix`, `unusable`) |
 | `tags` | single | one multi | |
 | `rating`, `ref_rating` | single | one scale | 1-5 or 1-7; `ref_rating` needs a reference role |
 | `rubric` | single | one to eight scales | 1-5 or 1-7 |
@@ -78,7 +84,7 @@ What each preset fixes:
 | `real_or_generated` | single or pair | one choice | `real`, `generated` (single) or `a`, `b` (pair) |
 | `ab`, `ref_closer` | pair | one choice | `a`, `b`; `ref_closer` needs a reference role |
 | `ab_tie` | pair | one choice | `a`, `b`, `tie`, `both_bad` |
-| `ab_graded` | pair | one scale | 1-7 |
+| `ab_graded` | pair | one scale | 1-7; stored about the items: in a pair shown the other way round the value is mirrored (`min + max - value`, D-049), so 1 always means the item the question calls A much better |
 | `ab_criteria` | pair | one to eight choices | slot keys only, with `a` and `b` |
 | `slider` | single | one slider | 0 to 100 |
 | `best_of_n` | set of 3 to 8 (4 by default) | one choice | one option per item (`a` to the set's last slot), numbered by place; not edited |
@@ -152,7 +158,7 @@ Rules:
 These are requirements, not preferences. A change that breaks one is a bug.
 
 1. **One task is one screen.** Media fits the viewport; the page does not scroll.
-2. **One question, one key.** With a single required question, the answer key also submits and the next task opens.
+2. **One question, one key.** With a single required choice or scale, the answer key also submits and the next task opens. A ranking and a best-worst are the exception (D-049): their last press names the item and `Enter` (or "Tamam") sends.
 3. **Focus moves by itself.** With several questions, each answer moves focus to the next; the last one submits.
 4. **Keys are visible.** Every option shows its key; `?` lists all of them.
 5. **The keymap is generated.** It is computed from the form by a pure, tested function. Nobody writes key handlers
@@ -179,10 +185,98 @@ best-worst (`P2-03`) are answered the same way, one press after another: each pr
 the best first; what an item was named stands on the item itself and on its target ("1.", or the best's name), and the
 line under the targets says what the next press will name. A number already used does nothing (a second press by
 mistake must not undo the first); `0`, or "start over", takes all of it back. A ranking's last place is whoever is
-left, so a ranking of N takes N - 1 presses; the last press goes on, and sends when it is the last question. A score
+left, so a ranking of N takes N - 1 presses. The last press does not send (D-049, `P2-16`): the focus stays, a "Tamam"
+button with an `Enter` key cap appears, and `Enter` or "Tamam" sends when the ranking is the last question and everything
+required is answered, else goes on to the next question as any `Enter` does; `Enter` (or `Ctrl+Enter`) on a required
+ranking or best-worst not whole yet shows its `missing` alert (as a refused submit does) and keeps the focus there. The targets stay in a row that wraps. A ranking's named targets stand first in
+the order given (the best on the left), each showing its place ("1.") and the number of the item at that screen place
+(never a variant), the others after them, muted. A named target is dragged sideways to another place among the named ones
+(pointer events with capture, so mouse and touch; `touch-action: pan-y`; a line in the marker colour shows where it
+lands) or moved one place with `←` `→` while it has the focus; both send the event `move` and never send the answer, and
+the marks on the stage follow the new order. A best-worst keeps its two named ends and is not reordered, but is
+confirmed the same way. A score
 per item (`P2-04`) draws a slider per place under the item's number, the reference pinned beside the items; the item
 being scored is marked on the stage and in the list, and every item carries its own score on its caption. Untouched, a
-slider waits at its middle, dimmed, with no number. Preview mode writes nothing.
+slider waits at its middle, dimmed, with an empty number field. Each slider has a number field and `−` `+` buttons (`P2-15`): typing a value sets it, clamped to the ends. Preview mode writes nothing.
+
+The inputs and the fields (`P2-09`) stand in one full-width strip above the stage, at every width: the inputs in a box
+of about six lines (four on a phone) that scrolls inside, with a fade while there is more, so a long prompt is never cut
+and the page never scrolls; an image input is a thumbnail, and a click on it, "Dosyayı aç" or `I` opens the full view;
+the fields are small chips under it. While answers are locked each answer target shows the seconds left in place of its
+key cap and a polite live region says once when they open; the flash on a key pressed during the lock stays. After a
+submission the header says what was chosen (the option's label as shown, "A seçildi", never a variant) with undo, `U` or
+a button on touch, for about two seconds or until the next answer. The playback-rate badge sits in the stage's corner,
+and a button clicked with the pointer gives up focus so `Space` does not press it again.
+
+A click on an item answers (`P2-10`, D-048): in a pair with one choice between the items and in a set with a choice of
+one, each card is a target (with several such choices, `ab_criteria`, the cards choose nothing: see "Criteria rows"). A bar at its foot shows the key (`←` `→` in a pair, the digit in a set) and "Bunu seç", or the
+seconds left while locked; hovering outlines the card. An image's whole card is the target on a wide desk; a video, an
+audio and a text answer only through the bar, so their controls, seeking and text selection keep their clicks; on a
+phone (items in turn) and on touch only the bar is a target, at least 44 px, a real button named by the item's place
+("Bunu seç: A", never a variant). The click is the item's key: it is turned into the item shown at that place, holds to
+the view lock (the flash), and with one required question sends and goes on; undo takes it back. In a ranking or a
+best-worst it names that item next as its digit does, in a score per item it moves to that item. The question it
+answers is the focused one when it is about the items, else the first that is. A click no longer zooms an image: the
+magnifier does (below).
+
+**Where A and B are chosen** (`P2-14`). For a choice whose options are the item places (a pair's A and B, a set's numbers)
+the foot bar is the one place to choose: the bars are `role="radio"` with `aria-checked`, inside one `role="radiogroup"`
+on the container of the cards, labelled by the question (the cards' figures are `role="none"`, so the radios stay owned by
+the group). The chosen card is outlined in the marker and its bar says "Seçildi". The answer panel no longer repeats those
+options: it keeps the question's label and, for a pair, `tie` and `both_bad` as smaller secondary buttons (`aria-pressed`,
+centred, keys `↓` `↑`); a set's panel has the label only. `←` `→` and the digits are unchanged.
+
+**Criteria rows** (2026-11-26). When a pair form has more than one question that chooses between the items
+(`ab_criteria`: `visual`, `prompt`, `natural`, each with `a`, `b`, `tie`), every such question is answered in its own row
+in the answer panel: A on the left, "Eşit" in the middle, B on the right (both bad, if the question has it, after them),
+in the choice look of `P2-14` with the keys as the keymap gives them (`←` `↓` `→`, or the digits). The cards then choose
+nothing: no foot bars, no click target (the cards keep their "A" and "B" captions), so no question is answered on the
+cards while the others sit in the panel. The rule is `cardsChoose` and `criteriaRows` in `state.ts`: with exactly one
+such question (`ab`, `ab_tie`, `ref_closer`, `real_or_generated` in a pair, a set's best) the foot bars are the radios as
+above. A row's A is the left place: in a flipped pair it is stored against item `b`, as every answer is.
+
+**One look for the answers** (`P2-14`). A choice's buttons take their content's width (9 to 14 rem), are 48 px high, sit
+centred in a wrapping row, the label left and a muted key cap at the right end (the countdown replaces it while locked);
+`good` and `bad` options carry a small triangle (up, down) as well as their colour. A scale is one joined bar (shared
+borders, rounded ends, at most 28 rem, centred) with its end words under the ends. The graded pair (a scale in a `pair`
+layout) is seven rounded squares from 40 px at the ends to 24 px in the middle, "A" at the left and "B" at the right,
+"Eşit" under the middle one, key digits under the squares (not on touch), each target 44 px. With more than two questions
+(rubric, checklist, `ab_criteria`) they flow in a centred wrap of two columns from a wide desk, so an odd last question
+sits centred; one column when narrow.
+
+**The lock bar** (`P2-13`). While answers are locked (`minViewMs`) a thin bar at the top of the answer panel fills from empty to
+full at an even pace over exactly that time: a CSS animation (`lock-fill`, in `theme.css`) restarted for each task, not
+driven by the React clock. A task seen before has no lock and no bar. With reduced motion the animation is dropped and
+the bar stays full while the lock lasts; the seconds on the answer targets carry the countdown.
+
+**Magnifier** (`P2-11`). When an image is on the stage (an item or the pinned reference) a small "Büyüteç" toggle sits
+in the stage's corner (a real button with `aria-pressed`, given up after a pointer click); `Z` does the same. With it
+on, hovering any image shows a lens that follows the pointer (panel at the pointer's side, flipped near the window's
+edges, never taking pointer events) and a thin rectangle marks the sampled region on the hovered image and, at the same
+relative spot, on every other image on the stage so the same place can be compared. The lens corner names its source by
+place (A, B, the set's number, the reference's word), never a variant; it samples the same image source again (no fetch,
+no proxy) and takes the picture's letterboxing into account. The wheel over an image changes the zoom (1.5 to 8 times),
+`Shift`+wheel the lens size (160 to 480 px); elsewhere the wheel scrolls as always, and a hint under the lens says so.
+A click on an image still chooses it. The magnifier is on by default, until a reviewer switches it off (`P2-13`), except
+while the before/after wipe is showing, where it is off by default; that is a setting of its own (`magnifierWipe`,
+remembered apart, toggled by the button and `Z` while the wipe shows). Only images are magnified: a video has no in-place zoom any more. On touch
+(`pointer: coarse`) the magnifier and its toggle are off, and an expand button in each image card's corner opens it full
+screen (the inputs viewer's dialog, `Esc` closes) where the browser's pinch zoom works; it is never a vote. The
+magnifier's state, zoom and lens size are remembered in this browser (`localStorage`, key `hakemli.desk.display`,
+guarded, defaults when missing or damaged; nothing goes to the server, D-048).
+
+**Before/after** (`P2-12`). When a task has an image reference and the items are images (an edit: `ref_rating`,
+`ref_closer`), an "Önce/Sonra" toggle (`aria-pressed`, on by default, remembered with the other display settings as
+`beforeAfter`; absent when not applicable) turns each item's card into a wipe: the reference on the left of a vertical
+divider, the item on the right, both fitted the same way (`object-contain` in one box, so they letterbox alike), with
+small "Önce" and "Sonra" captions at the top corners. The divider starts at 50 % and the dividers of all cards move
+together (reset on a new task). Only the handle drags (pointer capture; on touch `touch-action: pan-y` keeps vertical
+page gestures); it is a focusable `role="slider"` named "Önce ve sonra karşılaştırması" with `aria-valuenow` 0 to 100,
+and while it has the focus `←` `→` move it by 2, with `Shift` by 10, `Home` `End` go to the ends, and they answer
+nothing and move no task. Moving it never answers, never restarts the view lock, and a click or drag on it never
+chooses the item (a click elsewhere on the image still does). While the wipe is on, the reference has no card of its own:
+its thumbnail joins the inputs strip. The magnifier works over the wipe and samples the picture under the pointer (the
+reference left of the divider, the item right of it). On touch each wipe card keeps its expand button.
 
 On a phone (`P2-06`, tried on every preset at 375 by 812): the answers keep to under half the screen and scroll within
 it, following the focus, so the item stays in sight and the page never scrolls; a reference keeps to a quarter of the
@@ -199,12 +293,13 @@ the end of a queue offers what comes next (`doneActions`).
 | Context | Keys |
 |---|---|
 | Single item | `1`-`9` answer; `←` `→` previous, next (`Shift`+`→` the next one not answered) |
-| A focused slider | `←` `→` move it by 1, with `Shift` by 10; the first press places it at 50; `Enter` goes on (and sends, on the last question). The tasks are then `J` and `K`'s |
+| A focused slider | `←` `→` move it by 1, with `Shift` by 10; the first press places it at 50; `Enter` goes on (and sends, on the last question). The tasks are then `J` and `K`'s. Its number field (`P2-15`) is a typing context: digits are typed, `Enter` goes on, `Esc` leaves the field; the `−` `+` buttons move it by 1, with `Shift` by 10 |
+| A focused before/after handle | `←` `→` move the divider by 2, with `Shift` by 10; they answer nothing and move no task; every other key works as ever |
 | Pair | `←` A, `→` B, `↓` tie, `↑` both bad (also `1`-`4`) |
 | Set | `1`-`8` the item at that place; `←` `→` previous, next task, as with a single item; `X` goes through the items |
-| A ranking, a best-worst | `1`-`8` name the item at that place next (a ranking: the best first, down to the last but one; a best-worst: the best, then the worst); `0` starts over |
+| A ranking, a best-worst | `1`-`8` name the item at that place next (a ranking: the best first, down to the last but one; a best-worst: the best, then the worst); `0` starts over; `Enter` confirms once whole (sends, or goes on to the next question). A named ranking target that has the focus (Tab) moves with `←` `→`; they answer nothing and move no task |
 | A score per item | `1`-`8` go to the item at that place; `←` `→` move its score by 1, with `Shift` by 10, the first press placing it at 50; `Enter` goes to the next place, from the last one to the first item still without a score, and once all have one on (and sends, on the last question); `0` clears the scores |
-| Everywhere | `Space` play, `R` restart, `M` mute, `Z` zoom, `U` undo, `?` help, `Esc` close; `J` `K` next, previous (`Shift`+`J` the next one not answered); `0` clears the focused answer; `I` the inputs, `G` the board of groups, `X` the other item of a pair; `,` `.` a frame back, forward; `[` `]` slower, faster |
+| Everywhere | `Space` play, `R` restart, `M` mute, `Z` magnifier on, off, `U` undo, `?` help, `Esc` close; `J` `K` next, previous (`Shift`+`J` the next one not answered); `0` clears the focused answer; `I` the inputs, `G` the board of groups, `X` the other item of a pair; `,` `.` a frame back, forward; `[` `]` slower, faster |
 
 The keys of the old desks that do not clash are kept (decision D-026); `U` and `D` no longer judge and `A` no longer
 switches auto-advance, which is the form's setting.
@@ -218,7 +313,10 @@ Keymap generation (`packages/core/src/forms/keymap.ts`), in order:
    `best_worst` take one digit per place of the set, as many as its `size` (action `pick`). A `multi_slider` takes them
    too, to go to an item (action `item`), and the arrows while it is focused, as a slider does (P2-04).
 3. With several questions, digits and arrows apply to the focused question. A focused `slider` takes `←` and `→` in
-   every layout; it has no key that is its answer, so it never submits by itself (`P2-01`).
+   every layout; it has no key that is its answer, so it never submits by itself (`P2-01`). A focused before/after
+   handle (`context.handle`, set by the desk when the focus is on `[data-wipe-handle]`) takes them as well, for itself:
+   `keyToAction` returns nothing for `←` `→` then, and every other key works (`P2-12`). So does a ranking's focused named
+   target (`[data-rank-target]`, the same flag, `P2-16`): the target moves itself with them.
 4. A `multi` label gets a letter from its own text (Turkish letters stand for their Latin ones, `ş` for `s`), else from
    its option key, never a reserved or taken one. A label with no such letter makes the form invalid
    (`key_conflict`), so a multi has at most 17 options. A form has at most one multi, so its letters need no focus.
@@ -258,6 +356,7 @@ task never takes less than its locked view time plus two seconds. The time a cli
 not the form.
 
 Keys per task are the presses of the fastest complete answer, typing not counted: one for each required choice or
-scale, the minimum (at least one) for a required multi, two for a required text (into the field and out), and one more
-to submit unless the last question is a required choice or scale. The editor warns about more than five questions and
+scale, the minimum (at least one) for a required multi, two for a required text (into the field and out), the items to
+name plus the confirming `Enter` for a required ranking (N - 1 + 1) or best-worst (2 + 1; D-049), and one more to submit
+unless the last question is a required choice, scale, ranking or best-worst (whose `Enter` sends). The editor warns about more than five questions and
 about a form where nothing is required.

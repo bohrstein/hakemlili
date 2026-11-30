@@ -100,21 +100,32 @@ follow-up: it needs a count over the slice's files in the database); prices for 
 
 ### In the console
 
-As built (`P1A-07`, D-032): a new study is three choices on one page, data, form and audience, with a summary beside
-them and the desk below the form.
+As built (`P1A-07`, D-032; layered by D-050): a new study is three layers that open and close, one under the other,
+"Ad ve veri" (name, dataset, slice), "Form" and "Kimler cevaplayacak" (team, panel or link). Only the first is open
+when the page opens; each ends with "Devam", which closes it and opens the next, and a closed layer's header says how
+many problems it holds. Last, before publishing, the desk preview and the summary (estimated time first and largest,
+then items, tasks, audience, problems, warnings, publish and save; a panel study's reward is saved with it but not
+shown yet). No standing hint under the preview.
 
-- **One document.** The page edits the spec itself; what is saved, copied and pasted is that document. "Copy as spec"
-  writes it as JSON with its keys in the order of the table above (`specText`); "paste a spec" on a new study reads it
-  back (`readSpecText`) and shows its problems by key. A spec pasted into a new study makes the same study: tried by
-  publishing a copy and comparing the two task lists in the database.
-- **The form** is edited whole (question text, options where the preset leaves their number open, criteria, the two
-  companions, the shown fields, the minimum view time) and written into the spec as the preset and what differs from it
-  in the study's language (`formOverrides`), which proves that the overrides resolve to the same form and otherwise
-  writes the full definition. A form nobody changed is `{ preset }`. Labels nobody wrote follow the study's language.
+- **One document.** The page edits the spec itself; what is saved is that document. The page no longer copies or pastes
+  it (D-050): that is the command line's and agents' way in (`hakemli`, `docs/engineering/cli.md`), and a spec they
+  save opens here as any draft. `specText` and `readSpecText` stay in core for them. A spec pasted into a new study
+  makes the same study: tried by publishing a copy and comparing the two task lists in the database.
+- **The form** is chosen from the offered presets (`OFFERED_PRESETS`, D-050; `docs/product/forms.md`). Its questions,
+  options, criteria, the tags companion, the shown fields, the minimum view time and the form's language are folded
+  under "Detaylar". The form is edited whole and written into the spec as the preset and what differs from it in the
+  study's language (`formOverrides`), which proves that the overrides resolve to the same form and otherwise writes the
+  full definition. A form nobody changed is `{ preset }`. Labels nobody wrote follow the study's language. No free
+  comment is added from the editor any more; a form that has one keeps it. A scale offers five points only, seven for a
+  form that already has it.
+- **How answers are collected** (mode, answers per task, groups, seed) is not set on the page (D-050): a new study is
+  one independent answer per task with no groups, and a spec that names them (the command line, a draft) keeps them;
+  the summary still shows groups when there are some.
 - **Suggestion from the data.** When a dataset is chosen and nobody has chosen a form, the editor asks how many cases the
-  two variants with the most items share (a dry run of an A/B pairing of the whole dataset) and takes `suggestForm`:
-  shared cases make `ab_tie` comparing those two (`ref_closer` when the items carry a `reference` input), otherwise a
-  rating. The suggested tile keeps a "suggested" note.
+  two variants with the most items share, and how many have every one of the three with the most items (dry runs of an
+  A/B pairing and of a ranking set over the whole dataset), and takes `suggestForm` (D-050): three that share cases make
+  a `ranking` of them; otherwise two that share cases make `ab_tie` comparing them (`ref_closer` when the items carry a
+  `reference` input); otherwise `rating`. The line reads "Öneri: ..." and the suggested tile keeps a "suggested" note.
 - **A set.** Choosing a set form compares the three variants with the most items (`suggestedSet`); the pairing lists
   them in order, each a choice among the variants not yet named, with "add a variant" (up to eight, or as many as the
   dataset has) and "remove" (down to three). Adding or removing one resizes the form with it, so the two never differ.
