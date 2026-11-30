@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { isValidStorageKey } from '@hakemli/core';
 import { failImport, type ImportCounts } from '@hakemli/db';
-import { Button, Field, FileInput, Input, Progress, Segmented } from '@hakemli/ui';
+import { Button, Field, FileInput, InfoPopover, Input, Progress, Segmented } from '@hakemli/ui';
 import { importFile, importFromBucket, type ImportProblem, type ImportProgress } from '@/lib/importClient';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { ImportFigures } from './ImportFigures';
@@ -24,6 +24,7 @@ const stem = (name: string) => name.replace(/^.*\//, '').replace(/\.[^.]+$/, '')
  */
 export function ImportPanel({ datasetId, prefix, onFinished }: { datasetId: string; prefix: string; onFinished: () => void }) {
   const t = useTranslations('datasets.import');
+  const tCommon = useTranslations('common');
   const tCounts = useTranslations('datasets.counts');
   const tImports = useTranslations('datasets.imports');
   const tError = useTranslations('errors');
@@ -89,11 +90,13 @@ export function ImportPanel({ datasetId, prefix, onFinished }: { datasetId: stri
 
   return (
     <section aria-labelledby="import-title" className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-2">
         <h2 id="import-title" className="type-heading text-ink">
           {t('title')}
         </h2>
-        <p className="max-w-[70ch] text-sm text-muted">{t('lead')}</p>
+        <InfoPopover label={tCommon('info')}>
+          <p className="text-sm text-muted">{t('lead')}</p>
+        </InfoPopover>
       </div>
 
       <form method="post" noValidate onSubmit={submit} className="flex max-w-2xl flex-col gap-5">
@@ -154,10 +157,28 @@ export function ImportPanel({ datasetId, prefix, onFinished }: { datasetId: stri
           <Button type="submit" variant="primary" loading={running}>
             {running ? t('running') : t('start')}
           </Button>
-          {running && (
+          {running ? (
             <Button variant="ghost" onClick={() => stopper.current?.abort()}>
               {t('cancel')}
             </Button>
+          ) : (
+            (file !== null || path.trim().length > 0 || label.trim().length > 0 || result !== null) && (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setFile(null);
+                  setPath('');
+                  setLabel('');
+                  setPicker((n) => n + 1);
+                  setShape(null);
+                  setProblem(null);
+                  setResult(null);
+                  setProgress(null);
+                }}
+              >
+                {t('discard')}
+              </Button>
+            )
           )}
         </div>
       </form>

@@ -1,18 +1,25 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { hasRole, linkState, type LinkState } from '@hakemli/core';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useNow, useTranslations } from 'next-intl';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { hasRole } from '@hakemli/core';
 import { DbError, listReports, removeReport, revokeShareLink, type ConnectionRecord, type Membership, type ReportRecord, type ShareLinkRecord } from '@hakemli/db';
-import { Button, Dialog, EmptyState, TBody, TD, TH, THead, TR, Table, cn, useToast } from '@hakemli/ui';
+import { Button, Dialog, EmptyState, Field, InfoPopover, Input, useToast } from '@hakemli/ui';
 import { browserSupabase } from '@/lib/supabase/browser';
+import { DEFAULTS, applyFilters, readFilters, reportStudies, writeFilters, type ReportFilters as Filters } from '@/lib/reportFilters';
+import { ExtendLinkDialog } from './ExtendLinkDialog';
 import { LinkDialog } from './LinkDialog';
+import { ReportCard } from './ReportCard';
+import { ReportFilters } from './ReportFilters';
 import { UploadDialog, type Published } from './UploadDialog';
 
 /**
- * An organization's reports (docs/product/surfaces.md, "Reports"): uploaded HTML reports, each with its share links,
- * who has one, until when, and how often it was opened. Editors upload, make links, revoke them and take reports down.
+ * An organization's reports (docs/product/surfaces.md, "Reports"): uploaded HTML reports and frozen snapshots, each
+ * with its share links, who has one, until when, how often it was opened. Editors upload, make links, extend expired
+ * ones, revoke live ones and take reports down. A chip bar and three dropdowns at the top keep sort and filters in the
+ * address, so a refresh keeps the view.
  */
 export function Reports({ org, initial, connections }: { org: Membership; initial: ReportRecord[]; connections: ConnectionRecord[] }) {
   const t = useTranslations('reports');
@@ -20,10 +27,14 @@ export function Reports({ org, initial, connections }: { org: Membership; initia
   const tError = useTranslations('errors');
   const toast = useToast();
   const queries = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const edits = hasRole(org.role, 'editor');
   const [uploading, setUploading] = useState(false);
   const [linkFor, setLinkFor] = useState<ReportRecord | null>(null);
   const [revoking, setRevoking] = useState<ShareLinkRecord | null>(null);
+  const [extending, setExtending] = useState<ShareLinkRecord | null>(null);
   const [removing, setRemoving] = useState<ReportRecord | null>(null);
   // Opens arrive while the page is open: read again every half minute.
   const reports = useQuery({ queryKey: ['reports', org.id], queryFn: () => listReports(browserSupabase(), org.id), initialData: initial, refetchInterval: 30_000 });
@@ -55,35 +66,97 @@ export function Reports({ org, initial, connections }: { org: Membership; initia
     refresh();
   }
 
+  const urlFilters: Filters = useMemo(() => readFilters(params), [params]);
+  // The search input is live local state: typing filters immediately, without waiting for the URL to update. The URL
+  // catches up on a debounce so a refresh or a copied link keeps the search. External changes (reset button, back
+  // navigation) sync back into the input via the effect below.
+  const [queryInput, setQueryInput] = useState(urlFilters.query);
+  useEffect(() => {
+    setQueryInput(urlFilters.query);
+  }, [urlFilters.query]);
+  // The active filter: every URL-backed value, plus the live local search.
+  const filters: Filters = useMemo(() => ({ ...urlFilters, query: queryInput }), [urlFilters, queryInput]);
+  const now = useNow({ updateInterval: 60_000 }).getTime();
+  const all = reports.data;
+  const studies = useMemo(() => reportStudies(all), [all]);
+  const shown = useMemo(() => applyFilters(all, filters, now), [all, filters, now]);
+
+  const onFilterChange = useCallback(
+    (change: Partial<Filters>) => {
+      const next = writeFilters(params, change);
+      const query = next.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [params, pathname, router],
+  );
+
+  // Debounced URL sync for the search box: keep the address in step with what the person typed, but do not run on every
+  // keystroke so the router does not churn and the input stays smooth.
+  useEffect(() => {
+    const trimmed = queryInput.trim();
+    if (trimmed === urlFilters.query) return;
+    const timer = setTimeout(() => onFilterChange({ query: trimmed }), 400);
+    return () => clearTimeout(timer);
+  }, [queryInput, urlFilters.query, onFilterChange]);
+
   const upload = edits && (
     <Button variant="primary" onClick={() => setUploading(true)}>
       {t('add')}
     </Button>
   );
-  const all = reports.data;
 
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
           <h1 className="type-title text-ink">{t('title')}</h1>
-          <p className="max-w-[62ch] text-base text-muted">{t('lead')}</p>
+          <InfoPopover label={tCommon('info')}>
+            <p className="text-sm text-muted">{t('lead')}</p>
+          </InfoPopover>
         </div>
         {all.length > 0 && upload}
       </div>
 
+      {all.length > 0 && (
+        <Field label={t('search.label')} className="max-w-md">
+          <Input
+            type="search"
+            autoComplete="off"
+            placeholder={t('search.placeholder')}
+            value={queryInput}
+            onChange={(event) => setQueryInput(event.target.value)}
+          />
+        </Field>
+      )}
+
       {all.length === 0 ? (
         <EmptyState title={t('empty.title')} body={edits ? t('empty.body') : t('empty.bodyViewer')} action={upload || undefined} />
       ) : (
-        <div className="flex flex-col gap-6">
-          {all.map((report) => (
-            <ReportCard key={report.id} report={report} edits={edits} onLink={() => setLinkFor(report)} onRevoke={setRevoking} onRemove={() => setRemoving(report)} />
-          ))}
+        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+          <ReportFilters value={filters} studies={studies} onChange={onFilterChange} />
+          {shown.length === 0 ? (
+            <EmptyState title={t('filter.empty.title')} body={t('filter.empty.body')} action={<Button variant="secondary" onClick={() => onFilterChange(DEFAULTS)}>{t('filter.reset')}</Button>} />
+          ) : (
+            <div className="flex min-w-0 flex-col gap-6">
+              {shown.map((report) => (
+                <ReportCard
+                  key={report.id}
+                  report={report}
+                  edits={edits}
+                  onLink={() => setLinkFor(report)}
+                  onRevoke={setRevoking}
+                  onExtend={setExtending}
+                  onRemove={() => setRemoving(report)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       <UploadDialog open={uploading} onClose={() => setUploading(false)} orgId={org.id} connections={connections} onPublished={published} />
       <LinkDialog open={linkFor !== null} onClose={() => setLinkFor(null)} report={linkFor} onMade={refresh} />
+      <ExtendLinkDialog open={extending !== null} onClose={() => setExtending(null)} link={extending} onExtended={refresh} />
       <Dialog
         open={revoking !== null}
         onClose={() => setRevoking(null)}
@@ -119,101 +192,5 @@ export function Reports({ org, initial, connections }: { org: Membership; initia
         }
       />
     </div>
-  );
-}
-
-const STATE_TONE: Record<LinkState, string> = { live: 'text-good', expired: 'text-muted', revoked: 'text-bad' };
-
-function ReportCard({ report, edits, onLink, onRevoke, onRemove }: { report: ReportRecord; edits: boolean; onLink: () => void; onRevoke: (link: ShareLinkRecord) => void; onRemove: () => void }) {
-  const t = useTranslations('reports');
-  const format = useFormatter();
-  const now = useNow({ updateInterval: 60_000 }).getTime();
-  const date = (value: string) => format.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'short' });
-  const size = report.sizeBytes >= 1_000_000 ? format.number(report.sizeBytes / 1_000_000, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 }) : format.number(report.sizeBytes / 1000, { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 0 });
-  const headingId = `report-${report.id}`;
-
-  return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-6">
-      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h2 id={headingId} className="type-heading break-words text-ink">
-            {report.title}
-          </h2>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-muted">
-            <span className="rounded-md border border-line-strong px-1.5 py-0.5 text-[0.75rem] text-ink">{t(`kind.${report.kind}`)}</span>
-            <span className="font-mono text-ink">{report.slug}</span>
-            <span aria-hidden>·</span>
-            <span>{report.publishedBy ? t('publishedBy', { date: date(report.publishedAt), by: report.publishedBy }) : t('publishedAt', { date: date(report.publishedAt) })}</span>
-            <span aria-hidden>·</span>
-            <span>{size}</span>
-            <span aria-hidden>·</span>
-            {report.kind === 'snapshot' ? (
-              <span>{t('snapshotOf', { study: report.studyName ?? '' })}</span>
-            ) : (
-              <>
-                <span>{report.connection ? t('media', { count: report.media, connection: report.connection.name }) : t('noMedia')}</span>
-                <span aria-hidden>·</span>
-                <span>{t('scripts', { count: report.scripts })}</span>
-              </>
-            )}
-          </p>
-        </div>
-        {edits && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="ghost" onClick={onRemove}>
-              {t('remove')}
-            </Button>
-            <Button onClick={onLink}>{t('newLink')}</Button>
-          </div>
-        )}
-      </header>
-
-      {report.links.length === 0 ? (
-        <p className="text-sm text-muted">{edits ? t('noLinks') : t('noLinksViewer')}</p>
-      ) : (
-        <Table label={t('links', { title: report.title })}>
-          <THead>
-            <tr>
-              <TH>{t('table.recipient')}</TH>
-              <TH>{t('table.state')}</TH>
-              <TH numeric>{t('table.opens')}</TH>
-              <TH>{t('table.lastOpened')}</TH>
-              {edits && (
-                <TH>
-                  <span className="sr-only">{t('table.actions')}</span>
-                </TH>
-              )}
-            </tr>
-          </THead>
-          <TBody>
-            {report.links.map((link) => {
-              const state = linkState(link, now);
-              return (
-                <TR key={link.id}>
-                  <TD className="max-w-[18rem]">
-                    <span className="block truncate text-ink">{link.recipient}</span>
-                    <span className="block truncate text-[0.75rem] text-muted">{link.createdBy ? t('createdBy', { date: date(link.createdAt), by: link.createdBy }) : t('created', { date: date(link.createdAt) })}</span>
-                  </TD>
-                  <TD>
-                    <span className={cn('text-sm', STATE_TONE[state])}>{t(`state.${state}`, { date: date(state === 'revoked' ? (link.revokedAt ?? link.expiresAt) : link.expiresAt) })}</span>
-                  </TD>
-                  <TD numeric>{format.number(link.opens)}</TD>
-                  <TD className="text-[0.8125rem] text-muted">{link.lastOpenedAt ? date(link.lastOpenedAt) : t('never')}</TD>
-                  {edits && (
-                    <TD className="text-right">
-                      {state === 'live' && (
-                        <Button variant="ghost" size="sm" aria-label={t('revokeFor', { recipient: link.recipient })} onClick={() => onRevoke(link)}>
-                          {t('revoke')}
-                        </Button>
-                      )}
-                    </TD>
-                  )}
-                </TR>
-              );
-            })}
-          </TBody>
-        </Table>
-      )}
-    </section>
   );
 }

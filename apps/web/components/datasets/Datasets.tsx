@@ -7,7 +7,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState, type FormEvent } from 'react';
 import { folderAddress, hasRole, type StorageProvider } from '@hakemli/core';
 import { DbError, createDataset, listDatasets, type DatasetSummary, type Membership } from '@hakemli/db';
-import { Button, Dialog, EmptyState, Field, Input, Select, TBody, TD, TH, THead, TR, Table, buttonClass, useToast } from '@hakemli/ui';
+import { Button, Dialog, EmptyState, Field, InfoPopover, Input, Select, TBody, TD, TH, THead, TR, Table, buttonClass, useToast } from '@hakemli/ui';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
@@ -23,6 +23,7 @@ export type ConnectionChoice = { id: string; name: string; provider: StorageProv
 /** The datasets of an organization. Any member may look; editors and up create one on a connection. */
 export function Datasets({ org, initial, connections }: { org: Membership; initial: DatasetSummary[]; connections: ConnectionChoice[] }) {
   const t = useTranslations('datasets');
+  const tCommon = useTranslations('common');
   const tError = useTranslations('errors');
   const format = useFormatter();
   const router = useRouter();
@@ -52,9 +53,11 @@ export function Datasets({ org, initial, connections }: { org: Membership; initi
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
           <h1 className="type-title text-ink">{t('title')}</h1>
-          <p className="max-w-[62ch] text-base text-muted">{t('lead', { org: org.name })}</p>
+          <InfoPopover label={tCommon('info')}>
+            <p className="text-sm text-muted">{t('lead', { org: org.name })}</p>
+          </InfoPopover>
         </div>
         {datasets.data.length > 0 && createButton}
       </div>

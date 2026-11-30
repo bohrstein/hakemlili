@@ -4,7 +4,8 @@
   },
   "common": {
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "info": "About this page"
   },
   "roles": {
     "owner": "Owner",
@@ -164,10 +165,70 @@
       "unknown": "Unknown",
       "revokedOn": "Revoked · {date}"
     },
-    "use": {
-      "title": "How to use a key",
-      "body": "Put the key in the HAKEMLI_KEY environment variable; the command line and agents read it from there. Every request carries the key in its Authorization header.",
-      "example": "Example request"
+    "docs": {
+      "heading": "Usage documentation",
+      "intro": "How a key works, what each error code means, and how to hand it to an AI agent — all on one page.",
+      "show": "Open documentation",
+      "hide": "Close documentation",
+      "tocHeading": "On this page",
+      "sections": {
+        "whatIs": {
+          "title": "What is an API key?",
+          "body": "Keys let automation tools and AI agents work on behalf of this organization. Each key acts as a member: with the role you give it (Viewer reads, Editor writes) and within the daily call limit you set. The full key is shown only once, when it is created; only its digest is stored afterwards. The last use shows in the table, and you can revoke it at any time."
+        },
+        "http": {
+          "title": "Using HTTP",
+          "body": "Send the key as a Bearer value in the Authorization header of every request. There are two endpoints: GET /whoami returns the key’s organization, role and remaining budget; POST /rpc/<fn> runs one console action on the key’s behalf. The base address is {api}.",
+          "curlLabel": "curl example",
+          "fetchLabel": "JavaScript (fetch) example"
+        },
+        "cli": {
+          "title": "Using the command line",
+          "body": "The Hakemli command-line tool (hakemli) works with the same key. It needs two environment variables: HAKEMLI_API and HAKEMLI_KEY. The key is never passed as a command argument; it is only read from the environment, so it stays out of your shell history and the process list.",
+          "setupLabel": "Setup",
+          "verifyLabel": "Verify",
+          "commandsTitle": "Common commands",
+          "commands": {
+            "whoami": "The key’s organization, role and remaining daily calls",
+            "connections": "The connected buckets",
+            "datasets": "The datasets",
+            "dataset": "A dataset with its fields, variants and imports",
+            "import": "Import a manifest file (editor role required)",
+            "studyValidate": "Pre-validate a study plan",
+            "studySave": "Save a study as a draft (editor role required)",
+            "studyPublish": "Publish a study (editor role required)",
+            "results": "Print the results as JSON"
+          }
+        },
+        "errors": {
+          "title": "Error codes",
+          "body": "A successful request answers 200. A failure carries both an HTTP status and a human-readable code in the response body’s “error” field. Each code maps to one situation below.",
+          "tableTitle": "Code table",
+          "codeHeader": "Code",
+          "statusHeader": "HTTP",
+          "meaningHeader": "Meaning",
+          "codes": {
+            "signedOut": "The key is missing or no longer valid.",
+            "forbidden": "The role or organization does not allow this.",
+            "invalid": "An argument is invalid or missing.",
+            "notFound": "The requested resource was not found.",
+            "inUse": "The step no longer applies (e.g. changing a published study).",
+            "overBudget": "The daily call limit is spent.",
+            "tooOften": "Too many requests in a minute; wait and try again.",
+            "unavailable": "The service is temporarily unreachable."
+          }
+        },
+        "budget": {
+          "title": "Daily budget",
+          "body": "Each key has a daily call limit (default 1,000; up to 100,000). Every call, successful or not, counts against it; the counter resets at UTC midnight. Most actions spend one or two calls; an import spends about two calls per thousand lines; reading results spends one call per measure of each question. When the limit is spent, calls answer HTTP 429 with over_budget. If you need more, revoke the key and create a new one with a higher ceiling."
+        },
+        "agent": {
+          "title": "Using with an AI agent",
+          "body": "An AI agent like Claude Code can use Hakemli through a prepared skill file. It teaches the agent which commands exist, the safety rules, and how to set up a study step by step. Download the file and drop it into your agent’s skills folder. The agent must never ask for your key, print it, or write it to a file.",
+          "download": "Download agent skill file",
+          "downloadHint": "Saves as hakemli-skill.md."
+        }
+      }
     },
     "createDialog": {
       "title": "Create key",
@@ -488,6 +549,7 @@
       "read": "{lines, plural, one {# line read} other {# lines read}}",
       "finished": "Import finished",
       "cancel": "Stop",
+      "discard": "Discard",
       "problems": {
         "noFile": "Choose a manifest file.",
         "noLabel": "Write a label of at most 80 characters.",
@@ -523,6 +585,15 @@
       "upload": "Upload",
       "bucket": "Bucket",
       "showProblems": "Problem lines",
+      "showItems": "Show items",
+      "remove": "Remove",
+      "removed": "The import and its items were deleted.",
+      "removeBlocked": "Cannot remove: items from this import are used in a frozen slice or a published study.",
+      "removeDialog": {
+        "title": "Remove “{label}” import?",
+        "body": "All items this import brought in will be deleted. The removal is blocked if any item is used in a frozen slice or a published study. This cannot be undone.",
+        "confirm": "Remove"
+      },
       "empty": "No imports yet."
     },
     "problems": {
@@ -591,9 +662,18 @@
       "noOutput": "No output",
       "more": "Show more",
       "shown": "Showing {shown} of {total} items",
+      "filteredShown": "{matched} of {shown} items matched",
       "open": "Open file",
       "failed": "The file could not be opened. Run the connection check.",
-      "textFile": "Text file"
+      "textFile": "Text file",
+      "filter": {
+        "all": "All",
+        "yes": "Yes",
+        "no": "No",
+        "clear": "Clear filters"
+      },
+      "importFilter": "Showing items from the “{label}” import.",
+      "importFilterClear": "Clear this filter"
     },
     "slices": {
       "lead": "A slice is a filtered or sampled part of the dataset. As a draft its definition can change; once frozen its list of items is kept and studies use that list.",
@@ -608,7 +688,18 @@
         "state": "State",
         "items": "Items",
         "created": "Created",
-        "actions": "Actions"
+        "actions": "Actions",
+        "definition": "Definition"
+      },
+      "summary": {
+        "where": "Field",
+        "variants": "Variants",
+        "imports": "Imports",
+        "sample": "Sample",
+        "sampleOf": "{size} items (seed: {seed})",
+        "sampleOfPerVariant": "{size} items per variant (seed: {seed})",
+        "ids": "{count} ids",
+        "empty": "All items"
       },
       "draft": "Draft",
       "frozen": "Frozen",
@@ -628,7 +719,9 @@
       },
       "itemsDialog": {
         "title": "{name}: items",
-        "description": "In the slice's order, the first 200 items."
+        "description": "In the slice's order, the first 200 items. Click a row to open its content.",
+        "expand": "Open",
+        "notLoaded": "This item has not been loaded from the Items tab yet. Load it from \"Show more\" in the Items tab."
       },
       "dialog": {
         "titleNew": "New slice",
@@ -638,10 +731,11 @@
         "filtersHint": "One of the chosen values of a field is enough; with several fields chosen, all must match.",
         "variants": "Variants",
         "imports": "Imports",
-        "sample": "Take a sample",
-        "sampleSize": "Sample size",
+        "sample": "Take a random sample",
+        "sampleHelp": "Draws the given number of items at random from everything the filter keeps. The same seed always gives the same items, so the result is repeatable.",
+        "sampleSize": "How many items?",
         "seed": "Seed",
-        "seedHint": "The same seed gives the same sample. Cases are drawn together.",
+        "seedHint": "Same seed = same random items. A case's variants are drawn together.",
         "perVariant": "This many from each variant",
         "ids": "List of ids",
         "idsHint": "One item id per line. When given, the other filters are ignored.",
@@ -672,6 +766,10 @@
       "none": "This dataset has no published study yet.",
       "loading": "Reading the studies…",
       "variant": "Variant",
+      "filter": "Show:",
+      "clearFilter": "Show all",
+      "best": "Best",
+      "bestOf": "{best} / {total}",
       "n": "{n} answers",
       "measures": {
         "win_rate": "win rate",
@@ -1517,7 +1615,65 @@
       "snapshot": "Frozen results",
       "html": "Uploaded report"
     },
-    "snapshotOf": "From the study {study}"
+    "snapshotOf": "From the study {study}",
+    "recipients": {
+      "show": "{count, plural, =0 {No recipients} one {Recipients · # person} other {Recipients · # people}}",
+      "hide": "Hide recipients"
+    },
+    "search": {
+      "label": "Search reports",
+      "placeholder": "Title, study or recipient"
+    },
+    "filter": {
+      "legend": "Filters",
+      "kind": {
+        "label": "Report kind",
+        "all": "All",
+        "html": "Uploaded",
+        "snapshot": "Frozen"
+      },
+      "study": {
+        "label": "Study",
+        "all": "All studies"
+      },
+      "links": {
+        "label": "Link state",
+        "all": "All",
+        "withLive": "With a live link",
+        "expiredOnly": "Expired only",
+        "none": "Without links"
+      },
+      "empty": {
+        "title": "No reports match",
+        "body": "Try changing the filters."
+      },
+      "reset": "Clear filters"
+    },
+    "sort": {
+      "label": "Sort by",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "title": "Title",
+      "links": "Most shared first",
+      "lastOpened": "Last opened first"
+    },
+    "extend": "Extend",
+    "extendFor": "Extend {recipient}'s link",
+    "extendDialog": {
+      "title": "Extend the link",
+      "lead": "The new expiry is today plus the number of days you choose. This brings an expired link back to life with a fresh clock.",
+      "days": "How many more days should it last?",
+      "daysHint": "Between 1 and {max} days.",
+      "submit": "Extend",
+      "done": "The link is now valid until {date}.",
+      "problems": {
+        "days": "Enter a whole number from 1 to {max}.",
+        "forbidden": "Extending a link needs the editor role.",
+        "not_found": "The link was not found or has been revoked.",
+        "invalid": "The day count is invalid.",
+        "unavailable": "Could not extend. Try again."
+      }
+    }
   },
   "reviewer": {
     "frame": {

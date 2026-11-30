@@ -111,3 +111,5 @@ export const linkLimiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
 export const snapshotLimiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
 // The key API, per calling address: an import sends its items batch after batch, and the database counts each key's day.
 export const apiLimiter = createRateLimiter({ limit: 300, windowMs: 60_000 });
+// Serving the agent skill file: a small read of a static file, modest ceiling per address.
+export const skillLimiter = createRateLimiter({ limit: 60, windowMs: 60_000 });

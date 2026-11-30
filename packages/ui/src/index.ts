@@ -32,3 +32,4 @@ export * from './StandalonePage';
 export * from './Badge';
 export * from './Card';
 export * from './SectionTitle';
+export * from './InfoPopover';

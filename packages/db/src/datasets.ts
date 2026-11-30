@@ -209,7 +209,7 @@ export async function confirmFields(client: RpcClient, datasetId: string, fields
 
 /** One part of an item. A file has a key and `source`, the connection it is in (D-040); a text has neither. */
 export type ItemPart = { slot: 'output' | 'input'; position: number; role: string | null; modality: 'text' | 'image' | 'audio' | 'video'; storageKey: string | null; source: string | null; text: string | null; format: string | null; mime: string | null };
-export type Item = { id: string; case: string | null; variant: string | null; fields: Record<string, unknown>; parts: ItemPart[] };
+export type Item = { id: string; case: string | null; variant: string | null; fields: Record<string, unknown>; parts: ItemPart[]; importId: string | null };
 
 const itemsShape = z.array(
   z.object({
@@ -217,6 +217,7 @@ const itemsShape = z.array(
     case: z.string().nullable(),
     variant: z.string().nullable(),
     fields: z.record(z.unknown()),
+    import_id: z.string().uuid().nullable().optional(),
     parts: z.array(
       z.object({
         slot: z.enum(['output', 'input']),
@@ -233,11 +234,25 @@ const itemsShape = z.array(
   }),
 );
 
-/** A page of items with their parts, in id order after `after`. Any member. */
-export async function listItems(client: RpcClient, datasetId: string, page: { after?: string | null; limit?: number } = {}): Promise<Item[]> {
-  const rows = shaped(itemsShape, await call(client, 'console_items', { p_dataset: datasetId, p_after: page.after ?? null, p_limit: page.limit ?? 20 }));
+/** A page of items with their parts, in id order after `after`. `importId` scopes the page to one import. Any member. */
+export async function listItems(client: RpcClient, datasetId: string, page: { after?: string | null; limit?: number; importId?: string | null } = {}): Promise<Item[]> {
+  // Backward-compat with 0004/0012 (three-arg `console_items`): only add `p_import` when an import filter is actually
+  // asked for. PostgREST matches by the set of named arguments, so sending `p_import: null` to a stack that has not
+  // applied 0028 yet would be a "no such function" refusal.
+  const args: Record<string, unknown> = { p_dataset: datasetId, p_after: page.after ?? null, p_limit: page.limit ?? 20 };
+  if (page.importId) args.p_import = page.importId;
+  const rows = shaped(itemsShape, await call(client, 'console_items', args));
   return rows.map((row) => ({
-    ...row,
+    id: row.id,
+    case: row.case,
+    variant: row.variant,
+    fields: row.fields,
+    importId: row.import_id ?? null,
     parts: row.parts.map((part) => ({ slot: part.slot, position: part.position, role: part.role, modality: part.modality, storageKey: part.storage_key, source: part.source, text: part.text, format: part.format, mime: part.mime })),
   }));
+}
+
+/** Removes an import and the items it brought, if no slice or task uses them. Editors and up. */
+export async function removeImport(client: RpcClient, importId: string): Promise<void> {
+  await call(client, 'console_import_remove', { p_id: importId });
 }

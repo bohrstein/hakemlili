@@ -1,17 +1,53 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState } from 'react';
-import type { ImportSummary } from '@hakemli/db';
-import { Button, TBody, TD, TH, THead, TR, Table, WarningCircleIcon } from '@hakemli/ui';
+import { useCallback, useState } from 'react';
+import { DbError, removeImport, type ImportSummary } from '@hakemli/db';
+import { Button, Dialog, TBody, TD, TH, THead, TR, Table, WarningCircleIcon, useToast } from '@hakemli/ui';
+import { browserSupabase } from '@/lib/supabase/browser';
 import { ImportStatus } from './ImportStatus';
 import { ProblemsDialog } from './ProblemsDialog';
 
 /** Every import of a dataset, newest first, with what it did and the lines it could not take. */
-export function ImportHistory({ imports }: { imports: ImportSummary[] }) {
+export function ImportHistory({ imports, edits, onRefresh }: { imports: ImportSummary[]; edits?: boolean; onRefresh?: () => void }) {
   const t = useTranslations('datasets');
+  const tCommon = useTranslations('common');
+  const tError = useTranslations('errors');
   const format = useFormatter();
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const queries = useQueryClient();
+  const toast = useToast();
   const [open, setOpen] = useState<ImportSummary | null>(null);
+  const [removing, setRemoving] = useState<ImportSummary | null>(null);
+
+  const goToItems = useCallback(
+    (importId: string) => {
+      const params = new URLSearchParams(search.toString());
+      params.set('view', 'items');
+      params.set('import', importId);
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    },
+    [pathname, router, search],
+  );
+
+  const remove = useMutation({
+    mutationFn: (importRow: ImportSummary) => removeImport(browserSupabase(), importRow.id),
+    onSuccess: () => {
+      setRemoving(null);
+      toast.show({ title: t('imports.removed'), tone: 'good' });
+      void queries.invalidateQueries({ queryKey: ['imports'] });
+      void queries.invalidateQueries({ queryKey: ['items'] });
+      onRefresh?.();
+    },
+    onError: (error) => {
+      const code = error instanceof DbError ? error.code : 'unavailable';
+      toast.show({ title: code === 'conflict' || code === 'in_use' ? t('imports.removeBlocked') : tError(code), tone: 'bad' });
+    },
+  });
 
   return (
     <section aria-labelledby="imports-title" className="flex flex-col gap-5">
@@ -65,11 +101,23 @@ export function ImportHistory({ imports }: { imports: ImportSummary[] }) {
                 </TD>
                 <TD className="whitespace-nowrap text-muted">{format.dateTime(new Date(item.startedAt), { dateStyle: 'medium', timeStyle: 'short' })}</TD>
                 <TD className="text-right">
-                  {item.counts.rejected + item.counts.mismatched > 0 && (
-                    <Button variant="ghost" size="sm" onClick={() => setOpen(item)}>
-                      {t('imports.showProblems')}
-                    </Button>
-                  )}
+                  <div className="inline-flex flex-wrap items-center justify-end gap-1">
+                    {item.counts.imported + item.counts.updated > 0 && (
+                      <Button variant="ghost" size="sm" onClick={() => goToItems(item.id)}>
+                        {t('imports.showItems')}
+                      </Button>
+                    )}
+                    {item.counts.rejected + item.counts.mismatched > 0 && (
+                      <Button variant="ghost" size="sm" onClick={() => setOpen(item)}>
+                        {t('imports.showProblems')}
+                      </Button>
+                    )}
+                    {edits && item.status === 'done' && (
+                      <Button variant="ghost" size="sm" onClick={() => setRemoving(item)}>
+                        {t('imports.remove')}
+                      </Button>
+                    )}
+                  </div>
                 </TD>
               </TR>
             ))}
@@ -77,6 +125,23 @@ export function ImportHistory({ imports }: { imports: ImportSummary[] }) {
         </Table>
       )}
       <ProblemsDialog importId={open?.id ?? null} label={open?.label ?? ''} onClose={() => setOpen(null)} />
+      <Dialog
+        open={removing !== null}
+        onClose={() => setRemoving(null)}
+        title={t('imports.removeDialog.title', { label: removing?.label ?? '' })}
+        description={t('imports.removeDialog.body')}
+        closeLabel={tCommon('close')}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setRemoving(null)} disabled={remove.isPending}>
+              {tCommon('cancel')}
+            </Button>
+            <Button variant="danger" loading={remove.isPending} onClick={() => removing && remove.mutate(removing)}>
+              {t('imports.removeDialog.confirm')}
+            </Button>
+          </>
+        }
+      />
     </section>
   );
 }

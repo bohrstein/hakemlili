@@ -4,9 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState, type FormEvent } from 'react';
 import { DbError, createKey, listKeys, revokeKey, type DbErrorCode, type KeyRole, type Membership, type OrgKey } from '@hakemli/db';
-import { Button, CodeBlock, Dialog, EmptyState, Field, Input, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { Button, CodeBlock, Dialog, EmptyState, Field, InfoPopover, Input, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
+import { KeysDocs } from './KeysDocs';
 
 // A key's name, the same in every language.
 const CREATE_KEY = 'N';
@@ -78,9 +79,11 @@ export function Keys({ org, initialKeys, apiAddress }: { org: Membership; initia
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
           <h1 className="type-title text-ink">{t('title')}</h1>
-          <p className="max-w-[64ch] text-base text-muted">{t('lead', { org: org.name })}</p>
+          <InfoPopover label={tCommon('info')}>
+            <p className="text-sm text-muted">{t('lead', { org: org.name })}</p>
+          </InfoPopover>
         </div>
         <Button variant="primary" kbd={CREATE_KEY} onClick={open}>
           {t('create')}
@@ -139,17 +142,7 @@ export function Keys({ org, initialKeys, apiAddress }: { org: Membership; initia
         </Table>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="type-heading text-ink">{t('use.title')}</h2>
-        <p className="max-w-[70ch] text-sm text-muted">{t('use.body')}</p>
-        <CodeBlock
-          className="max-w-3xl"
-          label={t('use.example')}
-          copyLabel={t('copy')}
-          code={`curl -H "Authorization: Bearer $HAKEMLI_KEY" ${apiAddress}/whoami`}
-          onCopied={() => toast.show({ title: t('done.copied') })}
-        />
-      </section>
+      <KeysDocs apiAddress={apiAddress} />
 
       {made ? (
         <Dialog

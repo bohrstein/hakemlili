@@ -4,7 +4,8 @@
   },
   "common": {
     "cancel": "Vazgeç",
-    "close": "Kapat"
+    "close": "Kapat",
+    "info": "Bu sayfa hakkında bilgi"
   },
   "roles": {
     "owner": "Owner",
@@ -84,7 +85,7 @@
   },
   "members": {
     "title": "Üyeler",
-    "lead": "{org} console'una kimlerin girebildiği ve ne yapabildiği.",
+    "lead": "{org} panelinde kimlerin olduğunu, hangi yetkilere sahip olduklarını buradan yönetin.",
     "invite": "Üye davet et",
     "table": {
       "label": "Üyeler",
@@ -111,7 +112,7 @@
     },
     "inviteDialog": {
       "title": "Üye davet et",
-      "description": "Davet bu adrese yazılır. Kişi bu adresle giriş yaptığında şirkete katılır.",
+      "description": "Bu e-posta için davet oluşturulur. Kullanıcı bu e-posta ile giriş yaptığında şirkete otomatik olarak katılır.",
       "email": "E-posta",
       "role": "Rol",
       "submit": "Davet et"
@@ -127,7 +128,7 @@
       "confirm": "Ayrıl"
     },
     "done": {
-      "invited": "Davet yazıldı",
+      "invited": "Davet oluşturuldu",
       "invitedBody": "{email} giriş yaptığında şirkete katılır.",
       "renewed": "Davet yenilendi",
       "revoked": "Davet geri alındı",
@@ -143,13 +144,13 @@
   },
   "keys": {
     "title": "API anahtarları",
-    "lead": "Komut satırı ve kodlama ajanları {org} adına bu anahtarlarla çalışır. Her anahtar verdiğiniz rolle, günlük çağrı sınırı içinde iş görür.",
+    "lead": "Komut satırı araçları ve yapay zeka ajanları {org} adına bu anahtarlarla çalışır. Her anahtar seçtiğiniz rol ve günlük çağrı sınırı dahilinde çalışır.",
     "create": "Anahtar oluştur",
     "revoke": "Geri al",
     "copy": "Kopyala",
     "empty": {
       "title": "Henüz anahtar yok",
-      "body": "Veri yüklemeyi ve çalışma kurmayı komut satırından ya da bir ajandan yapmak için bir anahtar oluşturun."
+      "body": "Komut satırından ya da bir ajandan veri yüklemek ve çalışma kurmak için bir anahtar oluşturun."
     },
     "table": {
       "label": "API anahtarları",
@@ -164,21 +165,81 @@
       "unknown": "Bilinmiyor",
       "revokedOn": "Geri alındı · {date}"
     },
-    "use": {
-      "title": "Nasıl kullanılır",
-      "body": "Anahtarı HAKEMLI_KEY ortam değişkenine koyun; komut satırı ve ajanlar oradan okur. Her istek anahtarı Authorization başlığında taşır.",
-      "example": "Örnek istek"
+    "docs": {
+      "heading": "Kullanım dokümantasyonu",
+      "intro": "Anahtarın nasıl çalıştığını, hangi hata kodunun ne demek olduğunu ve bir yapay zeka ajanına nasıl vereceğinizi tek sayfada okuyun.",
+      "show": "Dokümantasyonu aç",
+      "hide": "Dokümantasyonu kapat",
+      "tocHeading": "İçindekiler",
+      "sections": {
+        "whatIs": {
+          "title": "API anahtarı nedir?",
+          "body": "Anahtarlar, otomatik araçların ve yapay zeka ajanlarının bu organizasyon adına çalışmasını sağlar. Her anahtar bir üye gibi davranır: seçtiğiniz rolle (Viewer okur, Editor yazar) ve belirlediğiniz günlük çağrı sınırı içinde iş görür. Anahtarın tamamı yalnızca oluşturulduğu anda bir kez gösterilir; sonrasında yalnızca özeti saklanır. Son kullanım zamanı tablodan izlenir, istediğiniz anda geri alınabilir."
+        },
+        "http": {
+          "title": "HTTP ile kullanım",
+          "body": "Anahtarı her isteğin Authorization başlığında Bearer olarak taşıyın. İki uç nokta vardır: GET /whoami anahtarın organizasyonunu, rolünü ve kalan bütçesini döner; POST /rpc/<fn> bir konsol işlemini anahtar adına çalıştırır. Taban adres {api} şeklindedir.",
+          "curlLabel": "curl örneği",
+          "fetchLabel": "JavaScript (fetch) örneği"
+        },
+        "cli": {
+          "title": "Komut satırından kullanım",
+          "body": "Hakemli komut satırı aracı (hakemli) aynı anahtarla çalışır. İki ortam değişkeni gerekir: HAKEMLI_API ve HAKEMLI_KEY. Anahtar hiçbir zaman komuta argüman olarak verilmez; yalnızca ortam değişkeninden okunur, böylece terminal geçmişine ve işlem listesine düşmez.",
+          "setupLabel": "Kurulum",
+          "verifyLabel": "Doğrulama",
+          "commandsTitle": "Sık kullanılan komutlar",
+          "commands": {
+            "whoami": "Anahtarın organizasyonu, rolü ve kalan günlük çağrı sayısı",
+            "connections": "Bağlı bucket'ların listesi",
+            "datasets": "Veri setlerinin listesi",
+            "dataset": "Bir veri setinin alanları, varyantları ve içe aktarımları",
+            "import": "Bir manifest dosyasını içe aktarır (editor rolü gerekir)",
+            "studyValidate": "Bir çalışma planını önceden doğrular",
+            "studySave": "Çalışmayı taslak olarak kaydeder (editor rolü gerekir)",
+            "studyPublish": "Çalışmayı yayınlar (editor rolü gerekir)",
+            "results": "Sonuçları JSON olarak basar"
+          }
+        },
+        "errors": {
+          "title": "Hata kodları",
+          "body": "Başarılı istek 200 döner. Başarısız istekte hem HTTP durumu hem de yanıt gövdesindeki “error” alanı okunabilir bir kod taşır. Her kod aşağıdaki durumu ifade eder.",
+          "tableTitle": "Kod tablosu",
+          "codeHeader": "Kod",
+          "statusHeader": "HTTP",
+          "meaningHeader": "Anlamı",
+          "codes": {
+            "signedOut": "Anahtar yok veya artık geçerli değil.",
+            "forbidden": "Rol veya organizasyon bu işleme izin vermiyor.",
+            "invalid": "Gönderilen argüman geçersiz veya eksik.",
+            "notFound": "İstenen kaynak bulunamadı.",
+            "inUse": "Adım artık geçerli değil (ör. yayınlanmış bir çalışmayı değiştirmeye çalışmak).",
+            "overBudget": "Günlük çağrı sınırı doldu.",
+            "tooOften": "Dakikalık istek sınırı aşıldı; biraz bekleyip tekrar deneyin.",
+            "unavailable": "Servis geçici olarak ulaşılamıyor."
+          }
+        },
+        "budget": {
+          "title": "Günlük bütçe",
+          "body": "Her anahtarın günlük bir çağrı sınırı vardır (varsayılan 1.000, en fazla 100.000). Başarılı ya da başarısız her çağrı bu sınırdan düşer; sayaç UTC gece yarısı sıfırlanır. Çoğu işlem bir ya da iki çağrı harcar; bir içe aktarım her bin satırda yaklaşık iki çağrıya karşılık gelir; sonuç okuma her sorunun her ölçümü için bir çağrıya. Sınır dolduğunda yanıt HTTP 429 ile over_budget olur. Daha yüksek bir sınır gerekirse mevcut anahtarı geri alıp yenisini daha yüksek bir sınırla oluşturabilirsiniz."
+        },
+        "agent": {
+          "title": "Yapay zeka ajanı ile kullanım",
+          "body": "Claude Code gibi bir yapay zeka ajanına Hakemli'yi öğretmek için hazırlanmış bir skill dosyası vardır. Bu dosya ajana hangi komutların olduğunu, güvenlik kurallarını ve bir çalışmayı adım adım nasıl kuracağını anlatır. Dosyayı indirip ajanınızın beceriler klasörüne yerleştirmeniz yeterli. Ajan, anahtarınızı asla sormamalı, ekrana basmamalı ya da bir dosyaya yazmamalıdır.",
+          "download": "Ajan beceri dosyasını indir",
+          "downloadHint": "hakemli-skill.md olarak iner."
+        }
+      }
     },
     "createDialog": {
       "title": "Anahtar oluştur",
-      "description": "Anahtar yalnızca oluşturulduğunda, bir kez gösterilir.",
+      "description": "Anahtar yalnızca oluşturulduğunda bir kez gösterilir. Anahtarınızı kaydetmeyi unutmayın.",
       "name": "Ad",
-      "nameHint": "Nerede kullanılacağını söyleyen bir ad: “CI”, “Veri ekibinin ajanı”.",
+      "nameHint": "Nerede kullanılacağını belirten bir ad: “CI”, “Veri ekibinin ajanı”.",
       "nameWrong": "1 ile 80 karakter arasında bir ad yazın.",
       "role": "Rol",
-      "roleHint": "Viewer yalnızca okur. Veri yükleyip çalışma kuracaksa Editor seçin.",
+      "roleHint": "Viewer yalnızca okuma yapar. Veri yükleyip çalışma kuracaksanız Editor'ü seçin.",
       "limit": "Günlük çağrı sınırı",
-      "limitHint": "Bir günde en fazla bu kadar çağrı; 1 ile {max, number} arası.",
+      "limitHint": "Bu anahtarın bir günde yapabileceği en fazla çağrı sayısı; 1 ile {max, number} arasıdır.",
       "limitWrong": "1 ile {max, number} arasında bir tam sayı yazın.",
       "submit": "Oluştur"
     },
@@ -464,7 +525,7 @@
         "fields": "Alanlar",
         "slices": "Dilimler",
         "imports": "İçe aktarmalar",
-        "variants": "Varyantlar"
+        "variants": "Modeller"
       }
     },
     "import": {
@@ -488,6 +549,7 @@
       "read": "{lines, plural, other {# satır okundu}}",
       "finished": "İçe aktarma tamamlandı",
       "cancel": "Durdur",
+      "discard": "Vazgeç",
       "problems": {
         "noFile": "Bir manifest dosyası seçin.",
         "noLabel": "Bir etiket yazın, en çok 80 karakter.",
@@ -523,6 +585,15 @@
       "upload": "Yükleme",
       "bucket": "Bucket",
       "showProblems": "Sorunlu satırlar",
+      "showItems": "Öğeleri gör",
+      "remove": "Sil",
+      "removed": "İçe aktarma ve getirdiği öğeler silindi.",
+      "removeBlocked": "Silinemez: bu içe aktarmanın öğeleri dondurulmuş bir dilimde veya yayınlanmış bir çalışmada kullanılıyor.",
+      "removeDialog": {
+        "title": "“{label}” içe aktarması silinsin mi?",
+        "body": "Bu içe aktarmadan gelen tüm öğeler silinir. Dondurulmuş bir dilimde veya yayınlanmış bir çalışmada kullanılan öğeler varsa silme engellenir. Geri alınamaz.",
+        "confirm": "Sil"
+      },
       "empty": "Henüz içe aktarma yok."
     },
     "problems": {
@@ -550,7 +621,7 @@
       }
     },
     "fields": {
-      "lead": "Alanlar manifestteki fields nesnesinden çıkarılır. Türü bir kez onaylayın; sonraki içe aktarmalar uymazsa bildirilir. Görünür alanlar değerlendiriciye gösterilir.",
+      "lead": "Her öğe için tutulan ek bilgiler (örn. konu, dil, uzunluk). Her alanın türünü bir kez onaylayın; sonraki içe aktarmalar farklı bir tipte veri getirirse size bildirilir. Görünür olarak işaretlenen alanlar değerlendiricinin ekranında görünür.",
       "label": "Alanlar",
       "key": "Alan",
       "type": "Tür",
@@ -564,7 +635,7 @@
       "guessed": "Tahmin",
       "save": "Alanları onayla",
       "saved": "Alanlar onaylandı",
-      "empty": "Henüz alan yok. fields taşıyan öğeler içe aktarıldığında burada görünür.",
+      "empty": "Henüz alan yok. Ek bilgi (konu, dil vb.) taşıyan öğeler içe aktarıldığında burada görünür.",
       "types": {
         "text": "Metin",
         "number": "Sayı",
@@ -591,9 +662,18 @@
       "noOutput": "Çıktı yok",
       "more": "Daha fazla göster",
       "shown": "{shown} / {total} öğe gösteriliyor",
+      "filteredShown": "{matched} / {shown} öğe filtrelendi",
       "open": "Dosyayı aç",
       "failed": "Dosya açılamadı. Bağlantı kontrolünü çalıştırın.",
-      "textFile": "Metin dosyası"
+      "textFile": "Metin dosyası",
+      "filter": {
+        "all": "Tümü",
+        "yes": "Evet",
+        "no": "Hayır",
+        "clear": "Filtreleri temizle"
+      },
+      "importFilter": "“{label}” içe aktarmasından gelen öğeler gösteriliyor.",
+      "importFilterClear": "Bu filtreyi kaldır"
     },
     "slices": {
       "lead": "Dilim, veri setinin süzülmüş ya da örneklenmiş bir parçasıdır. Taslakken tanımı değişebilir; dondurulunca öğe listesi kalıcı olur ve çalışmalar o listeyi kullanır.",
@@ -608,7 +688,18 @@
         "state": "Durum",
         "items": "Öğe",
         "created": "Oluşturuldu",
-        "actions": "İşlemler"
+        "actions": "İşlemler",
+        "definition": "Tanım"
+      },
+      "summary": {
+        "where": "Alan",
+        "variants": "Varyantlar",
+        "imports": "Partiler",
+        "sample": "Örneklem",
+        "sampleOf": "{size} öğe (tohum: {seed})",
+        "sampleOfPerVariant": "Her varyanttan {size} öğe (tohum: {seed})",
+        "ids": "{count} kimlik",
+        "empty": "Tüm öğeler"
       },
       "draft": "Taslak",
       "frozen": "Donduruldu",
@@ -628,7 +719,9 @@
       },
       "itemsDialog": {
         "title": "{name}: öğeler",
-        "description": "Dilimdeki sırasıyla, ilk 200 öğe."
+        "description": "Dilimdeki sırasıyla, ilk 200 öğe. Bir satıra tıklayıp içeriğini açabilirsiniz.",
+        "expand": "Aç",
+        "notLoaded": "Bu öğe henüz Öğeler sekmesinden yüklenmemiş. Öğeler sekmesinde \"Daha fazla göster\" ile yükleyin."
       },
       "dialog": {
         "titleNew": "Yeni dilim",
@@ -638,11 +731,12 @@
         "filtersHint": "Bir alanda seçilen değerlerden biri yeterli; birden çok alan seçilirse hepsi uymalı.",
         "variants": "Varyantlar",
         "imports": "Partiler",
-        "sample": "Örneklem al",
-        "sampleSize": "Örneklem büyüklüğü",
-        "seed": "Tohum",
-        "seedHint": "Aynı tohum aynı örneklemi verir. Vakalar birlikte seçilir.",
-        "perVariant": "Her varyanttan bu kadar",
+        "sample": "Rastgele örneklem al",
+        "sampleHelp": "Süzgece uyan öğelerin arasından belirtilen sayıda rastgele öğe seçilir. Aynı tohum (seed) her seferinde aynı öğeleri verir; böylece sonuç tekrarlanabilir olur.",
+        "sampleSize": "Kaç öğe seçilsin?",
+        "seed": "Tohum (seed)",
+        "seedHint": "Aynı tohum = aynı rastgele öğeler. Aynı vakanın varyantları birlikte seçilir.",
+        "perVariant": "Her varyanttan ayrı ayrı bu kadar seç",
         "ids": "Kimlik listesi",
         "idsHint": "Her satıra bir öğe kimliği. Verilirse diğer süzgeçler yok sayılır.",
         "preview": "{count, plural, =0 {Hiçbir öğe seçilmiyor} other {# öğe seçiliyor}}",
@@ -672,6 +766,10 @@
       "none": "Bu veri setinin yayınlanmış bir çalışması yok.",
       "loading": "Çalışmalar okunuyor…",
       "variant": "Varyant",
+      "filter": "Göster:",
+      "clearFilter": "Hepsini göster",
+      "best": "Önde",
+      "bestOf": "{best} / {total}",
       "n": "{n} yanıt",
       "measures": {
         "win_rate": "kazanma oranı",
@@ -1415,7 +1513,7 @@
   },
   "reports": {
     "title": "Raporlar",
-    "lead": "Sonuç sayfasında dondurduğunuz görünümler ve yüklediğiniz HTML raporları. Her alıcıya ayrı bir link verin; linklerin süresi, kaç kez açıldıkları ve iptalleri burada.",
+    "lead": "Sonuç sayfasında dondurduğunuz görünümleri ve yüklediğiniz HTML raporlarını buradan yönetin. Her alıcıya ayrı bir link verin; linklerin süresini, kaç kez açıldıklarını ve iptal durumlarını takip edin.",
     "add": "Rapor yükle",
     "empty": {
       "title": "Henüz rapor yok",
@@ -1458,7 +1556,7 @@
     },
     "removeDialog": {
       "title": "“{title}” kaldırılsın mı?",
-      "body": "Rapor {links, plural, =0 {silinir} other {ve # linki silinir; linkler hemen çalışmaz olur}}. Geri alınamaz.",
+      "body": "{links, plural, =0 {Rapor silinir.} other {Rapor ve # linki silinir; linkler hemen çalışmaz olur.}} Geri alınamaz.",
       "confirm": "Kaldır"
     },
     "upload": {
@@ -1501,14 +1599,14 @@
       "copy": "Kopyala",
       "copied": "Adres kopyalandı.",
       "recipient": "Alıcı",
-      "recipientHint": "Kime gönderdiğinizi hatırlamanız için; örneğin Ayşe, Pazarlama.",
+      "recipientHint": "Kime gönderdiğinizi hatırlamak için bir ad; örneğin Ayşe, Pazarlama.",
       "days": "Geçerlilik (gün)",
-      "daysHint": "1 ile {max} gün arası.",
+      "daysHint": "1 ile {max} gün arasıdır.",
       "problems": {
-        "recipient": "Alıcıyı yazın (en fazla 120 karakter).",
+        "recipient": "Bir alıcı adı yazın (en fazla 120 karakter).",
         "days": "1 ile {max} arasında bir gün sayısı yazın.",
         "forbidden": "Link oluşturmak için düzenleyici rolü gerekir.",
-        "not_configured": "Paylaşım adresi ayarlanmamış.",
+        "not_configured": "Rapor paylaşım servisi yapılandırılmamış.",
         "unavailable": "Link oluşturulamadı. Tekrar deneyin."
       }
     },
@@ -1517,7 +1615,65 @@
       "snapshot": "Dondurulmuş sonuç",
       "html": "Yüklenen rapor"
     },
-    "snapshotOf": "{study} çalışmasından"
+    "snapshotOf": "{study} çalışmasından",
+    "recipients": {
+      "show": "{count, plural, =0 {Alıcı yok} other {Alıcılar · # kişi}}",
+      "hide": "Alıcıları gizle"
+    },
+    "search": {
+      "label": "Raporlarda ara",
+      "placeholder": "Başlık, çalışma veya alıcı"
+    },
+    "filter": {
+      "legend": "Filtreler",
+      "kind": {
+        "label": "Rapor türü",
+        "all": "Tümü",
+        "html": "Yüklenen",
+        "snapshot": "Dondurulmuş"
+      },
+      "study": {
+        "label": "Çalışma",
+        "all": "Tüm çalışmalar"
+      },
+      "links": {
+        "label": "Link durumu",
+        "all": "Tümü",
+        "withLive": "Canlı linki olanlar",
+        "expiredOnly": "Süresi dolmuş olanlar",
+        "none": "Hiç linki olmayanlar"
+      },
+      "empty": {
+        "title": "Eşleşen rapor yok",
+        "body": "Filtreleri değiştirmeyi deneyin."
+      },
+      "reset": "Filtreleri sıfırla"
+    },
+    "sort": {
+      "label": "Sırala",
+      "newest": "En yeni önce",
+      "oldest": "En eski önce",
+      "title": "Başlığa göre",
+      "links": "Çok paylaşılanlar önce",
+      "lastOpened": "Son açılanlar önce"
+    },
+    "extend": "Süreyi uzat",
+    "extendFor": "{recipient} linkinin süresini uzat",
+    "extendDialog": {
+      "title": "Linkin süresini uzat",
+      "lead": "Yeni son kullanma tarihi, bugünden itibaren seçtiğiniz gün sayısı kadar ileri olur. Süresi dolmuş linkler bu şekilde yeniden kullanılabilir hale gelir.",
+      "days": "Kaç gün daha geçerli olsun?",
+      "daysHint": "1 ile {max} gün arasıdır.",
+      "submit": "Süreyi uzat",
+      "done": "Linkin süresi {date} tarihine kadar uzatıldı.",
+      "problems": {
+        "days": "1 ile {max} arasında bir gün sayısı yazın.",
+        "forbidden": "Süreyi uzatmak için düzenleyici rolü gerekir.",
+        "not_found": "Link bulunamadı ya da iptal edilmiş.",
+        "invalid": "Gün sayısı geçersiz.",
+        "unavailable": "Uzatılamadı. Tekrar deneyin."
+      }
+    }
   },
   "reviewer": {
     "frame": {

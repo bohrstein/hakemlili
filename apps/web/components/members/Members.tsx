@@ -17,7 +17,7 @@ import {
   type Member,
   type Membership,
 } from '@hakemli/db';
-import { Button, Dialog, Field, Input, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { Button, Dialog, Field, InfoPopover, Input, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
 import { looksLikeEmail, normaliseEmail } from '@/lib/login';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
@@ -111,9 +111,11 @@ export function Members({ org, myId, initialMembers, initialInvites, signInAddre
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
           <h1 className="type-title text-ink">{t('title')}</h1>
-          <p className="max-w-[60ch] text-base text-muted">{t('lead', { org: org.name })}</p>
+          <InfoPopover label={tCommon('info')}>
+            <p className="text-sm text-muted">{t('lead', { org: org.name })}</p>
+          </InfoPopover>
         </div>
         {manages && (
           <Button variant="primary" kbd={INVITE_KEY} onClick={() => setInviting(true)}>

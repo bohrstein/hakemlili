@@ -118,6 +118,8 @@ export function DatasetDetail({ org, initial }: { org: Membership; initial: Data
             more={items.hasNextPage ? { loading: items.isFetchingNextPage, load: () => void items.fetchNextPage() } : undefined}
             connectionId={dataset.data.connectionId}
             total={itemCount}
+            fields={fields.data}
+            imports={imports.data}
             onImport={edits ? () => show('imports') : undefined}
           />
         </TabPanel>
@@ -125,7 +127,7 @@ export function DatasetDetail({ org, initial }: { org: Membership; initial: Data
           <FieldsTable datasetId={id} fields={fields.data} edits={edits} />
         </TabPanel>
         <TabPanel value="slices" className="focus-visible:outline-none">
-          <SlicesPanel datasetId={id} edits={edits} fields={fields.data} importLabels={[...new Set(imports.data.map((m) => m.label))]} />
+          <SlicesPanel datasetId={id} edits={edits} fields={fields.data} importLabels={[...new Set(imports.data.map((m) => m.label))]} connectionId={dataset.data.connectionId} />
         </TabPanel>
         <TabPanel value="variants" className="focus-visible:outline-none">
           {/* Asked only while on screen: every study of the dataset is read for it. */}
@@ -133,7 +135,7 @@ export function DatasetDetail({ org, initial }: { org: Membership; initial: Data
         </TabPanel>
         <TabPanel value="imports" className="flex flex-col gap-12 focus-visible:outline-none">
           {edits && <ImportPanel datasetId={id} prefix={connectionPrefix} onFinished={refresh} />}
-          <ImportHistory imports={imports.data} />
+          <ImportHistory imports={imports.data} edits={edits} onRefresh={refresh} />
         </TabPanel>
       </Tabs>
     </div>

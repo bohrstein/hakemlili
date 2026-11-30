@@ -15,10 +15,13 @@ import {
   removeSlice,
   saveSlice,
   type DatasetField,
+  type Item,
   type SliceRecord,
 } from '@hakemli/db';
-import { Button, Dialog, EmptyState, Field, Input, SkeletonText, TBody, TD, TH, THead, TR, Table, Textarea, cn, useToast } from '@hakemli/ui';
+import { Button, Dialog, EmptyState, Field, InfoPopover, Input, SkeletonText, TBody, TD, TH, THead, TR, Table, Textarea, cn, useToast } from '@hakemli/ui';
 import { browserSupabase } from '@/lib/supabase/browser';
+import { summarizeSlice } from '@/lib/sliceSummary';
+import { PartView } from './ItemList';
 
 const NAME_LENGTH = 80;
 /** Fields offered as filters: the breakdowns (at most 50 distinct values), a handful. */
@@ -30,7 +33,7 @@ const codeOf = (error: unknown) => (error instanceof DbError ? error.code : 'una
  * The slices of a dataset (docs/product/studies.md, "Slice"): drafts whose definition can change, and frozen ones whose
  * list of items is kept. Any member looks; editors make, freeze and remove them.
  */
-export function SlicesPanel({ datasetId, edits, fields, importLabels }: { datasetId: string; edits: boolean; fields: DatasetField[]; importLabels: string[] }) {
+export function SlicesPanel({ datasetId, edits, fields, importLabels, connectionId }: { datasetId: string; edits: boolean; fields: DatasetField[]; importLabels: string[]; connectionId: string }) {
   const t = useTranslations('datasets.slices');
   const tCommon = useTranslations('common');
   const tError = useTranslations('errors');
@@ -96,7 +99,9 @@ export function SlicesPanel({ datasetId, edits, fields, importLabels }: { datase
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <p className="max-w-[70ch] text-sm text-muted">{t('lead')}</p>
+        <InfoPopover label={tCommon('info')}>
+          <p className="text-sm text-muted">{t('lead')}</p>
+        </InfoPopover>
         {list.length > 0 && add}
       </div>
       {slices.isPending ? (
@@ -108,6 +113,7 @@ export function SlicesPanel({ datasetId, edits, fields, importLabels }: { datase
           <THead>
             <TR>
               <TH>{t('table.name')}</TH>
+              <TH>{t('table.definition')}</TH>
               <TH>{t('table.state')}</TH>
               <TH numeric>{t('table.items')}</TH>
               <TH>{t('table.created')}</TH>
@@ -120,6 +126,9 @@ export function SlicesPanel({ datasetId, edits, fields, importLabels }: { datase
             {list.map((slice) => (
               <TR key={slice.id}>
                 <TD className="font-medium">{slice.name}</TD>
+                <TD className="max-w-[22rem] whitespace-normal">
+                  <SliceDefinitionSummary definition={slice.definition} />
+                </TD>
                 <TD>
                   {slice.frozenAt ? (
                     <span className="text-ink">
@@ -210,7 +219,7 @@ export function SlicesPanel({ datasetId, edits, fields, importLabels }: { datase
           </>
         }
       />
-      <SliceItemsDialog slice={showing} onClose={() => setShowing(null)} />
+      <SliceItemsDialog slice={showing} datasetId={datasetId} connectionId={connectionId} onClose={() => setShowing(null)} />
     </div>
   );
 }
@@ -222,25 +231,140 @@ function DraftCount({ datasetId, definition }: { datasetId: string; definition: 
   return <span className="text-muted">{preview.data ? format.number(preview.data.count) : ''}</span>;
 }
 
-function SliceItemsDialog({ slice, onClose }: { slice: SliceRecord | null; onClose: () => void }) {
+/** Shows which filters a slice was built from, as small chips, so the list reads at a glance. */
+function SliceDefinitionSummary({ definition }: { definition: SliceDefinition }) {
+  const t = useTranslations('datasets.slices.summary');
+  const entries = summarizeSlice(definition, {
+    where: t('where'),
+    variants: t('variants'),
+    imports: t('imports'),
+    sample: t('sample'),
+    sampleItem: ({ size, seed, perVariant }) => (perVariant ? t('sampleOfPerVariant', { size, seed }) : t('sampleOf', { size, seed })),
+    ids: t('ids', { count: 0 }),
+    empty: t('empty'),
+  });
+  // The ids label needs the real count; `summarizeSlice` puts the id count in `value`.
+  return (
+    <div className="flex flex-wrap gap-1">
+      {entries.map((entry, index) => (
+        <span key={`${entry.kind}-${entry.label}-${index}`} className="inline-flex items-center gap-1 rounded-md border border-line bg-fill/60 px-2 py-0.5 text-[0.75rem]">
+          {entry.kind !== 'empty' && entry.kind !== 'sample' && entry.kind !== 'ids' && <span className="text-muted">{entry.label}:</span>}
+          <span className="text-ink">
+            {entry.kind === 'ids' ? t('ids', { count: Number(entry.value) }) : entry.kind === 'empty' || entry.kind === 'sample' ? entry.value || entry.label : entry.value}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function SliceItemsDialog({ slice, datasetId, connectionId, onClose }: { slice: SliceRecord | null; datasetId: string; connectionId: string; onClose: () => void }) {
   const t = useTranslations('datasets.slices.itemsDialog');
   const tCommon = useTranslations('common');
   const items = useQuery({ queryKey: ['slice-items', slice?.id], queryFn: () => listSliceItems(browserSupabase(), slice?.id as string, { limit: 200 }), enabled: slice !== null });
+  // The dataset's items are already loaded as pages by DatasetDetail; read from the cache to show content inline
+  // without a second roundtrip per item. Items beyond the loaded pages show a hint instead of the content.
+  const queryClient = useQueryClient();
+  const sliceId = slice?.id;
+  const itemsMap = useMemo(() => {
+    // Recompute when the slice changes so the dialog reads the most recent `items` cache each time it opens.
+    void sliceId;
+    const data = queryClient.getQueryData<{ pages: Item[][] }>(['items', datasetId]);
+    const map = new Map<string, Item>();
+    if (data?.pages) {
+      for (const page of data.pages) for (const item of page) map.set(item.id, item);
+    }
+    return map;
+  }, [queryClient, datasetId, sliceId]);
+
   return (
-    <Dialog open={slice !== null} onClose={onClose} title={t('title', { name: slice?.name ?? '' })} description={t('description')} closeLabel={tCommon('close')}>
+    <Dialog open={slice !== null} onClose={onClose} title={t('title', { name: slice?.name ?? '' })} description={t('description')} closeLabel={tCommon('close')} className="w-[min(56rem,calc(100vw-2rem))]">
       {items.isPending ? (
         <SkeletonText lines={4} />
       ) : (
-        <ol className="flex max-h-[55dvh] flex-col gap-1 overflow-y-auto font-mono text-[0.8125rem]">
-          {(items.data ?? []).map((item) => (
-            <li key={item.position} className="flex gap-3">
-              <span className="w-10 text-right text-muted tabular-nums">{item.position}</span>
-              <span className="break-all text-ink">{item.id}</span>
-            </li>
-          ))}
+        <ol className="flex max-h-[65dvh] flex-col gap-1.5 overflow-y-auto">
+          {(items.data ?? []).map((entry) => {
+            const loaded = itemsMap.get(entry.id);
+            return (
+              <li key={entry.position}>
+                <details className="group rounded-md border border-line bg-fill/30 [&_summary::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-[0.8125rem] font-mono select-none hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current pointer-coarse:min-h-11">
+                    <span className="w-10 text-right text-muted tabular-nums">{entry.position}</span>
+                    <span className="min-w-0 flex-1 truncate text-ink">{entry.id}</span>
+                    <span className="shrink-0 text-muted text-[0.75rem] group-open:hidden">{t('expand')}</span>
+                  </summary>
+                  <div className="border-t border-line p-3">
+                    {loaded ? (
+                      <SliceItemPreview item={loaded} connectionId={connectionId} />
+                    ) : (
+                      <p className="text-sm text-muted">{t('notLoaded')}</p>
+                    )}
+                  </div>
+                </details>
+              </li>
+            );
+          })}
         </ol>
       )}
     </Dialog>
+  );
+}
+
+/** A compact ItemCard-like preview for a slice item: fields, inputs then output, shared with ItemList's layout. */
+function SliceItemPreview({ item, connectionId }: { item: Item; connectionId: string }) {
+  const t = useTranslations('datasets.items');
+  const inputs = item.parts.filter((part) => part.slot === 'input');
+  const outputs = item.parts.filter((part) => part.slot === 'output');
+  const fields = Object.entries(item.fields);
+  return (
+    <div className="flex flex-col gap-3">
+      {(item.case || item.variant || fields.length > 0) && (
+        <p className="flex flex-wrap gap-x-3 gap-y-1 text-[0.75rem] text-muted">
+          {item.case && (
+            <span>
+              {t('case')} <span className="font-mono text-ink">{item.case}</span>
+            </span>
+          )}
+          {item.variant && (
+            <span>
+              {t('variant')} <span className="font-mono text-ink">{item.variant}</span>
+            </span>
+          )}
+          {fields.map(([key, value]) => (
+            <span key={key}>
+              <span className="font-mono">{key}:</span> <span className="text-ink">{Array.isArray(value) ? value.join(', ') : String(value ?? '—')}</span>
+            </span>
+          ))}
+        </p>
+      )}
+      <div className={cn('grid gap-3', inputs.length > 0 && 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
+        {inputs.length > 0 && (
+          <div className="flex min-w-0 flex-col gap-2">
+            <h5 className="text-[0.75rem] font-medium text-muted">{t('inputs')}</h5>
+            <ul className="flex flex-col gap-2">
+              {inputs.map((part) => (
+                <li key={part.position} className="flex flex-col gap-1">
+                  <span className="font-mono text-[0.7rem] text-muted">{part.role}</span>
+                  <PartView part={part} connectionId={connectionId} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="flex min-w-0 flex-col gap-2">
+          <h5 className="text-[0.75rem] font-medium text-muted">{t('output')}</h5>
+          {outputs.length === 0 ? (
+            <p className="text-sm text-muted">{t('noOutput')}</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {outputs.map((part) => (
+                <PartView key={part.position} part={part} connectionId={connectionId} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -443,6 +567,7 @@ function SliceDialog({
               <input type="checkbox" checked={draft.sample} onChange={(event) => set({ sample: event.target.checked })} className="size-4 accent-[var(--hk-ink)]" />
               {t('sample')}
             </label>
+            <p className="max-w-[60ch] text-[0.8125rem] text-muted">{t('sampleHelp')}</p>
             {draft.sample && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label={t('sampleSize')}>

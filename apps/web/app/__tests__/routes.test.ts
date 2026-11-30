@@ -20,6 +20,8 @@ const ROUTES: Record<string, { methods: string[]; ownPagesOnly: boolean; note: s
   // The key API (D-044): its credential is a key in a header, which another site cannot make a browser send. It reads no cookie.
   'api/v1/whoami': { methods: ['GET'], ownPagesOnly: false, note: 'answers only to a key in the authorization header' },
   'api/v1/rpc/[fn]': { methods: ['POST'], ownPagesOnly: false, note: 'answers only to a key in the authorization header; no session is read' },
+  // Serves the agent skill file as a download: public documentation, no session, no secret.
+  'api/skill': { methods: ['GET'], ownPagesOnly: false, note: 'serves the agent SKILL.md as a download; no secrets, no session' },
 };
 
 const APP = join(__dirname, '..');

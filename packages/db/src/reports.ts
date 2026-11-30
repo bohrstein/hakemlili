@@ -146,6 +146,15 @@ export async function revokeShareLink(client: RpcClient, linkId: string): Promis
   await call(client, 'console_link_revoke', { p_id: linkId });
 }
 
+/**
+ * Moves a live or expired link's expiry to `now() + days` (1 to 90), so an expired link comes back to life with a
+ * fresh clock. The token and the opens stay as they are; a revoked link refuses (0027_link_extend.sql). Editors and up.
+ * Returns the new `expires_at` as an ISO string.
+ */
+export async function extendShareLink(client: RpcClient, linkId: string, days: number): Promise<string> {
+  return shaped(instant, await call(client, 'console_link_extend', { p_id: linkId, p_days: days }));
+}
+
 /** A bucket a report shows files of: S3's with its region, Google Cloud Storage's without (D-041). */
 export type ReportBucket = { provider: StorageProvider; bucket: string; region: string | null };
 export type OpenedReport = { orgId: string; slug: string; kind: 'html' | 'snapshot'; sealed: string; scriptHashes: string[]; buckets: ReportBucket[] };

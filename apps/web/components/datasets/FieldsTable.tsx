@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { DbError, FIELD_TYPES, FIELD_VISIBILITY, confirmFields, type DatasetField, type FieldType, type FieldVisibility } from '@hakemli/db';
-import { Button, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { Button, InfoPopover, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
 import { browserSupabase } from '@/lib/supabase/browser';
 
 type Draft = Record<string, { type: FieldType; visibility: FieldVisibility }>;
@@ -17,6 +17,7 @@ const draftOf = (fields: DatasetField[]): Draft => Object.fromEntries(fields.map
  */
 export function FieldsTable({ datasetId, fields, edits }: { datasetId: string; fields: DatasetField[]; edits: boolean }) {
   const t = useTranslations('datasets.fields');
+  const tCommon = useTranslations('common');
   const tError = useTranslations('errors');
   const format = useFormatter();
   const toast = useToast();
@@ -49,7 +50,9 @@ export function FieldsTable({ datasetId, fields, edits }: { datasetId: string; f
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <p className="max-w-[70ch] text-sm text-muted">{t('lead')}</p>
+        <InfoPopover label={tCommon('info')}>
+          <p className="text-sm text-muted">{t('lead')}</p>
+        </InfoPopover>
         {edits && (
           <Button variant={unsaved ? 'primary' : 'secondary'} loading={save.isPending} onClick={() => save.mutate()}>
             {t('save')}
