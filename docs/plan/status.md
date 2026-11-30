@@ -258,6 +258,27 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
   (`unix_socket_directories=''` reaches Postgres 18 with its quotes: "could not create lock file ''/.s.PGSQL..."), even
   with `HAKEMLI_PG_BIN` set; `tools/cli`'s `main.test.ts` expects Unix file modes (0o755). None of the three touches
   what D-050 changed; `pnpm check` stops at the first.
+- **Pages feel slow in development (measured 2026-11-24, one laptop, one run each).** Time to first byte over ten
+  console pages: production (`next build` 1 min 45 s, then `next start`) 37 to 103 ms; turbopack dev 0.37 to 0.60 s on
+  a revisit, about 2 s the first time a route is visited, 2 to 4.5 s after a restart (15.5 keeps no cache that helps),
+  and 11 to 15 s for the very first request after a start (`/`, middleware and layout); webpack dev 5 to 15 s on a
+  first visit, 3.9 to 6.8 s on every return after about a minute (it drops idle pages and compiles them again), 0.45 to
+  1.6 s only for requests a few seconds apart. Production carries the same middleware, session check and data calls
+  in about 50 ms, so the database and the page code are not the slow part: development mode is. Memory: production
+  134 MB, turbopack dev 0.9 GB fresh and 1.8 GB after hours. A turbopack server left running for hours was the
+  slowest case in daily use: 1.0 to 1.6 s on pages it had already compiled, against 0.37 to 0.60 s on a fresh one
+  (one run); a restart costs 11 to 15 s once and is worth it. Use production (`pnpm --filter @hakemli/web build`, then
+  `start`) for clicking through the product and for judging the desk's speed; keep turbopack for editing. Not tried: a
+  Windows Defender exclusion for the repository and `.next` (needs an administrator), and Node 22 (`.nvmrc`; this
+  machine runs 24).
+- **A stray lockfile makes Next treat the home folder as the workspace root.** `C:\Users\arsla\package-lock.json`
+  (empty, from February) is picked over the repository's, and every start prints the warning. Setting
+  `outputFileTracingRoot` and `turbopack.root` to the repository was tried and changed no timing, so it is not the
+  cause of the slowness; deleting that file or setting the two options silences the warning.
+- **`.claude/launch.json` entries do not start from the desktop app on Windows.** `runtimeExecutable: "sh"` answers
+  "Command not found: sh". A `pnpm` entry (`runtimeArgs: ["--filter", "@hakemli/web", "dev"]`) starts fine; it was
+  added as `web-pnpm` beside the `sh` entries, which were left as they were.
+
 - **Connector against a real bucket.** `connector.local.test.ts` has not been run: it needs an SSO login and
   `HAKEMLI_LOCAL_BUCKET`, `HAKEMLI_LOCAL_REGION`, `HAKEMLI_LOCAL_PREFIX`, `HAKEMLI_AWS_SSO_PROFILE` (and
   `HAKEMLI_APP_ORIGIN` for the CORS part). Run `pnpm --filter @hakemli/connectors test:local` once before `P0-08`; it
@@ -426,10 +447,19 @@ Newest first. One line per finished task or decision.
 - 2026-11-24: D-046: the reviewer side of Phase 1b is built before the company: open reviewer accounts, consent,
   panels, earnings (record only), segments of five or more in results, public links answered without an account.
   Phase 1b detailed in `implementation-plan.md` (`P1B-01` to `P1B-13`).
+- 2026-11-24: Timed the console three ways (webpack dev, turbopack dev, production build and start); production
+  answers about 10 times faster than turbopack on a revisit and 30 to 100 times on a first visit, and the stray
+  home-folder lockfile is not the cause. No code changed; numbers and follow-ups under "Follow-ups".
 - 2026-11-23: D-045: the analysis theme (after artificialanalysis.ai): white and black with hairlines, serif titles,
   pills, one violet marker, six data colours, `Card`, `Badge`, `SectionTitle`; a person's own theme in the account
   menu. On branch `design/analysis-theme`. The logo: a black pill with three frames and the name, chosen from twelve
   MarketingX vector concepts (`docs/design/logos/`).
+- 2026-11-23: A second made-up manifest, `samples/urun-aciklamalari.jsonl` (12 cases x `model-a`/`model-b`/`model-c`,
+  inline text only). Read with the upload's own reader: 36 items, no problems; core's planner makes 12 tasks for an A/B
+  and for a set of three. Imported through the console on the local stack (Bilgisayarımda): 36 lines, 36 added, none
+  rejected; 12 items per variant; field types confirmed. The local organization `deneme` now holds the connection
+  "Örnek", the dataset "Ürün açıklamaları" and a draft A/B study on it (`ab_tie`, `model-a` against `model-b`, 12
+  tasks, about 6 minutes; the editor warns that `model-c`'s 12 items are not compared). Not published.
 - 2026-11-16: `P2-08` done. The `hakemli` command line, the blind-copy plan and the agent skill. The part of Phase 2
   that needs no company is done.
 - 2026-11-16: `P2-07` done. Organization keys (D-044, approved): checked in the database, acting as a member of their
