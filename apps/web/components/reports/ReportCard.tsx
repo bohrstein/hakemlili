@@ -3,10 +3,10 @@
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import type { LinkState } from '@hakemli/core';
 import type { ReportRecord, ShareLinkRecord } from '@hakemli/db';
-import { Button, CaretDownIcon, TBody, TD, TH, THead, TR, Table, cn } from '@hakemli/ui';
+import { Button, CaretDownIcon, Status, TBody, TD, TH, THead, TR, Table, type StatusTone } from '@hakemli/ui';
 import { reportLinks } from '@/lib/reportFilters';
 
-const STATE_TONE: Record<LinkState, string> = { live: 'text-good', expired: 'text-muted', revoked: 'text-bad' };
+const STATE_TONE: Record<LinkState, StatusTone> = { live: 'good', expired: 'neutral', revoked: 'neutral' };
 
 /**
  * One report card: its title, metadata, role-gated actions and its recipient links. The link table is kept behind a
@@ -96,7 +96,7 @@ export function ReportCard({
                       <span className="block truncate text-[0.75rem] text-muted">{link.createdBy ? t('createdBy', { date: day(link.createdAt), by: link.createdBy }) : t('created', { date: day(link.createdAt) })}</span>
                     </TD>
                     <TD className="max-w-[12rem] whitespace-normal">
-                      <span className={cn('text-sm', STATE_TONE[state])}>{t(`state.${state}`, { date: day(state === 'revoked' ? (link.revokedAt ?? link.expiresAt) : link.expiresAt) })}</span>
+                      <Status tone={STATE_TONE[state]} className="text-sm">{t(`state.${state}`, { date: day(state === 'revoked' ? (link.revokedAt ?? link.expiresAt) : link.expiresAt) })}</Status>
                     </TD>
                     <TD numeric>{format.number(link.opens)}</TD>
                     <TD className="text-[0.8125rem] text-muted">{link.lastOpenedAt ? day(link.lastOpenedAt) : t('never')}</TD>

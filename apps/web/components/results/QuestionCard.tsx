@@ -378,7 +378,7 @@ function Summary({
               <TD>
                 <span className="flex items-baseline gap-3">
                   <span className="font-mono text-[0.75rem] text-dim">{format.number(index + 1)}</span>
-                  <button type="button" onClick={() => onPick(rank.variant)} className="font-mono text-[0.8125rem] text-ink hover:underline">
+                  <button type="button" onClick={() => onPick(rank.variant)} className="font-mono text-[0.8125rem] text-ink hover:text-nav hover:underline">
                     {rank.variant}
                   </button>
                 </span>
@@ -401,7 +401,7 @@ function Summary({
     <span className="flex items-baseline gap-3">
       <span className="font-mono text-[0.75rem] text-dim">{format.number(index + 1)}</span>
       {onOpen ? (
-        <button type="button" onClick={onOpen} className="font-mono text-[0.8125rem] text-ink hover:underline">
+        <button type="button" onClick={onOpen} className="font-mono text-[0.8125rem] text-ink hover:text-nav hover:underline">
           {variant}
         </button>
       ) : (
@@ -512,7 +512,7 @@ function Summary({
         <button
           type="button"
           onClick={() => onPick(`${which}:${line.variant}`, 'best_worst', t('pickEnd', { end: which === 'best' ? question.bestLabel : question.worstLabel, variant: line.variant }))}
-          className="hover:underline"
+          className="hover:text-nav hover:underline"
         >
           {percent(count / line.n)}
         </button>

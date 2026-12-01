@@ -35,7 +35,7 @@ export function InfoPopover({ label, children, className }: { label: string; chi
         // A balloon under and to the right of the trigger. `pointer-events-none` lets the person move the cursor through
         // it when closed; `group-hover`/`group-focus-within` let it swallow events only while it is actually visible.
         className={cn(
-          'pointer-events-none absolute top-full right-0 z-20 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-md border border-line bg-surface p-3 text-sm whitespace-normal text-ink shadow-lg',
+          'pointer-events-none absolute top-full right-0 z-20 mt-1 w-[min(22rem,calc(100vw-2rem))] rounded-md border border-line bg-surface p-3 text-sm whitespace-normal text-ink shadow-overlay',
           'opacity-0 transition-opacity duration-100 motion-reduce:transition-none',
           'group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100',
         )}

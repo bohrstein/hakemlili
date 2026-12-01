@@ -1,8 +1,8 @@
 /*
  * Hakemli's look: the analysis theme (D-045). White paper, black ink, hairline borders and nothing else on the
  * interface, so that the data carries the colour. One violet marks where you are and what you chose; six data colours
- * paint charts and the small square before a section's title; titles are set in a serif. Green and red mean an outcome
- * and nothing else. Its reference is the look of artificialanalysis.ai, rebuilt here with free faces and our own tokens.
+ * paint charts and the small square before a section's title; titles are set in a serif. Green, red, amber and cyan
+ * say the state of a thing (D-051) and never decorate. Its reference is the look of artificialanalysis.ai, rebuilt here with free faces and our own tokens.
  * There are two themes: "paper" (light) for the console, reports and the reviewer's home, and "room" (dark), a neutral
  * viewing room for the desk, where the media being judged must be the only colour on screen.
  * Rules and the token table: docs/engineering/conventions.md, "UI". The values are mirrored in tokens.ts and a test
@@ -15,6 +15,8 @@
  *
  * Theme: the system's preference decides, unless an element carries data-theme="light" or data-theme="dark". The
  * attribute works on any element, so the desk is dark inside a light console.
+ * Skin: paper and room are the default look. data-skin="console" (the company console and staff ops, D-051) swaps every
+ * token for a blue-slate "day" (light) and "night" (dark) value; the desk is never skinned (data-skin="room").
  */
 
 /* Only our colours and shadows exist: `bg-red-500` and `shadow-xl` produce nothing. */
@@ -47,6 +49,8 @@
   --color-accent: var(--hk-accent);
   --color-good: var(--hk-good);
   --color-bad: var(--hk-bad);
+  --color-warn: var(--hk-warn);
+  --color-info: var(--hk-info);
   --color-data-1: var(--hk-data-1);
   --color-data-2: var(--hk-data-2);
   --color-data-3: var(--hk-data-3);
@@ -54,8 +58,12 @@
   --color-data-5: var(--hk-data-5);
   --color-data-6: var(--hk-data-6);
   --color-on-data: var(--hk-on-data);
+  --color-chrome: var(--hk-chrome);
+  --color-select: var(--hk-select);
+  --color-wash: var(--hk-wash);
+  --color-nav: var(--hk-nav);
 
-  --shadow-raised: 0 1px 2px var(--hk-shadow);
+  --shadow-raised: var(--hk-shadow-raised);
   --shadow-overlay: 0 1px 2px var(--hk-shadow), 0 16px 40px -12px var(--hk-shadow);
 }
 
@@ -84,12 +92,16 @@
   }
 
   /*
-   * Each token once, paper value first, room value second. Mixing at 0% or 100% returns one of the two exactly.
-   * The block applies to every themed element as well as the root, because a custom property is worked out where it
-   * is declared.
+   * The default skin: paper and the room. Each token once, paper value first, room value second. Mixing at 0% or 100%
+   * returns one of the two exactly. The block applies to every themed element as well as the root, because a custom
+   * property is worked out where it is declared. It also applies to data-skin="room": the desk's roots name it, so
+   * the desk is neutral grey inside a console skin even if something ever puts both attributes on one element
+   * (D-051). The data colours are fills, the same in both themes. The logo's pill is black on paper, a quiet grey in
+   * the room. chrome, select, wash and nav only matter in the console skin; here they are the nearest neutral.
    */
   :root,
-  [data-theme] {
+  [data-theme],
+  [data-skin='room'] {
     --hk-canvas: color-mix(in srgb, #ffffff, #111111 var(--hk-dark));
     --hk-surface: color-mix(in srgb, #ffffff, #181818 var(--hk-dark));
     --hk-fill: color-mix(in srgb, #f1f2f4, #232323 var(--hk-dark));
@@ -102,23 +114,97 @@
     --hk-on-mark: color-mix(in srgb, #ffffff, #111111 var(--hk-dark));
     --hk-primary: color-mix(in srgb, #000000, #f5f5f5 var(--hk-dark));
     --hk-on-primary: color-mix(in srgb, #ffffff, #111111 var(--hk-dark));
-    /* The logo's pill and its letters: black and white on paper, a quiet grey pill in the room. */
     --hk-brand: color-mix(in srgb, #000000, #2e2e2e var(--hk-dark));
     --hk-on-brand: color-mix(in srgb, #ffffff, #f5f5f5 var(--hk-dark));
     --hk-accent: color-mix(in srgb, #741a66, #e676fd var(--hk-dark));
     --hk-good: color-mix(in srgb, #127436, #5cc98a var(--hk-dark));
     --hk-bad: color-mix(in srgb, #c81e1e, #ff8a80 var(--hk-dark));
-    /* The data colours are fills: the same in both themes, and never the only sign of what they stand for. */
+    --hk-warn: color-mix(in srgb, #8a5a00, #e0b060 var(--hk-dark));
+    --hk-info: color-mix(in srgb, #0b5f8a, #7cc8f0 var(--hk-dark));
     --hk-data-1: color-mix(in srgb, #8842fd, #8842fd var(--hk-dark));
     --hk-data-2: color-mix(in srgb, #fde002, #fde002 var(--hk-dark));
     --hk-data-3: color-mix(in srgb, #ff7734, #ff7734 var(--hk-dark));
     --hk-data-4: color-mix(in srgb, #b1fdeb, #b1fdeb var(--hk-dark));
     --hk-data-5: color-mix(in srgb, #e676fd, #e676fd var(--hk-dark));
     --hk-data-6: color-mix(in srgb, #ceff73, #ceff73 var(--hk-dark));
-    /* Text on a light data colour (2 to 6), in both themes: the data colours do not change, so neither does this. */
     --hk-on-data: color-mix(in srgb, #000000, #000000 var(--hk-dark));
+    --hk-chrome: color-mix(in srgb, #f1f2f4, #181818 var(--hk-dark));
+    --hk-select: color-mix(in srgb, #f1f2f4, #232323 var(--hk-dark));
+    --hk-wash: color-mix(in srgb, #f1f2f4, #232323 var(--hk-dark));
+    --hk-nav: color-mix(in srgb, #000000, #f5f5f5 var(--hk-dark));
     /* Shadows carry their own strength: barely there on paper, deeper in the room. */
     --hk-shadow: color-mix(in srgb, #0000000d, #000000a6 var(--hk-dark));
+    --hk-shadow-raised: 0 1px 2px var(--hk-shadow);
+    /* Corners that skins change: a panel (card, table, code block), and the type of titles (see the utilities below). */
+    --hk-radius-panel: 0.5rem;
+    --hk-font-title: var(--font-serif);
+    --hk-title-weight: 400;
+    --hk-title-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    --hk-heading-size: 1.375rem;
+    --hk-title-tracking: -0.015em;
+    /* A table's header: ink on a hairline on paper and in the room; muted on a stronger line in the console (D-051). */
+    --hk-th-ink: var(--hk-ink);
+    --hk-th-rule: var(--hk-line);
+
+    color: var(--hk-ink);
+  }
+
+  /*
+   * The console skin (D-051): the company console and staff ops put data-skin="console" on their frame. Inside it every
+   * token takes a day (light) or night (dark) value, mixed by the same --hk-dark switch, so the system's preference and
+   * the person's choice work as before. This block comes after the default one, so it also wins on an element that
+   * carries both a data-theme and a data-skin. It does not reach a desk: the desk's root has its own data-theme, which
+   * recomputes every token there, and data-skin="room". Neutrals here are blue-slate on purpose (a narrow hue band,
+   * tested); everywhere else they stay grey (D-045).
+   */
+  [data-skin='console'] {
+    --hk-canvas: color-mix(in srgb, #f4f5f9, #171922 var(--hk-dark));
+    --hk-surface: color-mix(in srgb, #ffffff, #1e2130 var(--hk-dark));
+    --hk-fill: color-mix(in srgb, #e9ebf2, #292e42 var(--hk-dark));
+    --hk-line: color-mix(in srgb, #d3d7e4, #363c55 var(--hk-dark));
+    --hk-line-strong: color-mix(in srgb, #7a82a8, #737aa2 var(--hk-dark));
+    --hk-ink: color-mix(in srgb, #1e2235, #e6e9f2 var(--hk-dark));
+    --hk-muted: color-mix(in srgb, #5a6283, #9ca3c4 var(--hk-dark));
+    --hk-dim: color-mix(in srgb, #7c84a9, #6a7299 var(--hk-dark));
+    --hk-mark: color-mix(in srgb, #2959b8, #7aa2f7 var(--hk-dark));
+    --hk-on-mark: color-mix(in srgb, #ffffff, #16161e var(--hk-dark));
+    --hk-primary: color-mix(in srgb, #2959b8, #7aa2f7 var(--hk-dark));
+    --hk-on-primary: color-mix(in srgb, #ffffff, #16161e var(--hk-dark));
+    --hk-brand: color-mix(in srgb, #24283b, #292e42 var(--hk-dark));
+    --hk-on-brand: color-mix(in srgb, #f4f5f9, #c0caf5 var(--hk-dark));
+    --hk-accent: color-mix(in srgb, #6b3fb3, #bb9af7 var(--hk-dark));
+    --hk-good: color-mix(in srgb, #2a6f38, #9ece6a var(--hk-dark));
+    --hk-bad: color-mix(in srgb, #b82c4a, #f7768e var(--hk-dark));
+    --hk-warn: color-mix(in srgb, #8a5a12, #e0af68 var(--hk-dark));
+    --hk-info: color-mix(in srgb, #0b6b8a, #7dcfff var(--hk-dark));
+    --hk-data-1: color-mix(in srgb, #7aa2f7, #7aa2f7 var(--hk-dark));
+    --hk-data-2: color-mix(in srgb, #bb9af7, #bb9af7 var(--hk-dark));
+    --hk-data-3: color-mix(in srgb, #ff9e64, #ff9e64 var(--hk-dark));
+    --hk-data-4: color-mix(in srgb, #73daca, #73daca var(--hk-dark));
+    --hk-data-5: color-mix(in srgb, #e0af68, #e0af68 var(--hk-dark));
+    --hk-data-6: color-mix(in srgb, #ff007c, #ff007c var(--hk-dark));
+    --hk-on-data: color-mix(in srgb, #16161e, #16161e var(--hk-dark));
+    --hk-chrome: color-mix(in srgb, #e6e8f0, #16161e var(--hk-dark));
+    --hk-select: color-mix(in srgb, #d6e1fb, #283457 var(--hk-dark));
+    --hk-wash: color-mix(in srgb, #e2e7f6, #212640 var(--hk-dark));
+    --hk-nav: color-mix(in srgb, #2959b8, #7aa2f7 var(--hk-dark));
+    /* Overlays keep a subtle shadow; cards and lifted tabs get none, they are told apart by their border and fill. */
+    --hk-shadow: color-mix(in srgb, #1f233514, #00000099 var(--hk-dark));
+    --hk-shadow-raised: 0 0 #0000;
+    /* Controls 4 px, panels 6 px, overlays 8 px: the utilities read these through var(), so they change here. */
+    --radius-md: 0.25rem;
+    --radius-lg: 0.25rem;
+    --radius-xl: 0.5rem;
+    --hk-radius-panel: 0.375rem;
+    /* Titles are the interface face, semibold, and smaller: hierarchy by weight, not by a serif. */
+    --font-serif: var(--font-sans);
+    --hk-font-title: var(--font-sans);
+    --hk-title-weight: 600;
+    --hk-title-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+    --hk-heading-size: 1.125rem;
+    --hk-title-tracking: -0.01em;
+    --hk-th-ink: var(--hk-muted);
+    --hk-th-rule: var(--hk-line-strong);
 
     color: var(--hk-ink);
   }
@@ -191,19 +277,19 @@
  * tables in mono.
  */
 @utility type-title {
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-family: var(--hk-font-title);
+  font-size: var(--hk-title-size);
   line-height: 1.05;
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-weight: var(--hk-title-weight);
+  letter-spacing: var(--hk-title-tracking);
   text-wrap: balance;
 }
 
 @utility type-heading {
-  font-family: var(--font-serif);
-  font-size: 1.375rem;
+  font-family: var(--hk-font-title);
+  font-size: var(--hk-heading-size);
   line-height: 1.25;
-  font-weight: 400;
+  font-weight: var(--hk-title-weight);
   letter-spacing: -0.005em;
   text-wrap: balance;
 }

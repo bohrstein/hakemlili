@@ -124,7 +124,7 @@ export function PreviewPanel({
       )}
 
       {full && (
-        <div ref={overlay} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('label')} data-theme="dark" className="fixed inset-0 z-40 flex flex-col bg-canvas text-ink focus-visible:outline-none">
+        <div ref={overlay} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('label')} data-theme="dark" data-skin="room" className="fixed inset-0 z-40 flex flex-col bg-canvas text-ink focus-visible:outline-none">
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2">
             <span className="text-[0.8125rem] font-medium text-ink">{t('label')}</span>
             <button

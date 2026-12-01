@@ -23,16 +23,22 @@ own tokens; nothing of that site's files, faces, marks or pictures is used.
 - **Outcomes.** Green and red mean a positive and a negative result, and nothing else.
 - **News in plum.** A label that says something is new or changed ("Güncelleme") is set small in the accent colour.
 
-Two themes, one system:
+Two skins, each with a light and a dark theme (D-051). The skin says where you are, the theme follows the system or
+the person's choice:
 
-| Theme | Name | Used for | Why |
+| Look | Skin | Used for | Why |
 |---|---|---|---|
-| Light | paper | Console, reports, share pages, the reviewer's home | Tables, charts and documents read best on white; a shared report is a document |
-| Dark | room | The desk, always | A neutral, dark surround is how visual media is judged: the clip must be the only colour on screen and the interface must not tint it |
+| Paper | default, light | Reports, share pages, the reviewer's home, login | Tables, charts and documents read best on white; a shared report is a document |
+| Room | default, dark | The desk, always | A neutral, dark surround is how visual media is judged: the clip must be the only colour on screen and the interface must not tint it |
+| Day | console, light | The company console and staff ops | A work surface used all day: blue-slate neutrals, one blue, borders not shadows |
+| Night | console, dark | The same, in the dark | In the spirit of the Tokyo Night editor theme |
 
-The reference has no dark theme; the room is drawn from the same greys. The system's preference picks the theme, or
-the person does in the account menu; the desk carries `data-theme="dark"` on its own root and is the room even inside a
-paper console.
+D-045 still governs every surface that is not the console or staff ops. The console skin keeps its structure
+(hairlines, six data colours, status tones green, red, amber and cyan for the state of a thing only, D-051) and changes its colours, its corners (4 px controls, 6 px
+panels, 8 px dialogs) and its titles (the interface face at weight 600, smaller). The reference has no dark theme; the
+room is drawn from the same greys. The system's preference picks the theme, or the person does in the account menu; the
+desk carries `data-theme="dark"` and `data-skin="room"` on its own root and is the room even inside a console, day or
+night, and its preview in the console is the room too.
 
 ## Type
 
@@ -93,7 +99,7 @@ sample data.
 | Screen | Picture | What it decides |
 |---|---|---|
 | Sign-in | ![Sign-in](comps/web-1-sign-in.jpg) | A narrow form column on paper, the photograph filling the other half. One field, one ink button with its key. The sign-in page at `/login` has this layout |
-| Console: studies | ![Studies](comps/web-2-studies.jpg) | Navigation is one line across the top, not a sidebar: tables and results get the full width. The current item carries the marker. The row the keyboard is on is filled and shows `Enter` |
+| Console: studies | ![Studies](comps/web-2-studies.jpg) | Navigation was one line across the top; superseded by D-051 for the console, which has a left sidebar (collapsible to a rail, a drawer on a phone) and a thin top bar with the trail. The current item carries the marker. The row the keyboard is on is filled and shows `Enter` |
 | Console: new study | ![New study](comps/web-3-new-study.jpg) | A study is three choices on one page (slice, form, audience) with a summary and the one ink action beside them. No wizard, no step numbers. The chosen form tile is marked |
 | Desk: a pair | ![Desk](comps/web-4-desk-pair.jpg) | The room. Media is the only colour. One task on one screen; every answer shows its key; the chosen answer is filled with the marker. The showcase at `/dev/ui` has a working copy of this layout |
 | Console: results | ![Results](comps/web-5-results.jpg) | The headline figure, then one split bar (ink, grey, outlined), then a breakdown table with small difference bars in green and red. No pie chart, no card grid |

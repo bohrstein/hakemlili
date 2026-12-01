@@ -8,6 +8,7 @@ import { useCallback, useState } from 'react';
 import { hasRole } from '@hakemli/core';
 import { getDataset, listFields, listImports, listItems, type Dataset, type DatasetField, type ImportSummary, type Item, type Membership } from '@hakemli/db';
 import { ArrowLeftIcon, Button, Tab, TabList, TabPanel, Tabs } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
@@ -88,7 +89,7 @@ export function DatasetDetail({ org, initial }: { org: Membership; initial: Data
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="type-title break-words text-ink">{name}</h1>
+            <PageTitle title={name} info={t('detail.info')} />
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
               <span>{t('detail.items', { count: itemCount })}</span>
               <span aria-hidden>·</span>

@@ -1,62 +1,46 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
-import { Brand, cn } from '@hakemli/ui';
-import { UserMenu } from '@/components/console/UserMenu';
+import { useMemo, type ReactNode } from 'react';
+import { BrandMark, cn } from '@hakemli/ui';
+import { Shell } from '@/components/shell/Shell';
+import { opsNav, type OpsNavId } from '@/lib/nav';
 import { opsPath } from '@/lib/paths';
-
-const PLACES = [
-  { key: 'quality', href: opsPath('kalite') },
-  { key: 'panels', href: opsPath('paneller') },
-] as const;
+import type { SidebarState } from '@/lib/sidebar';
 
 /**
- * The frame of our own staff's screens (P1B-04): a desk for a few people at a computer, so a wide column and two places,
- * as pills in the header like the console's.
+ * The frame of our own staff's screens (P1B-04): the same shell as the console (D-051) with two places, the quality
+ * queue and the panel requests, and the way back to the app.
  */
-export function OpsFrame({ email, children }: { email: string | null; children: ReactNode }) {
+export function OpsFrame({ email, sidebar, children }: { email: string | null; sidebar: SidebarState; children: ReactNode }) {
   const t = useTranslations('ops.frame');
-  const pathname = usePathname();
+  const nav = useMemo(() => opsNav(), []);
+  const labels: Record<OpsNavId, string> = { quality: t('quality'), panels: t('panels') };
   return (
-    <div className="min-h-dvh bg-canvas">
-      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-30 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm">
-        {t('skip')}
-      </a>
-      <header className="sticky top-0 z-20 bg-canvas/90 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-4 sm:px-8">
-          <Link href={opsPath('kalite')} className="flex shrink-0 items-center gap-2.5 rounded-md">
-            <Brand />
-            <span className="text-sm text-muted">{t('team')}</span>
+    <div data-skin="console">
+      <Shell
+        nav={nav}
+        labels={labels}
+        root={t('team')}
+        header={(collapsed) => (
+          <Link
+            href={opsPath('kalite')}
+            title={collapsed ? t('team') : undefined}
+            className={cn('flex h-9 min-w-0 items-center gap-2.5 rounded-md px-2 text-sm font-medium text-ink hover:bg-wash pointer-coarse:min-h-11', collapsed ? 'w-9 shrink-0 px-0' : 'flex-1')}
+          >
+            <BrandMark className="mx-0.5 h-4" />
+            <span className={collapsed ? 'sr-only' : 'truncate'}>{t('team')}</span>
           </Link>
-          <nav aria-label={t('label')} className="flex items-center gap-0.5 rounded-full bg-line/60 p-1">
-            {PLACES.map((place) => {
-              const current = pathname === place.href || pathname.startsWith(`${place.href}/`);
-              return (
-                <Link
-                  key={place.key}
-                  href={place.href}
-                  aria-current={current ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex h-8 items-center rounded-full px-3.5 text-sm whitespace-nowrap transition-colors duration-100 focus-visible:-outline-offset-2',
-                    current ? 'bg-primary text-on-primary' : 'text-ink hover:bg-surface/70',
-                  )}
-                >
-                  {t(place.key)}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="ml-auto">
-            <UserMenu email={email} mode={{ href: '/', label: t('leave') }} />
-          </div>
-        </div>
-      </header>
-      <main id="content" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-24 sm:px-8 sm:pt-10">
+        )}
+        switchTo={{ href: '/', label: t('leave'), icon: 'switch' }}
+        email={email}
+        skip={t('skip')}
+        navLabel={t('label')}
+        initial={sidebar}
+      >
         {children}
-      </main>
+      </Shell>
     </div>
   );
 }

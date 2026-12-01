@@ -50,6 +50,7 @@ import {
   type StudyRecord,
 } from '@hakemli/db';
 import { ArrowLeftIcon, Badge, Button, CaretDownIcon, DataSquare, Dialog, EmptyState, Field, Input, SectionTitle, Segmented, Select, Tiles, buttonClass, cn, useToast, type DataColor } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
@@ -440,7 +441,7 @@ export function StudyEditor({ org, viewer, datasets, panels, study, initialSpec 
       <div className="flex flex-col gap-4">
         <BackLink org={org} label={t('back')} />
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 className="type-title min-w-0 break-words text-ink">{study ? (typeof saved?.name === 'string' ? saved.name : study.name) : t('titleNew')}</h1>
+          <PageTitle title={study ? (typeof saved?.name === 'string' ? saved.name : study.name) : t('titleNew')} info={t('info')} />
           {study && (
             <Link href={`${orgPath(org.slug, 'studies', 'new')}?from=${study.id}`} className={buttonClass({ variant: 'ghost' })}>
               {t('duplicate')}
@@ -879,7 +880,7 @@ function BackLink({ org, label }: { org: Membership; label: string }) {
 }
 
 /**
- * One layer of the page (D-050): a card whose title opens and closes it. A closed layer keeps its fields (they are only
+ * One layer of the page (D-050): a card whose header bar opens and closes it. A closed layer keeps its fields (they are only
  * hidden) and says in its header how many problems it holds and, where it helps, what was chosen in it.
  */
 function Layer({
@@ -904,9 +905,21 @@ function Layer({
   const panel = `study-layer-${index}-panel`;
   return (
     <section id={`study-layer-${index}`} className="scroll-mt-24 rounded-lg border border-line bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 sm:px-6">
+      {/* The whole bar is the target: the one real button stretches over it (`after`), and what the bar shows besides the title is text, so a click on it lands on the button. The ring is drawn round the bar. */}
+      <div
+        className={cn(
+          'relative flex cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-lg px-5 py-4 transition-colors duration-100 hover:bg-wash has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-ink sm:px-6',
+          !open && 'rounded-b-lg',
+        )}
+      >
         <h2 className="min-w-0">
-          <button type="button" aria-expanded={open} aria-controls={panel} onClick={onToggle} className="flex items-center gap-3 rounded-sm text-left">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panel}
+            onClick={onToggle}
+            className="flex cursor-pointer items-center gap-3 rounded-sm text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']"
+          >
             <CaretDownIcon aria-hidden className={cn('size-4 shrink-0 text-muted transition-transform duration-150', !open && '-rotate-90')} />
             <span className="type-heading flex items-baseline gap-[0.45em] text-ink">
               <DataSquare color={color} className="translate-y-[-0.08em]" />

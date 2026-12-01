@@ -17,7 +17,8 @@ import {
   type Member,
   type Membership,
 } from '@hakemli/db';
-import { Button, Dialog, Field, InfoPopover, Input, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { Button, Dialog, Field, Input, Select, Status, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { looksLikeEmail, normaliseEmail } from '@/lib/login';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
@@ -111,12 +112,7 @@ export function Members({ org, myId, initialMembers, initialInvites, signInAddre
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex items-center gap-2">
-          <h1 className="type-title text-ink">{t('title')}</h1>
-          <InfoPopover label={tCommon('info')}>
-            <p className="text-sm text-muted">{t('lead', { org: org.name })}</p>
-          </InfoPopover>
-        </div>
+        <PageTitle title={t('title')} info={t('lead', { org: org.name })} />
         {manages && (
           <Button variant="primary" kbd={INVITE_KEY} onClick={() => setInviting(true)}>
             {t('invite')}
@@ -222,7 +218,7 @@ export function Members({ org, myId, initialMembers, initialInvites, signInAddre
                     <TR key={open.email}>
                       <TD className="font-medium">{open.email}</TD>
                       <TD className="text-muted">{tRole(open.role)}</TD>
-                      <TD className={expired ? 'text-bad' : 'text-muted'}>{expired ? t('invites.expired') : day(open.expiresAt)}</TD>
+                      <TD className="text-muted">{expired ? <Status tone="warn">{t('invites.expired')}</Status> : day(open.expiresAt)}</TD>
                       <TD className="text-right">
                         {/* An owner invitation is ours to make and to renew, not the console's. */}
                         {open.role !== 'owner' && (

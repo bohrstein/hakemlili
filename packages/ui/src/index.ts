@@ -30,6 +30,7 @@ export * from './Brand';
 export * from './logo';
 export * from './StandalonePage';
 export * from './Badge';
+export * from './Status';
 export * from './Card';
 export * from './SectionTitle';
 export * from './InfoPopover';

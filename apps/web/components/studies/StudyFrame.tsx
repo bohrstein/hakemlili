@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { hasRole, measuresFor, type InsightMeasure } from '@hakemli/core';
 import { DbError, getDataset, getStudy, listFields, listStudyLinks, previewStudy, setStudyStatus, type Membership, type StudyRecord, type StudyStatus as Status } from '@hakemli/db';
 import { ArrowLeftIcon, Button, Dialog, Progress, buttonClass, useToast } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { useInsight } from '@/components/results/useInsight';
 import { deskPath, orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
@@ -107,7 +108,7 @@ export function StudyFrame({
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="type-title break-words text-ink">{study.name}</h1>
+            <PageTitle title={study.name} info={t('info')} />
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
               <StudyStatus status={study.status} />
               <span aria-hidden>·</span>

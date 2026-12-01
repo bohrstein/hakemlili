@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { DbError, createPanelInvite, removePanelMember, revokePanelInvite, type Membership, type PanelDetail as Panel } from '@hakemli/db';
 import { ArrowLeftIcon, Badge, Button, CodeBlock, Dialog, EmptyState, Field, Input, SectionTitle, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 
@@ -67,7 +68,7 @@ export function PanelDetail({ org, panel, edits, joinBase }: { org: Membership; 
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="flex flex-col gap-2">
-            <h1 className="type-title text-ink">{panel.name}</h1>
+            <PageTitle title={panel.name} info={t('info')} />
             <p className="text-sm text-muted">
               {t(`join.${panel.joinMode}`)} · <span className="font-mono">{panel.slug}</span>
             </p>
@@ -102,7 +103,7 @@ export function PanelDetail({ org, panel, edits, joinBase }: { org: Membership; 
                 <TR key={member.code} className={member.state === 'removed' ? 'text-muted' : undefined}>
                   <TD className="font-mono">{member.code}</TD>
                   <TD>
-                    <Badge tone={member.state === 'active' ? 'good' : member.state === 'requested' ? 'new' : 'neutral'}>{t(`members.states.${member.state}`)}</Badge>
+                    <Badge tone={member.state === 'active' ? 'good' : member.state === 'requested' ? 'info' : 'neutral'}>{t(`members.states.${member.state}`)}</Badge>
                   </TD>
                   <TD className="text-muted">{day(member.joinedAt)}</TD>
                   <TD className="text-right">

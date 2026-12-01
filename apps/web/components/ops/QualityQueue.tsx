@@ -67,7 +67,7 @@ export function QualityQueue({ flags }: { flags: QualityFlag[] }) {
             <TR key={flag.id}>
               <TD>
                 <div className="flex flex-col gap-1">
-                  <Badge tone="bad">{t(`kinds.${flag.kind}`)}</Badge>
+                  <Badge tone="warn">{t(`kinds.${flag.kind}`)}</Badge>
                   <span className="text-[0.8125rem] text-muted">{detail(flag)}</span>
                 </div>
               </TD>

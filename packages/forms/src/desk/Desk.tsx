@@ -391,7 +391,7 @@ export function Desk({ form, tasks, labels, mode, onSubmit, onUndo, onSubmitted,
 
   return (
     // Laid out by its own width (container queries), so a preview in a narrow column looks as it will on that width.
-    <div ref={root} data-theme="dark" className={cn('@container relative flex h-full min-h-0 flex-col bg-canvas text-ink', className)} onClick={giveUpFocus}>
+    <div ref={root} data-theme="dark" data-skin="room" className={cn('@container relative flex h-full min-h-0 flex-col bg-canvas text-ink', className)} onClick={giveUpFocus}>
       {header}
       {state.done || !task ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">

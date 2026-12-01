@@ -205,6 +205,15 @@ to Phase 1b's reviewer side (D-046).
 
 ## Follow-ups
 
+- **Console skin and sidebar (D-051, 2026-12-01).** Done: `data-skin` mechanism, four new tokens, day and night values,
+  corners and titles scoped to the skin, tests in all four looks, `/dev/ui` skin switch; the sidebar shell for console
+  and ops (`components/shell/`, `lib/nav.ts`, `lib/sidebar.ts`). Not looked at in a browser by the agents that built
+  it (no browser tool, local Supabase not running): check `/dev/ui` (Console, both themes) and a console page at
+  desktop and 375 px, expanded, collapsed and the drawer, day and night. The shell's `Brand` logo is gone from the
+  console header (the org tile replaced it); decide where the logo lives. The top bar's right side is empty. Known gaps: the `html` background (overscroll area) and the browser's `themeColor`
+  (`app/layout.tsx`) still use paper and room values under a console page; `packages/db` has 9 failing tests
+  ("permission denied for table connections", `0028_import_remove` and three other files) that fail the same way on a
+  clean tree; `InfoPopover` carried a removed `shadow-lg` that failed the colour-discipline test, now `shadow-overlay`.
 - **Ranking drag across wrapped rows is geometry-only (`P2-16`).** `dropAt` reads wrapped rows but was only tested with numbers; try dragging between lines at 375 px. A drag does not auto-scroll the answer panel.
 - **Tone triangle is local to the desk (`P2-14`).** `ToneMark` in `packages/forms/src/desk/questions.tsx` draws the triangle; `packages/ui` has none. If another screen needs it, move it to `packages/ui` with a `/dev/ui` entry.
 
@@ -385,6 +394,9 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-12-01: D-051, console and ops skin plus left sidebar (groups, rail, phone drawer, `hk_sidebar` cookie, trail in a top bar); in-page Data and Settings tabs and `SectionNav` removed. Unit and markup tests added in `apps/web`; looks not yet seen in a browser.
+- 2026-12-01: sidebar sized up (260 px / 52 px rail, 32 px rows, 20 px icons, 14 px labels; sidebar head and top bar both 52 px so their lines meet; the rail head shows only the expand button); every console page title carries an info bubble (new `components/page/PageTitle.tsx`; lists, details, new study); the bar of a study layer and of a connection step is one click target (stretched button). Not looked at in a browser.
+
 - 2026-11-28: D-050, on branch `feat/study-pages-ux`. The study editor is three layers (name and data, form, who
   answers) with the preview and summary last (time first); seven presets offered (`OFFERED_PRESETS`), the rest hidden;
   `suggestForm` ranks three variants that share cases and never suggests a hidden preset; questions folded under
@@ -528,3 +540,4 @@ Newest first. One line per finished task or decision.
   from a clean tree. Decision D-015 recorded.
 - 2026-11-15: Project documentation created. Planning complete; see `docs/reference/platform-plani-v7.html` for the
   narrative plan.
+- 2026-12-01: D-051 amendment: night and day text separated from the blue, status tones `warn` and `info` (30 tokens), console accent purple, `Status` component, `Badge` warn and info, `TR tone`, table header and cell-link treatment, states mapped to tones in the console tables. Tests: ui 167, web 251, forms 205, core 674. Not yet looked at in a browser.

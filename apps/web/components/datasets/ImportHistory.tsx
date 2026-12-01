@@ -74,7 +74,7 @@ export function ImportHistory({ imports, edits, onRefresh }: { imports: ImportSu
           </THead>
           <TBody>
             {imports.map((item) => (
-              <TR key={item.id}>
+              <TR key={item.id} tone={item.status === 'failed' ? 'bad' : undefined}>
                 <TD>
                   <span className="flex flex-col gap-0.5">
                     <span className="font-medium">{item.label}</span>

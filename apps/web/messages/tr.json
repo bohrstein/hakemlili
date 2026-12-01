@@ -62,7 +62,11 @@
       "data": "Veri",
       "studies": "Çalışmalar",
       "reports": "Raporlar",
-      "panel": "Panel"
+      "panel": "Panel",
+      "datasets": "Veri setleri",
+      "connections": "Bağlantılar",
+      "members": "Üyeler",
+      "keys": "API anahtarları"
     },
     "org": {
       "label": "Şirket"
@@ -81,6 +85,13 @@
     "toast": {
       "region": "Bildirimler",
       "dismiss": "Bildirimi kapat"
+    },
+    "sidebar": {
+      "collapse": "Kenar çubuğunu daralt",
+      "expand": "Kenar çubuğunu genişlet",
+      "menu": "Menüyü aç",
+      "close": "Menüyü kapat",
+      "breadcrumb": "Konum"
     }
   },
   "members": {
@@ -136,11 +147,6 @@
       "removed": "{email} çıkarıldı",
       "copied": "Giriş adresi kopyalandı"
     }
-  },
-  "settingsNav": {
-    "label": "Ayarlar",
-    "members": "Üyeler",
-    "keys": "API anahtarları"
   },
   "keys": {
     "title": "API anahtarları",
@@ -476,14 +482,10 @@
         "hide": "Gizle",
         "doneState": "Tamamlandı",
         "goTo": "“{step}” adımına dön"
-      }
+      },
+      "info": "Bu bağlantıyı üç adımda kurarsınız: bulutunuzda erişimi tanımlayın, bağlantıyı denetleyin, bir dosyayı önizleyin. Dosyalar sizin hesabınızda kalır."
     },
     "inUse": "Bu bağlantıyı bir veri seti ya da bir veri setinin dosyası kullanıyor. Adı ve rolü değişebilir; bucket'ı, bölgesi ve klasörü değişemez, bağlantı kaldırılamaz."
-  },
-  "dataNav": {
-    "label": "Veri",
-    "datasets": "Veri setleri",
-    "connections": "Bağlantılar"
   },
   "datasets": {
     "title": "Veri setleri",
@@ -529,7 +531,8 @@
         "slices": "Veri seçimleri",
         "imports": "İçe aktarmalar",
         "variants": "Sürümler"
-      }
+      },
+      "info": "Bu veri setinin çıktılarını, alanlarını ve sürümlerini görürsünüz. Buradan yeni dosya yükler ve çalışmalarda kullanacağınız veri seçimlerini oluşturursunuz."
     },
     "import": {
       "title": "İçe aktar",
@@ -1251,7 +1254,8 @@
         "next": "Devam",
         "toSummary": "Özete geç",
         "problems": "{count, plural, other {# sorun}}"
-      }
+      },
+      "info": "Çalışmayı üç bölümde kurarsınız: ad ve veri, form, cevaplayanlar. Taslak olarak kaydedilir; her bölümde sorun kalmayınca yayınlayabilirsiniz."
     },
     "preview": {
       "label": "Hakem önizlemesi",
@@ -1310,7 +1314,8 @@
       "progress": "{done} / {total} cevap",
       "progressLabel": "Gelen cevaplar",
       "links": "Açık linkler ({count})",
-      "asked": "Hakemlere sorulanlar"
+      "asked": "Hakemlere sorulanlar",
+      "info": "Çalışmanın durumunu ve ilerlemesini buradan izlersiniz. Sonuçlar sekmesi cevapları, Tanım sekmesi çalışmanın kurulumunu gösterir; çalışmayı durdurabilir, kapatabilir ya da kopyalayabilirsiniz."
     },
     "tabs": {
       "label": "Çalışma",
@@ -1908,7 +1913,8 @@
       "copy": "Kopyala",
       "copied": "Kopyalandı.",
       "done": "Tamam"
-    }
+    },
+    "info": "Panelin kişilerini görür, davet kodu oluşturup iptal edersiniz. Bir kişi verdiğiniz kodla katılır; çalışmanızı yayınlarken bu paneli cevaplayanlar olarak seçebilirsiniz."
   },
   "publicTest": {
     "title": "Açık test",

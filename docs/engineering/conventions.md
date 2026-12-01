@@ -72,23 +72,37 @@ our own tokens; nothing of that site (its files, faces, marks or pictures) is co
 meant for and the pictures of them are in `../design/direction.md`. Every token and component is live on `/dev/ui`,
 with a page skeleton to start a screen from.
 
+The company console and staff ops wear a second skin (D-051, `data-skin="console"`): a blue-slate "night" and "day"
+palette, in the spirit of the Tokyo Night editor theme. Everything below describes the default skin (paper and room,
+D-045) unless it says "in the console".
+
 Five rules carry the whole thing:
 
 1. **The interface is black and white.** Paper is white, ink is black, sheets are told apart by a hairline, not a
-   shadow. No neutral carries a colour of its own.
+   shadow. No neutral carries a colour of its own. *In the console* the neutrals are blue-slate (hue 215 to 250
+   degrees, at most 45 % saturated; a test holds them to it) and nothing else in the product is tinted.
 2. **Colour is data.** Six data colours paint the series of a chart and the square before a section title
    (`SectionTitle`, `DataSquare`). They never carry meaning alone: every series is named in a legend or a label.
 3. **One violet.** The marker (`mark`) shows what you chose: the picked answer, the selected tile, a selection, what
    is done of a task. A page may also promote one action in it (`Button variant="accent"`). The committed action is
-   ink (`primary`), one per view; where you are is a black pill on a grey track (navigation, a view switch).
-4. **Green and red are outcomes.** A positive and a negative answer, success and failure. Nothing else is green or red,
-   and a tone is always shown by a glyph or a word as well as by colour.
-5. **The desk is the room.** Its root carries `data-theme="dark"`, whatever the theme around it: media is judged on a
-   neutral dark surround with no colour from the interface.
+   ink (`primary`), one per view; where you are is a black pill on a grey track (navigation, a view switch). *In the
+   console* the marker, the primary action and links are one blue (`mark` = `primary` = `nav`) and the news label is
+   purple.
+4. **Status tones say the state of a thing.** `good` (green: an outcome, healthy, done), `bad` (red: failure, needs a
+   fix), `warn` (amber: paused, needs attention) and `info` (cyan: in progress, pending). They are never decoration and
+   a tone is always shown by a word or a glyph as well as by colour (`Status` is a dot and a word; `Badge` a tag).
+   Blue is selection, focus, links and the one primary action; data colours are chart series. In the console, links in
+   a table cell are ink and turn blue with an underline on hover (`CELL_LINK`); a table header is muted on a stronger
+   line (`--hk-th-ink`, `--hk-th-rule`); a row that needs attention may be tinted (`TR tone="bad" | "warn"`), sparingly.
+   The paper look has the same four tones (`warn` and `info` are product-wide tokens) and keeps its ink headers.
+5. **The desk is the room.** Its root carries `data-theme="dark"` and `data-skin="room"`, whatever the theme and skin
+   around it (also inside the console): media is judged on a neutral dark surround with no colour from the interface.
+   A test fails when a `data-theme="dark"` root lacks `data-skin="room"`.
 
 ### Tokens
 
-Twenty-four colours, each with a paper (light) and a room (dark) value.
+Thirty colours, each with a paper (light) and a room (dark) value, and a day (light) and a night (dark) value in
+the console skin. The table gives the default skin; the console's values follow it.
 
 | Token | Paper | Room | Use |
 |---|---|---|---|
@@ -106,17 +120,46 @@ Twenty-four colours, each with a paper (light) and a room (dark) value.
 | `on-primary` | `#ffffff` | `#111111` | Text on it |
 | `brand`, `on-brand` | `#000000`, `#ffffff` | `#2e2e2e`, `#f5f5f5` | The logo's pill, and its letters and mark |
 | `accent` | `#741a66` | `#e676fd` | A label that is news: an update, a change, a note. Text, never a fill |
-| `good`, `bad` | `#127436`, `#c81e1e` | `#5cc98a`, `#ff8a80` | Outcomes |
+| `good`, `bad` | `#127436`, `#c81e1e` | `#5cc98a`, `#ff8a80` | The state of a thing: outcome, health (green, red) |
+| `warn`, `info` | `#8a5a00`, `#0b5f8a` | `#e0b060`, `#7cc8f0` | Attention, paused (amber); in progress, pending (cyan) |
 | `data-1` to `data-6` | `#8842fd`, `#fde002`, `#ff7734`, `#b1fdeb`, `#e676fd`, `#ceff73` | the same | Series of a chart, the square before a title, the new badge (`data-4`) |
 | `on-data` | `#000000` | `#000000` | Text on a light data colour (2 to 6); `data-1` is the marker and takes `on-mark` |
+| `chrome` | `#f1f2f4` | `#181818` | The sidebar (console skin). Paper and room use the nearest neutral |
+| `select` | `#f1f2f4` | `#232323` | The selected navigation row (console skin) |
+| `wash` | `#f1f2f4` | `#232323` | The hover wash on navigation rows (console skin) |
+| `nav` | `#000000` | `#f5f5f5` | Selection, link and active-navigation text and icons (console skin: the blue) |
+
+The console skin (D-051), day then night; the source is `CONSOLE_COLORS` in `tokens.ts`:
+
+| Token | Day | Night |
+|---|---|---|
+| `chrome` | `#e6e8f0` | `#16161e` |
+| `canvas` | `#f4f5f9` | `#171922` |
+| `surface` | `#ffffff` | `#1e2130` |
+| `fill` | `#e9ebf2` | `#292e42` |
+| `line` | `#d3d7e4` | `#363c55` |
+| `line-strong` | `#7a82a8` | `#737aa2` |
+| `ink` | `#1e2235` | `#e6e9f2` |
+| `muted` | `#5a6283` | `#9ca3c4` |
+| `dim` | `#7c84a9` | `#6a7299` |
+| `select`, `wash` | `#d6e1fb`, `#e2e7f6` | `#283457`, `#212640` |
+| `nav`, `mark`, `primary` | `#2959b8` | `#7aa2f7` |
+| `on-mark`, `on-primary` | `#ffffff` | `#16161e` |
+| `brand`, `on-brand` | `#24283b`, `#f4f5f9` | `#292e42`, `#c0caf5` |
+| `accent` | `#6b3fb3` | `#bb9af7` |
+| `good`, `bad` | `#2a6f38`, `#b82c4a` | `#9ece6a`, `#f7768e` |
+| `warn`, `info` | `#8a5a12`, `#0b6b8a` | `#e0af68`, `#7dcfff` |
+| `data-1` to `data-6` | `#7aa2f7`, `#bb9af7`, `#ff9e64`, `#73daca`, `#e0af68`, `#ff007c` | the same |
+| `on-data` | `#16161e` | `#16161e` (on all six, `data-1` included) |
 
 - The reference's own values are kept except where they would not read: its secondary text (`#787878`, 4.4:1) became
   `#6b6b6b`, its red (`#ef4444`, 3.8:1) became `#c81e1e`, and its green is darkened, so every text colour is 4.5:1 or
   more on every surface. It has no dark theme; the room is drawn from the same greys.
 - The tokens live in `packages/ui/src/theme.css` (what the browser uses) and `packages/ui/src/tokens.ts` (the same
   values as data, for a chart, the browser's theme colour, the tab icon and the share pages, which cannot load the
-  stylesheet). A test keeps the two equal and checks every contrast claim above in both themes, that the neutrals are
-  grey, and that the six data colours are six hues.
+  stylesheet). A test keeps the two equal and checks every contrast claim above in all four looks (paper, room, day,
+  night), that the paper and room neutrals are grey and the console's are in its hue band, and that the six data
+  colours are six hues.
 - **Only the tokens exist.** Tailwind's default palette and shadows are removed in the theme, so `bg-red-500` and
   `shadow-xl` produce nothing, and a test reads every source file of every app and package and fails on a colour
   written by hand (a hex value, `rgb()`, a palette class, black or white, a default shadow) outside the two token files.
@@ -124,15 +167,20 @@ Twenty-four colours, each with a paper (light) and a room (dark) value.
   (`ThemeChoice`): the choice is kept in the `hk_theme` cookie and the server writes it as `data-theme` on the page, so
   nothing flashes. `data-theme="light"` or `"dark"` on any element overrides the theme for that element and everything
   inside. One variable (`--hk-dark`) is the whole switch, and each token is worked out again on every themed element,
-  so a dark desk sits inside a paper console.
+  so a dark desk sits inside a console. **Skins:** `data-skin="console"` on the console and ops frames swaps the
+  tokens for day and night values; `data-skin="room"` (on every desk root, beside its `data-theme="dark"`) keeps the
+  default values. The default block is declared first and the console block after it, so an element with both
+  attributes is the console.
 - **No component branches on the theme.** There is no `dark:` class in this codebase. If a component needs to look
   different in the room, the tokens are wrong or a token is missing.
 - Shadows: `shadow-raised` (a tab or a segment lifted off its track) and `shadow-overlay` (a dialog, a menu, a toast)
-  only. Cards and tables have a hairline and no shadow.
+  only. Cards and tables have a hairline and no shadow. In the console `shadow-raised` is nothing at all and only
+  overlays cast one.
 
 ### Type, shape, motion
 
-- **Faces:** Newsreader, a serif, for titles (`type-title`, `type-heading`, `font-serif`), at its regular weight;
+- **Faces:** Newsreader, a serif, for titles (`type-title`, `type-heading`, `font-serif`), at its regular weight (in the
+  console the titles are Geist at weight 600 and smaller, through `--hk-font-title`; a bare `font-serif` is Geist there too);
   Geist for the interface and for large figures (`type-numeral`); Geist Mono for numbers in tables and for keys. They
   stand in for the reference's Victor Serif and Suisse Intl, which are not free to use. Loaded through `next/font` in
   each app's `app/fonts.ts`, with the `latin-ext` subset for Turkish.
@@ -142,11 +190,15 @@ Twenty-four colours, each with a paper (light) and a room (dark) value.
 - **Measure:** a paragraph stops near 65 characters (`max-w-[65ch]` or less).
 - **Controls** are 36 px tall, small ones 32 px, and at least 44 px on a touch screen (`pointer-coarse:min-h-11`).
   Text fields are 16 px on a phone so iOS does not zoom.
-- **Corners:** buttons, fields, cards, tables and code `rounded-lg` (8 px); dialogs `rounded-xl`; pills (navigation,
-  view switches) `rounded-full`; tabs inside their track `rounded-md`; badges, chart bars and data squares square.
-- **Navigation and switches:** console sections and view switches are pills on a grey track (`bg-line/60`), the
-  current one a black pill. A section's pages and tabs are a grey track (`bg-fill`) with the current one a white sheet
-  lifted off it (`Tabs`, `SectionNav`).
+- **Corners:** buttons, fields and tiles `rounded-lg` (8 px); cards, tables and code blocks
+  `rounded-(--hk-radius-panel)` (8 px); dialogs `rounded-xl`; pills (navigation, view switches) `rounded-full`; tabs
+  inside their track `rounded-md`; badges, chart bars and data squares square. In the console the variables change, not
+  the classes: `rounded-lg` and `rounded-md` are 4 px, panels 6 px, dialogs 8 px.
+- **Navigation and switches:** the console skin (and staff ops) navigates with a left sidebar (D-051), built in
+  `apps/web/components/shell/`: 260 px on `chrome`, a 52 px icon rail when collapsed, 32 px rows (20 px icon, 14 px
+  label), the head as tall (52 px) as the top bar, hover `wash` with `nav` text, the current page filled `select` with `nav` text and `aria-current`. Data and
+  Settings are expandable groups; on a phone the sidebar is a `<dialog>` drawer. View switches inside a page are a grey
+  track (`bg-fill`) with the current one a white sheet lifted off it (`Tabs`).
 - **Buttons:** `primary` black, `accent` violet (one promoted action), `secondary` white with a hairline, `soft` grey
   (filters, tools), `ghost`, and `danger` (a word in red).
 - **Keyboard first:** every action on the desk has a key, shown on the control (`<Kbd>`, or the `kbd` prop of `Button`
@@ -160,7 +212,7 @@ Twenty-four colours, each with a paper (light) and a room (dark) value.
 - **States:** empty, loading and error states are designed (`EmptyState`, `Skeleton`), not left to defaults. A page
   that is loading shows a skeleton in the shape of its content, not a spinner.
 - **Layout:** a grid that is one column on a phone says so (`grid-cols-1`), or one long word makes the page wider than
-  the screen. Console navigation is one line across the top, not a sidebar.
+  the screen. The console's navigation is the sidebar (D-051); the paper and room skins have none.
 - **The logo** is `Brand` (and `BrandMark` for the mark alone), drawn from `packages/ui/src/logo.ts`: the one SVG in the
   product that is not an icon, the outlines of the chosen MarketingX concept with its pill and squares redrawn exact.
   The share pages use the same data through `logoSvg`, and each app's `icon.tsx` draws the mark.

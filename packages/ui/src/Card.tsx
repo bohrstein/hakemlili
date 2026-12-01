@@ -6,5 +6,5 @@ import { cn } from './cn';
  * white page the line is what tells it apart. `as` names the element (`section`, `article`, `li`) when it is one.
  */
 export function Card({ as: Element = 'div', className, children }: { as?: ElementType; className?: string; children: ReactNode }) {
-  return <Element className={cn('rounded-lg border border-line bg-surface p-4', className)}>{children}</Element>;
+  return <Element className={cn('rounded-(--hk-radius-panel) border border-line bg-surface p-4', className)}>{children}</Element>;
 }

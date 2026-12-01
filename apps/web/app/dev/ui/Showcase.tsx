@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { formatMoney, formatNumber, formatPercent } from '@hakemli/core';
 import {
   Badge,
+  Status,
   Brand,
   BrandMark,
   Button,
@@ -20,6 +21,7 @@ import {
   Input,
   Kbd,
   Progress,
+  SKINS,
   SectionTitle,
   Segmented,
   Select,
@@ -42,11 +44,13 @@ import {
   contrastRatio,
   useToast,
   type ColorToken,
+  type Skin,
   type Theme,
 } from '@hakemli/ui';
 import contactSheet from '../../../public/brand/contact-sheet.jpg';
 
 type ThemeChoice = 'system' | Theme;
+type SkinChoice = 'paper' | 'console';
 
 // Written out so Tailwind sees each class name.
 const SWATCH: Record<ColorToken, string> = {
@@ -67,6 +71,8 @@ const SWATCH: Record<ColorToken, string> = {
   accent: 'bg-accent',
   good: 'bg-good',
   bad: 'bg-bad',
+  warn: 'bg-warn',
+  info: 'bg-info',
   'data-1': 'bg-data-1',
   'data-2': 'bg-data-2',
   'data-3': 'bg-data-3',
@@ -74,6 +80,10 @@ const SWATCH: Record<ColorToken, string> = {
   'data-5': 'bg-data-5',
   'data-6': 'bg-data-6',
   'on-data': 'bg-on-data',
+  chrome: 'bg-chrome',
+  select: 'bg-select',
+  wash: 'bg-wash',
+  nav: 'bg-nav',
 };
 
 const USE: Record<ColorToken, string> = {
@@ -91,9 +101,11 @@ const USE: Record<ColorToken, string> = {
   'on-primary': 'Text on the action',
   brand: 'The logo\'s pill',
   'on-brand': 'The logo\'s letters and mark',
-  accent: 'A label that is news: an update, a note',
-  good: 'A positive answer, success',
-  bad: 'A negative answer, failure',
+  accent: 'A label that is news: an update, a note (purple in the console)',
+  good: 'The state of a thing: a positive answer, healthy, done',
+  bad: 'The state of a thing: a negative answer, failure, needs a fix',
+  warn: 'The state of a thing: paused, needs attention',
+  info: 'The state of a thing: in progress, pending',
   'data-1': 'Series 1; the marker',
   'data-2': 'Series 2',
   'data-3': 'Series 3',
@@ -101,6 +113,10 @@ const USE: Record<ColorToken, string> = {
   'data-5': 'Series 5',
   'data-6': 'Series 6',
   'on-data': 'Text on a light data colour',
+  chrome: 'The sidebar (console skin)',
+  select: 'The selected nav row (console skin)',
+  wash: 'Hover on nav rows (console skin)',
+  nav: 'Links and the active nav (console skin)',
 };
 
 const STUDIES = [
@@ -108,7 +124,11 @@ const STUDIES = [
   { name: 'Portre gerçekçiliği', form: 'Puanlama 1-5', audience: 'Panel', done: 2500, total: 2500, state: 'Tamamlandı' },
   { name: 'Ses doğallığı', form: 'Referansa göre', audience: 'Panel', done: 312, total: 1200, state: 'Yayında' },
   { name: 'Altyazı doğruluğu', form: 'Kontrol listesi', audience: 'İç ekip', done: 0, total: 800, state: 'Taslak' },
+  { name: 'Arka plan temizliği', form: 'A/B', audience: 'Panel', done: 120, total: 900, state: 'Durduruldu' },
+  { name: 'Mekan tutarlılığı', form: 'Puanlama 1-5', audience: 'Panel', done: 40, total: 600, state: 'Hata' },
 ];
+
+const STATE_TONE: Record<string, 'good' | 'info' | 'warn' | 'bad' | 'neutral'> = { Yayında: 'good', Tamamlandı: 'neutral', Durduruldu: 'warn', Hata: 'bad', Taslak: 'neutral' };
 
 const ANSWERS = [
   { key: '←', label: 'A daha iyi' },
@@ -129,19 +149,22 @@ function Section({ title, rule, children }: { title: string; rule: string; child
   );
 }
 
-function Swatches({ theme }: { theme: Theme }) {
+const LOOK_NAME = { default: { light: 'paper', dark: 'room' }, console: { light: 'day', dark: 'night' } } as const;
+
+function Swatches({ theme, skin }: { theme: Theme; skin: Skin }) {
+  const colors = SKINS[skin];
   return (
-    <div data-theme={theme} className="rounded-lg border border-line bg-canvas p-4">
-      <p className="mb-3 font-mono text-[0.6875rem] text-muted">{theme === 'light' ? 'paper' : 'room'}</p>
+    <div data-theme={theme} data-skin={skin === 'console' ? 'console' : 'room'} className="rounded-lg border border-line bg-canvas p-4">
+      <p className="mb-3 font-mono text-[0.6875rem] text-muted">{LOOK_NAME[skin][theme]}</p>
       <ul className="flex flex-col gap-2.5">
-        {(Object.keys(COLORS) as ColorToken[]).map((name) => (
+        {(Object.keys(colors) as ColorToken[]).map((name) => (
           <li key={name} className="flex items-center gap-3">
             <span aria-hidden className={cn('size-8 shrink-0 rounded-md border border-line', SWATCH[name])} />
             <span className="flex min-w-0 flex-col">
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-sm text-ink">{name}</span>
-                <span className="font-mono text-[0.6875rem] text-muted">{COLORS[name][theme]}</span>
-                <span className="font-mono text-[0.6875rem] text-dim">{contrastRatio(COLORS[name][theme], COLORS.canvas[theme]).toFixed(1)}</span>
+                <span className="font-mono text-[0.6875rem] text-muted">{colors[name][theme]}</span>
+                <span className="font-mono text-[0.6875rem] text-dim">{contrastRatio(colors[name][theme], colors.canvas[theme]).toFixed(1)}</span>
               </span>
               <span className="text-[0.8125rem] text-muted">{USE[name]}</span>
             </span>
@@ -296,7 +319,7 @@ function PageSample() {
 function DeskSample() {
   const [chosen, setChosen] = useState('←');
   return (
-    <div data-theme="dark" className="overflow-hidden rounded-lg border border-line bg-canvas">
+    <div data-theme="dark" data-skin="room" className="overflow-hidden rounded-lg border border-line bg-canvas">
       <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
         <Brand className="text-sm" />
         <div className="flex w-40 flex-col items-center gap-1.5">
@@ -363,6 +386,7 @@ function DeskSample() {
 
 export function Showcase() {
   const [theme, setTheme] = useState<ThemeChoice>('system');
+  const [skin, setSkin] = useState<SkinChoice>('paper');
   const [dialog, setDialog] = useState(false);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState('results');
@@ -370,19 +394,28 @@ export function Showcase() {
   const [preset, setPreset] = useState<string | null>('ab_tie');
 
   return (
-    <div data-theme={theme === 'system' ? undefined : theme} className="min-h-dvh bg-canvas">
+    <div data-theme={theme === 'system' ? undefined : theme} data-skin={skin === 'console' ? 'console' : undefined} className="min-h-dvh bg-canvas">
       <ToastProvider label="Notifications" dismissLabel="Dismiss">
         <header className="sticky top-0 z-10 bg-canvas/90 backdrop-blur-sm">
           <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
             <Brand />
+            <Segmented
+              label="Skin"
+              value={skin}
+              onChange={setSkin}
+              options={[
+                { value: 'paper', label: 'Paper / room' },
+                { value: 'console', label: 'Console' },
+              ]}
+            />
             <Segmented
               label="Theme"
               value={theme}
               onChange={setTheme}
               options={[
                 { value: 'system', label: 'System' },
-                { value: 'light', label: 'Paper' },
-                { value: 'dark', label: 'Room' },
+                { value: 'light', label: 'Light' },
+                { value: 'dark', label: 'Dark' },
               ]}
             />
           </div>
@@ -411,16 +444,18 @@ export function Showcase() {
               <Brand className="text-3xl" />
               <Brand />
               <BrandMark className="text-5xl" />
-              <div data-theme="dark" className="rounded-lg bg-canvas px-6 py-5">
+              <div data-theme="dark" data-skin="room" className="rounded-lg bg-canvas px-6 py-5">
                 <Brand className="text-xl" />
               </div>
             </div>
           </Section>
 
-          <Section title="Colour" rule="Twenty-four tokens in two themes and nothing else: the interface, the logo, the outcomes and six data colours. The number is contrast against the page.">
+          <Section title="Colour" rule="Thirty tokens in four looks (paper and room; day and night in the console skin) and nothing else: the interface, the logo, the outcomes and six data colours. The number is contrast against the page.">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Swatches theme="light" />
-              <Swatches theme="dark" />
+              <Swatches theme="light" skin="default" />
+              <Swatches theme="dark" skin="default" />
+              <Swatches theme="light" skin="console" />
+              <Swatches theme="dark" skin="console" />
             </div>
           </Section>
 
@@ -441,6 +476,15 @@ export function Showcase() {
                 <Badge tone="mark">Seçili</Badge>
                 <Badge tone="good">Tamamlandı</Badge>
                 <Badge tone="bad">Başarısız</Badge>
+                <Badge tone="warn">Durduruldu</Badge>
+                <Badge tone="info">Sürüyor</Badge>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <Status tone="good">Yayında</Status>
+                <Status tone="info">Sürüyor</Status>
+                <Status tone="warn">Durduruldu</Status>
+                <Status tone="bad">Hata</Status>
+                <Status>Taslak</Status>
               </div>
               <ChartSample />
             </div>
@@ -603,7 +647,7 @@ export function Showcase() {
                 </THead>
                 <TBody>
                   {STUDIES.map((study, index) => (
-                    <TR key={study.name} current={index === 0}>
+                    <TR key={study.name} current={index === 0} tone={study.state === 'Hata' ? 'bad' : undefined}>
                       <TD className="font-medium">{study.name}</TD>
                       <TD className="text-muted">{study.form}</TD>
                       <TD className="text-muted">{study.audience}</TD>
@@ -617,7 +661,7 @@ export function Showcase() {
                       </TD>
                       <TD>
                         <span className="flex items-center justify-between gap-3">
-                          {study.state}
+                          <Status tone={STATE_TONE[study.state]}>{study.state}</Status>
                           {index === 0 && <Kbd>Enter</Kbd>}
                         </span>
                       </TD>

@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { DbError, createPanel, type Membership, type PanelJoinMode, type PanelSummary } from '@hakemli/db';
-import { Button, Dialog, EmptyState, Field, Input, Segmented, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { Button, CELL_LINK, Dialog, EmptyState, Field, Input, Segmented, TBody, TD, TH, THead, TR, Table, cn, useToast } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 
@@ -45,10 +46,7 @@ export function Panels({ org, panels, edits }: { org: Membership; panels: PanelS
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="type-title text-ink">{t('title')}</h1>
-          <p className="max-w-[64ch] text-base text-muted">{t('lead')}</p>
-        </div>
+        <PageTitle title={t('title')} info={t('lead')} />
         {edits && (
           <Button variant="primary" onClick={() => setCreating(true)}>
             {t('create')}
@@ -72,7 +70,7 @@ export function Panels({ org, panels, edits }: { org: Membership; panels: PanelS
             {panels.map((panel) => (
               <TR key={panel.id}>
                 <TD>
-                  <Link href={orgPath(org.slug, 'panel', panel.id)} className="font-medium text-ink underline-offset-4 hover:underline">
+                  <Link href={orgPath(org.slug, 'panel', panel.id)} className={cn(CELL_LINK, 'font-medium')}>
                     {panel.name}
                   </Link>
                   <span className="block font-mono text-[0.8125rem] text-muted">{panel.slug}</span>

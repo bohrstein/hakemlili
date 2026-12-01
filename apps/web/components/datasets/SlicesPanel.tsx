@@ -18,7 +18,7 @@ import {
   type Item,
   type SliceRecord,
 } from '@hakemli/db';
-import { Button, Dialog, EmptyState, Field, InfoPopover, Input, SkeletonText, TBody, TD, TH, THead, TR, Table, Textarea, cn, useToast } from '@hakemli/ui';
+import { Button, Dialog, EmptyState, Field, InfoPopover, Input, SkeletonText, Status, TBody, TD, TH, THead, TR, Table, Textarea, cn, useToast } from '@hakemli/ui';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { summarizeSlice } from '@/lib/sliceSummary';
 import { PartView } from './ItemList';
@@ -131,11 +131,12 @@ export function SlicesPanel({ datasetId, edits, fields, importLabels, connection
                 </TD>
                 <TD>
                   {slice.frozenAt ? (
-                    <span className="text-ink">
-                      {t('frozen')} <span className="text-muted">{format.dateTime(new Date(slice.frozenAt), { dateStyle: 'medium' })}</span>
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <Status tone="good">{t('frozen')}</Status>
+                      <span className="text-muted">{format.dateTime(new Date(slice.frozenAt), { dateStyle: 'medium' })}</span>
                     </span>
                   ) : (
-                    <span className="text-muted">{t('draft')}</span>
+                    <Status>{t('draft')}</Status>
                   )}
                 </TD>
                 <TD numeric>{slice.itemCount === null ? <DraftCount datasetId={datasetId} definition={slice.definition} /> : format.number(slice.itemCount)}</TD>

@@ -16,6 +16,8 @@ Four places, one desk. The company sees in preview exactly what a reviewer sees,
 
 ## Console navigation
 
+The console is navigated from a left sidebar (D-051). Studies, Reports and Panel are rows; Data and Settings are expandable groups whose pages (Datasets, Connections; Members, API keys) are reached from them, so their pages carry no tabs of their own. The switch to the reviewer app and the account menu sit at the foot of the sidebar.
+
 | Section | Route | Contents | Phase |
 |---|---|---|---|
 | Home | `/c/[org]` | Running studies, things needing attention (until then the address opens Data > Datasets) | 1a |

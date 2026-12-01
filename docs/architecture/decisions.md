@@ -699,3 +699,61 @@ Format: **Decision**, **Why**, **Rules out**.
   code but leave the picker. Choosing specific members as the audience, and removing the hidden presets for good, are
   to be discussed (`docs/plan/status.md`, "Follow-ups").
 - **Approved:** by the user on 2026-11-28.
+
+## D-051 The console and staff ops get a blue-slate skin; the desk stays the room
+- **Decision:** The company console (`/c/[org]`) and staff ops (`/ops`) wear a second skin, `data-skin="console"` on
+  their frame, in the spirit of the Tokyo Night editor theme and modelled structurally on a reference app the team
+  likes: a "night" (dark) and a matching "day" (light) palette of blue-slate neutrals, one blue for selection, links and
+  the primary action, borders instead of shadows on cards, 4 px control corners (6 px panels, 8 px dialogs), and titles
+  in the interface face at weight 600 instead of the serif. The theme still follows the system unless the person chose
+  one (`hk_theme`, `ThemeChoice`); a skin is the second axis, so there are four looks: paper and room (the default),
+  day and night (console). Four tokens are added for the console's navigation: `chrome` (sidebar), `select` (selected
+  row), `wash` (hover) and `nav` (selection, link and active text); each has a value in every skin. In the console
+  the marker and the primary action are the same blue, selection is blue, the news label is purple, and cards and lifted tabs have no shadow (overlays keep a subtle one). The console's neutrals
+  carry a colour of their own, in a narrow band (hue 215 to 250 degrees, at most 45 % saturated), and a test holds
+  them to it; paper and room neutrals stay grey under the unchanged test. The sidebar that this skin is made for
+  follows in the same decision (see "Sidebar" below).
+- **Sidebar:** Console and ops navigation is a left sidebar (shared shell, `apps/web/components/shell/`): the
+  organization switcher and a collapse button, Studies, Reports and Panel, then two expandable groups (Data: datasets,
+  connections; Settings: members and, for owners and admins, API keys), and at the foot the switch to the reviewer app
+  and the account menu. Collapsed it is a 52 px icon rail (only the expand button in its head) (labels become tooltips and stay as accessible names; a group
+  icon widens the sidebar and opens the group). A 52 px top bar, as tall as the sidebar's head so their lines meet, shows the trail (organization, group, page). Below `md`
+  the sidebar is a native `<dialog>` drawer opened from the top bar. Whether it is collapsed and which groups are open
+  is the `hk_sidebar` cookie (`e` or `c`, then `:` and group ids joined by `.`, e.g. `c:data.settings`; parsed strictly
+  in `lib/sidebar.ts`), read by the layout so the first paint is right. The in-page tabs of Data and Settings are gone.
+- **Why:** The user's request (2026-12-01): the console is a work surface people sit in all day, and the white-and-black
+  look of D-045, made for reading results, reads as stark there. The desk is not affected: media must be judged on a
+  neutral surround, so the desk, its preview inside the console and the `/dev` galleries are always the grey room.
+- **Rules out:** A coloured desk; a skin for the reviewer home, the share app or the login (they keep D-045); `dark:`
+  classes (the skin is tokens only, so no component branches on it); blue-tinted neutrals outside the console.
+- **Kept from D-045:** the six data colours (their hues are the same in every skin),
+  colour never the only sign, hairline borders, the focus ring in ink, the contrast floors (every claim is tested in all
+  four looks), the paper and room themselves, serif titles everywhere but the console, and `rounded-lg` as a class
+  (only its value changes under the skin).
+- **Mechanism:** `packages/ui/src/theme.css`. The default block (`:root, [data-theme], [data-skin='room']`) holds the
+  paper and room values; `[data-skin='console']` follows it and holds day and night, mixed by the same `--hk-dark`
+  switch. A desk root carries `data-theme="dark"` and `data-skin="room"`, so its tokens are recomputed there whatever
+  skin is around it. Corners and title type are variables the utilities read (`--radius-*`, `--hk-radius-panel`,
+  `--hk-font-title`, `--hk-title-weight`).
+- **Changes:** `docs/design/direction.md` (themes), `docs/engineering/conventions.md` ("UI": rules 1 and 3, tokens,
+  corners, titles). Contrast of `dim` and of the day `good` and `bad` was adjusted from the first proposal so every
+  floor holds.
+- **Approved:** by the user on 2026-12-01, with "inspired by Tokyo Night" and the team's reference app.
+- **Amendment, status tones and legibility (2026-12-01):** The user found the night theme hard to read (white text,
+  blue everywhere, tables dense) and asked for red, green and similar colours in rows without leaving the palette.
+  (1) Text is separated from the blue: night `ink` `#e6e9f2`, `muted` `#9ca3c4`, `line` `#363c55`, `canvas` `#171922`,
+  `surface` `#1e2130`; day `ink` `#1e2235`, `muted` `#5a6283`; a test holds ink at least 1.6 times as contrasty as
+  muted on a sheet in the console. (2) The rule "green and red are outcomes and nothing else" is replaced, for every
+  skin: `good`, `bad`, `warn` and `info` are the *state of a thing* (outcome, health, attention, in progress), always
+  with a word or glyph, never decoration; blue is selection, focus, links and the one primary action; data colours are
+  chart series. `warn` and `info` are new tokens in all four looks (paper `#8a5a00`, `#0b5f8a`; room `#e0b060`,
+  `#7cc8f0`; day `#8a5a12`, `#0b6b8a`; night `#e0af68`, `#7dcfff`). Hue bands are tested (green 80 to 150, red around
+  0, amber 25 to 55, cyan 185 to 205; at least 30 degrees between tones; `info` at least 15 degrees from `nav`, the
+  blue). The console `accent` (the news label) is now purple (day `#6b3fb3`, night `#bb9af7`), because amber is
+  `warn`; paper and room keep theirs. (3) New `Status` (dot and word) and `Badge` tones `warn` and `info`; `TR` takes
+  `tone` (`bad` or `warn`, a 6 % tint) and hover is `fill` at 60 %, the keyboard row a full `fill`. In the console a
+  table header is `muted` on `line-strong` and links in cells are ink, blue with underline on hover (`CELL_LINK`);
+  paper and room keep ink headers through `--hk-th-ink` and `--hk-th-rule`. (4) Mapping: study published good,
+  paused warn, draft and closed neutral; import running info, done good, failed bad (row tinted); connection works
+  good, failed bad (row tinted), unchecked neutral; share link live good, expired and revoked neutral; slice frozen
+  good, draft neutral; panel member active good, requested info; expired member invitation warn; ops quality flags warn.

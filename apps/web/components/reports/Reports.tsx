@@ -6,7 +6,8 @@ import { useNow, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { hasRole } from '@hakemli/core';
 import { DbError, listReports, removeReport, revokeShareLink, type ConnectionRecord, type Membership, type ReportRecord, type ShareLinkRecord } from '@hakemli/db';
-import { Button, Dialog, EmptyState, Field, InfoPopover, Input, useToast } from '@hakemli/ui';
+import { Button, Dialog, EmptyState, Field, Input, useToast } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { DEFAULTS, applyFilters, readFilters, reportStudies, writeFilters, type ReportFilters as Filters } from '@/lib/reportFilters';
 import { ExtendLinkDialog } from './ExtendLinkDialog';
@@ -108,12 +109,7 @@ export function Reports({ org, initial, connections }: { org: Membership; initia
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex items-center gap-2">
-          <h1 className="type-title text-ink">{t('title')}</h1>
-          <InfoPopover label={tCommon('info')}>
-            <p className="text-sm text-muted">{t('lead')}</p>
-          </InfoPopover>
-        </div>
+        <PageTitle title={t('title')} info={t('lead')} />
         {all.length > 0 && upload}
       </div>
 

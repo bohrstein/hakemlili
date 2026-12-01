@@ -12,7 +12,7 @@ export default async function DeskLayout({ children, params }: { children: React
   await requireUser(deskPath(study));
   return (
     <ConsoleProviders>
-      <div data-theme="dark" className="min-h-dvh bg-canvas text-ink">
+      <div data-theme="dark" data-skin="room" className="min-h-dvh bg-canvas text-ink">
         {children}
       </div>
     </ConsoleProviders>

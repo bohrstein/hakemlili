@@ -9,12 +9,12 @@ token's value are in `docs/engineering/conventions.md` ("UI"); the idea and the 
 
 | Path | What |
 |---|---|
-| `src/theme.css` | The tokens the browser uses: 24 colours, each with a paper and a room value, handed to Tailwind under their names |
+| `src/theme.css` | The tokens the browser uses: 30 colours, each with a paper and a room value and, in the console skin, a day and a night value, handed to Tailwind under their names |
 | `src/tokens.ts` | The same values as data, for what cannot load the stylesheet (charts, the share pages, the tab icon) |
 | `src/<Component>.tsx` | One base component per file, all exported from `src/index.ts` |
 | `src/icons.ts` | The one place icons are named: Phosphor, one line per glyph |
 | `src/logo.ts`, `Brand.tsx` | The logo as data and as a component: the only SVG in the product that is not an icon |
-| `apps/web/app/dev/ui` | `/dev/ui`: every token and component, in both themes (`Showcase.tsx`, development only) |
+| `apps/web/app/dev/ui` | `/dev/ui`: every token and component, in both skins and themes (`Showcase.tsx`, development only) |
 
 ## Rules that bite here
 
@@ -23,7 +23,8 @@ token's value are in `docs/engineering/conventions.md` ("UI"); the idea and the 
    a colour written by hand: a hex value, `rgb()`, a palette class, black or white, a default shadow. Change a colour
    in `theme.css` and `tokens.ts` together; another test keeps the two equal and checks every contrast claim.
 2. **No component branches on the theme.** There is no `dark:` class. If a component must look different in the room,
-   a token is wrong or missing. The desk is the room: its root carries `data-theme="dark"`.
+   a token is wrong or missing. The desk is the room: its root carries `data-theme="dark"` and `data-skin="room"` (a test checks every desk root), so
+   it stays grey inside the console skin.
 3. **A component holds no sentence.** Labels, including the ones only a screen reader hears (`closeLabel`,
    `dismissLabel`, a table's `label`), arrive as props from the app's catalog. A lint rule refuses text in JSX.
 4. **Icons come from `@hakemli/ui` only.** Add a glyph as one line in `icons.ts`, size it with a class, and never draw
@@ -33,7 +34,7 @@ token's value are in `docs/engineering/conventions.md` ("UI"); the idea and the 
 6. **A new base component** is exported from `src/index.ts`, takes its text as props, is put on `/dev/ui`, and is looked
    at in both themes at desktop and at phone width. Its pure parts are tested as functions, and what a keyboard or a
    screen reader is given (label wiring, roles, tab order) through `renderToStaticMarkup` in `markup.test.tsx`.
-7. **Colour carries meaning only with a word or a glyph beside it.** Green and red are outcomes and nothing else; the
+7. **Colour carries meaning only with a word or a glyph beside it.** Green, red, amber and cyan (`good`, `bad`, `warn`, `info`) are the state of a thing and never decoration; the
    violet marker is what you chose; controls are 36 px tall and at least 44 px on a touch screen.
 
 ## Tests

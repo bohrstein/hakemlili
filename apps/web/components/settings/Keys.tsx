@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState, type FormEvent } from 'react';
 import { DbError, createKey, listKeys, revokeKey, type DbErrorCode, type KeyRole, type Membership, type OrgKey } from '@hakemli/db';
-import { Button, CodeBlock, Dialog, EmptyState, Field, InfoPopover, Input, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { Button, CodeBlock, Dialog, EmptyState, Field, Input, Select, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
 import { KeysDocs } from './KeysDocs';
@@ -79,12 +80,7 @@ export function Keys({ org, initialKeys, apiAddress }: { org: Membership; initia
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex items-center gap-2">
-          <h1 className="type-title text-ink">{t('title')}</h1>
-          <InfoPopover label={tCommon('info')}>
-            <p className="text-sm text-muted">{t('lead', { org: org.name })}</p>
-          </InfoPopover>
-        </div>
+        <PageTitle title={t('title')} info={t('lead', { org: org.name })} />
         <Button variant="primary" kbd={CREATE_KEY} onClick={open}>
           {t('create')}
         </Button>

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_NAME } from '@hakemli/core';
 import { Badge } from '../Badge';
+import { Status } from '../Status';
 import { Brand, BrandMark } from '../Brand';
 import { Card } from '../Card';
 import { CodeBlock } from '../CodeBlock';
@@ -14,7 +15,7 @@ import { DataSquare, SectionTitle } from '../SectionTitle';
 import { Segmented } from '../Segmented';
 import { Tiles } from '../Tiles';
 import { StandalonePage } from '../StandalonePage';
-import { TD, TH, TR, Table } from '../Table';
+import { TBody, TD, TH, TR, Table } from '../Table';
 import { Tab, TabList, TabPanel, Tabs } from '../Tabs';
 
 /** What a screen reader and a keyboard are given, read from the HTML each component renders. Looks are checked in the browser. */
@@ -287,6 +288,28 @@ describe('Badge', () => {
     expect(markup).toMatch(/^<span\b/);
     expect(markup).toContain('>Yeni</span>');
     expect(markup).not.toMatch(/<button|role=/);
+  });
+});
+
+describe('Status', () => {
+  it('is a hidden dot and the state in words, coloured by its tone and muted when neutral', () => {
+    const markup = html(<Status tone="good">Yayında</Status>);
+    expect(markup).toMatch(/^<span\b/);
+    expect(markup).toContain('text-good');
+    expect(markup).toMatch(/<span aria-hidden="true" class="[^"]*bg-good[^"]*"><\/span>Yayında<\/span>$/);
+    expect(html(<Status>Taslak</Status>)).toContain('text-muted');
+    for (const tone of ['bad', 'warn', 'info'] as const) expect(html(<Status tone={tone}>x</Status>)).toContain(`bg-${tone}`);
+  });
+});
+
+describe('a tinted table row', () => {
+  it('is faintly tinted by its tone and keeps a full fill for the keyboard row', () => {
+    const rows = html(<Table><TBody><TR tone="bad"><TD>a</TD></TR><TR><TD>b</TD></TR><TR tone="warn" current><TD>c</TD></TR></TBody></Table>);
+    expect(rows).toContain('bg-bad/6');
+    expect(rows).toContain('bg-warn/6');
+    expect(rows).toContain('hover:bg-fill/60');
+    expect(rows).toContain('aria-current="true"');
+    expect(rows).toContain('aria-[current]:bg-fill');
   });
 });
 

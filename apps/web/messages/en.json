@@ -62,7 +62,11 @@
       "data": "Data",
       "studies": "Studies",
       "reports": "Reports",
-      "panel": "Panel"
+      "panel": "Panel",
+      "datasets": "Datasets",
+      "connections": "Connections",
+      "members": "Members",
+      "keys": "API keys"
     },
     "org": {
       "label": "Organization"
@@ -81,6 +85,13 @@
     "toast": {
       "region": "Notifications",
       "dismiss": "Dismiss notification"
+    },
+    "sidebar": {
+      "collapse": "Collapse the sidebar",
+      "expand": "Expand the sidebar",
+      "menu": "Open the menu",
+      "close": "Close the menu",
+      "breadcrumb": "Location"
     }
   },
   "members": {
@@ -136,11 +147,6 @@
       "removed": "{email} was removed",
       "copied": "Sign-in address copied"
     }
-  },
-  "settingsNav": {
-    "label": "Settings",
-    "members": "Members",
-    "keys": "API keys"
   },
   "keys": {
     "title": "API keys",
@@ -476,14 +482,10 @@
         "hide": "Hide",
         "doneState": "Done",
         "goTo": "Back to “{step}”"
-      }
+      },
+      "info": "You set this connection up in three steps: grant access in your cloud, check the connection, preview a file. The files stay in your account."
     },
     "inUse": "A dataset or a file of one uses this connection. Its name and role can change; its bucket, region and folder cannot, and it cannot be removed."
-  },
-  "dataNav": {
-    "label": "Data",
-    "datasets": "Datasets",
-    "connections": "Connections"
   },
   "datasets": {
     "title": "Datasets",
@@ -529,7 +531,8 @@
         "slices": "Slices",
         "imports": "Imports",
         "variants": "Variants"
-      }
+      },
+      "info": "You see this dataset's outputs, fields and variants. From here you upload new files and make the slices that studies use."
     },
     "import": {
       "title": "Import",
@@ -1251,7 +1254,8 @@
         "next": "Continue",
         "toSummary": "Go to summary",
         "problems": "{count, plural, one {# problem} other {# problems}}"
-      }
+      },
+      "info": "You set the study up in three parts: name and data, form, audience. It is saved as a draft; publish it once no part has a problem."
     },
     "preview": {
       "label": "Reviewer preview",
@@ -1310,7 +1314,8 @@
       "progress": "{done} / {total} answers",
       "progressLabel": "Answers in",
       "links": "Open links ({count})",
-      "asked": "What reviewers are asked"
+      "asked": "What reviewers are asked",
+      "info": "You follow the study's status and progress here. The Results tab shows the answers, the Definition tab shows how the study is set up; you can pause, close or duplicate it."
     },
     "tabs": {
       "label": "Study",
@@ -1908,7 +1913,8 @@
       "copy": "Copy",
       "copied": "Copied.",
       "done": "Done"
-    }
+    },
+    "info": "You see the panel's people and create or revoke invite codes. A person joins with a code you give them; when you publish a study you can pick this panel as its audience."
   },
   "publicTest": {
     "title": "Open test",

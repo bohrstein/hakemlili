@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn';
 
-export type BadgeTone = 'new' | 'neutral' | 'mark' | 'good' | 'bad';
+export type BadgeTone = 'new' | 'neutral' | 'mark' | 'good' | 'bad' | 'warn' | 'info';
 
 // A small square tag in capitals: the reference's "NEW" label. A tone is a word as well as a colour, always.
 const TONE: Record<BadgeTone, string> = {
@@ -10,6 +10,8 @@ const TONE: Record<BadgeTone, string> = {
   mark: 'bg-mark text-on-mark',
   good: 'bg-good/12 text-good',
   bad: 'bg-bad/12 text-bad',
+  warn: 'bg-warn/12 text-warn',
+  info: 'bg-info/12 text-info',
 };
 
 /** A word that tags something: new, a state, a kind. Square corners, capitals, never a button. */

@@ -10,7 +10,7 @@ import { cn } from './cn';
 export function CodeBlock({ code, label, copyLabel, onCopied, className }: { code: string; label: string; copyLabel: string; onCopied?: () => void; className?: string }) {
   return (
     // The button sits beside the code, not over it: a long line scrolls under nothing.
-    <div className={cn('flex min-w-0 items-start rounded-lg border border-line bg-fill', className)}>
+    <div className={cn('flex min-w-0 items-start rounded-(--hk-radius-panel) border border-line bg-fill', className)}>
       <pre role="region" aria-label={label} tabIndex={0} className="min-w-0 flex-1 overflow-x-auto py-3.5 pl-4 font-mono text-[0.8125rem] leading-relaxed text-ink focus-visible:-outline-offset-2 focus-visible:shadow-none">
         <code>{code}</code>
       </pre>

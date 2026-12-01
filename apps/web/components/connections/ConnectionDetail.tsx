@@ -27,6 +27,7 @@ import {
 } from '@hakemli/core';
 import { DbError, getConnection, removeConnection, saveConnection, type ConnectionCheck, type ConnectionInput, type ConnectionRecord, type Membership } from '@hakemli/db';
 import { Button, CheckCircleIcon, CodeBlock, Dialog, Field, Input, WarningCircleIcon, buttonClass, cn, useToast } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { SETUP_STEPS, doneSteps, markedKey, readMarked, stepForFailure, stepViews, type SetupStep, type StepView } from '@/lib/connectionSteps';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
@@ -270,7 +271,7 @@ export function ConnectionDetail({
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="type-title break-words text-ink">{connection.name}</h1>
+            <PageTitle title={connection.name} info={t('info')} />
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <span className="font-mono text-[0.8125rem] break-all text-muted">{folderAddress(connection)}</span>
               <span className="text-[0.8125rem] text-muted">{tForm(`clouds.${connection.provider}`)}</span>
@@ -437,7 +438,14 @@ function Step({ id, number, title, view, open, onToggle, children }: { id: strin
   const panel = `${id}-panel`;
   return (
     <li id={id} className={cn('scroll-mt-24 rounded-lg border bg-surface', view === 'active' ? 'border-line-strong' : 'border-line')}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 sm:px-6">
+      {/* A step that can be opened again: the whole bar is the target, the one real button stretches over it. */}
+      <div
+        className={cn(
+          'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-lg px-5 py-4 sm:px-6',
+          onToggle && 'cursor-pointer transition-colors duration-100 hover:bg-wash has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-ink',
+          !open && 'rounded-b-lg',
+        )}
+      >
         <h3 className="flex min-w-0 items-center gap-3">
           {view === 'done' ? (
             <CheckCircleIcon aria-label={t('doneState')} weight="fill" className="size-6 shrink-0 text-good" />
@@ -450,7 +458,14 @@ function Step({ id, number, title, view, open, onToggle, children }: { id: strin
         </h3>
         {view === 'locked' && <span className="text-[0.8125rem] text-muted">{t('locked')}</span>}
         {onToggle && (
-          <Button variant="ghost" size="sm" aria-expanded={open} aria-controls={panel} onClick={onToggle}>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={open}
+            aria-controls={panel}
+            onClick={onToggle}
+            className="cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']"
+          >
             {open ? t('hide') : t('show')}
           </Button>
         )}

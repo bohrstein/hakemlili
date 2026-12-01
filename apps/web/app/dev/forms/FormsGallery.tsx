@@ -97,7 +97,7 @@ export function FormsGallery() {
   const onSubmitted = useCallback((submission: Submission) => setLog((all) => [submission, ...all].slice(0, 6)), []);
 
   return (
-    <div data-theme="dark" className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink lg:flex-row">
+    <div data-theme="dark" data-skin="room" className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink lg:flex-row">
       {/* A phone gets the desk the whole height: the list of forms becomes one select. */}
       <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-2 lg:hidden">
         <Brand className="text-sm" />

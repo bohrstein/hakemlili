@@ -126,7 +126,7 @@ export function Gallery() {
   const onOverlay = useCallback((open: boolean) => setOverlay(open), []);
 
   return (
-    <div data-theme="dark" className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
+    <div data-theme="dark" data-skin="room" className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
       <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3">
         <Brand className="text-sm" />
         <nav aria-label="Scenarios" className="flex flex-wrap gap-1">

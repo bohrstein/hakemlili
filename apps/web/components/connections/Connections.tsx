@@ -7,7 +7,8 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { folderAddress, hasRole } from '@hakemli/core';
 import { DbError, listConnections, saveConnection, type ConnectionInput, type ConnectionRecord, type Membership } from '@hakemli/db';
-import { Button, EmptyState, TBody, TD, TH, THead, TR, Table, useToast } from '@hakemli/ui';
+import { Button, CELL_LINK, EmptyState, TBody, TD, TH, THead, TR, Table, cn, useToast } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
@@ -54,10 +55,7 @@ export function Connections({ org, initial }: { org: Membership; initial: Connec
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="type-title text-ink">{t('title')}</h1>
-          <p className="max-w-[62ch] text-base text-muted">{t('lead', { org: org.name })}</p>
-        </div>
+        <PageTitle title={t('title')} info={t('lead', { org: org.name })} />
         {connections.data.length > 0 && addButton}
       </div>
 
@@ -75,9 +73,9 @@ export function Connections({ org, initial }: { org: Membership; initial: Connec
           </THead>
           <TBody>
             {connections.data.map((connection) => (
-              <TR key={connection.id}>
+              <TR key={connection.id} tone={connection.lastCheck && !connection.lastCheck.ok ? 'bad' : undefined}>
                 <TD className="font-medium">
-                  <Link href={orgPath(org.slug, 'data', 'connections', connection.id)} className="rounded-sm underline-offset-4 hover:underline">
+                  <Link href={orgPath(org.slug, 'data', 'connections', connection.id)} className={cn(CELL_LINK, 'rounded-sm')}>
                     {connection.name}
                   </Link>
                 </TD>

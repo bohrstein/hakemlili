@@ -38,7 +38,7 @@ export default async function BoardPage({ params }: { params: Promise<{ study: s
   return (
     <>
       {me?.anonymous && (
-        <div data-theme="dark" className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 pt-6 sm:px-8">
+        <div data-theme="dark" data-skin="room" className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 pt-6 sm:px-8">
           <p className="text-sm text-ink">{t('keepTitle')}</p>
           <p className="text-[0.8125rem] text-muted">
             {t.rich('keepBody', { link: (chunks) => <Link href={REVIEWER_SIGN_IN} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{chunks}</Link> })}

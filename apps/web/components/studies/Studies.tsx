@@ -7,7 +7,8 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { hasRole } from '@hakemli/core';
 import { STUDY_STATUSES, listStudies, type Membership, type StudyRow, type StudyStatus as Status } from '@hakemli/db';
-import { EmptyState, Kbd, Tab, TabList, Tabs, TBody, TD, TH, THead, TR, Table, buttonClass } from '@hakemli/ui';
+import { CELL_LINK, EmptyState, Kbd, TBody, TD, TH, THead, TR, Tab, TabList, Table, Tabs, buttonClass, cn } from '@hakemli/ui';
+import { PageTitle } from '@/components/page/PageTitle';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
 import { useKey } from '@/lib/useKey';
@@ -63,10 +64,7 @@ export function Studies({ org, initial, hasData }: { org: Membership; initial: S
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="type-title text-ink">{t('title')}</h1>
-          <p className="max-w-[62ch] text-base text-muted">{t('lead')}</p>
-        </div>
+        <PageTitle title={t('title')} info={t('lead')} />
         {all.length > 0 && create}
       </div>
 
@@ -114,7 +112,7 @@ export function Studies({ org, initial, hasData }: { org: Membership; initial: S
                 {shown.map((study) => (
                   <TR key={study.id}>
                     <TD className="font-medium">
-                      <Link href={orgPath(org.slug, 'studies', study.id)} className="rounded-sm break-words underline-offset-4 hover:underline">
+                      <Link href={orgPath(org.slug, 'studies', study.id)} className={cn(CELL_LINK, 'rounded-sm break-words')}>
                         {study.name}
                       </Link>
                     </TD>

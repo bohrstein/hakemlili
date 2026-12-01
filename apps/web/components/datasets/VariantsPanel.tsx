@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { bestVariant, insightRows, variantAsk, variantColumn, type InsightMeasure, type VariantColumn } from '@hakemli/core';
 import { getStudy, insight, listStudies, listVariants, type Membership, type StudyRecord } from '@hakemli/db';
-import { Button, InfoPopover, Skeleton, Table, TBody, TD, TH, THead, TR, cn } from '@hakemli/ui';
+import { Button, CELL_LINK, InfoPopover, Skeleton, TBody, TD, TH, THead, TR, Table, cn } from '@hakemli/ui';
 import { usePresetName } from '@/components/studies/words';
 import { orgPath } from '@/lib/paths';
 import { browserSupabase } from '@/lib/supabase/browser';
@@ -144,7 +144,7 @@ function VariantsTable({
             {columns.map(({ study, ask, column }) => (
               <TH key={study.id} numeric>
                 <span className="flex flex-col items-end gap-0.5">
-                  <Link href={orgPath(org.slug, 'studies', study.id, 'results')} className="max-w-[14rem] truncate text-ink hover:underline">
+                  <Link href={orgPath(org.slug, 'studies', study.id, 'results')} className={cn(CELL_LINK, 'max-w-[14rem] truncate')}>
                     {study.name}
                   </Link>
                   <span className="text-[0.75rem] font-normal text-dim">
