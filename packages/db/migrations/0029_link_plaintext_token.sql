@@ -12,6 +12,10 @@ grant select (token) on public.share_links to authenticated;
 
 -- ── console_link_create: takes the plaintext token, computes the hash in SQL ────────────────────────────────────────
 
+-- Drop first: PostgreSQL does not allow renaming parameters in CREATE OR REPLACE FUNCTION.
+-- The old signature had p_token_hash; the new one takes p_token and computes the hash in SQL.
+drop function if exists public.console_link_create(uuid, text, text, integer);
+
 -- A new link to a report for one recipient, for 1 to 90 days. The caller sends the plaintext token; the hash is
 -- computed here and stored alongside it. Editors and up.
 create or replace function public.console_link_create(p_report uuid, p_token text, p_recipient text, p_days integer) returns jsonb
