@@ -56,8 +56,9 @@ begin
   end if;
   return coalesce((
     select jsonb_agg(jsonb_build_object(
-      'id', r.id, 'slug', r.slug, 'title', r.title, 'kind', r.kind, 'study', r.study_id, 'size_bytes', r.size_bytes,
-      'scripts', cardinality(r.script_hashes),
+      'id', r.id, 'slug', r.slug, 'title', r.title, 'kind', r.kind, 'study', r.study_id,
+      'study_name', (select s.name from public.studies s where s.id = r.study_id),
+      'size_bytes', r.size_bytes, 'scripts', cardinality(r.script_hashes),
       'media', (select count(*) from public.report_media m where m.report_id = r.id),
       'connection', (select jsonb_build_object('id', c.id, 'name', c.name) from public.connections c
                      where c.id = (select m.connection_id from public.report_media m where m.report_id = r.id limit 1)),
