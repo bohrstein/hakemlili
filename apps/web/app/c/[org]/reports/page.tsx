@@ -18,5 +18,6 @@ export default async function ReportsPage({ params }: { params: Promise<{ org: s
   const { org } = await requireOrg(slug, { next: orgPath(slug, 'reports') });
   const supabase = await serverSupabase();
   const [reports, connections] = await Promise.all([listReports(supabase, org.id), hasRole(org.role, 'editor') ? listConnections(supabase, org.id) : Promise.resolve([])]);
-  return <Reports org={org} initial={reports} connections={connections} />;
+  const shareOrigin = process.env.HAKEMLI_SHARE_ORIGIN ?? '';
+  return <Reports org={org} initial={reports} connections={connections} shareOrigin={shareOrigin} />;
 }

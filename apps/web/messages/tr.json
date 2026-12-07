@@ -1580,7 +1580,7 @@
       "title": "Yeni link: {report}",
       "lead": "Her alıcıya ayrı bir link verin: kimin açtığını görürsünüz, gerekirse yalnızca onunkini iptal edersiniz.",
       "madeTitle": "Link hazır",
-      "madeLead": "{date} tarihine kadar geçerli. Adres yalnızca şimdi gösterilir: kopyalayıp alıcıya gönderin.",
+      "madeLead": "{date} tarihine kadar geçerli. Adres aşağıda; alıcı satırından da istediğiniz zaman kopyalayabilirsiniz.",
       "done": "Tamam",
       "submit": "Link oluştur",
       "address": "Link adresi",
@@ -1661,7 +1661,11 @@
         "invalid": "Gün sayısı geçersiz.",
         "unavailable": "Uzatılamadı. Tekrar deneyin."
       }
-    }
+    },
+    "copy": "Linki kopyala",
+    "copied": "Kopyalandı",
+    "copyFor": "{recipient} için linki kopyala",
+    "copyLegacy": "Bu link yalnızca ilk oluşturulduğunda görüntülenebildi"
   },
   "reviewer": {
     "frame": {

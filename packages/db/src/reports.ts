@@ -17,6 +17,8 @@ export type ShareLinkRecord = {
   opens: number;
   firstOpenedAt: string | null;
   lastOpenedAt: string | null;
+  /** Plaintext token (0029). Null for links created before the migration. */
+  token: string | null;
 };
 
 export type ReportRecord = {
@@ -46,6 +48,7 @@ const linkShape = z.object({
   opens: z.number().int(),
   first_opened_at: instant.nullable(),
   last_opened_at: instant.nullable(),
+  token: z.string().nullable(),
 });
 
 const reportShape = z.object({
@@ -89,6 +92,7 @@ export async function listReports(client: RpcClient, orgId: string): Promise<Rep
       opens: link.opens,
       firstOpenedAt: link.first_opened_at,
       lastOpenedAt: link.last_opened_at,
+      token: link.token,
     })),
   }));
 }
@@ -132,11 +136,11 @@ export async function removeReport(client: RpcClient, reportId: string): Promise
   await call(client, 'console_report_remove', { p_id: reportId });
 }
 
-/** A new link for one recipient. The caller made the secret and sends only its hash. Editors and up. */
-export async function createShareLink(client: RpcClient, reportId: string, input: { tokenHash: string; recipient: string; days: number }): Promise<{ id: string; expiresAt: string }> {
+/** A new link for one recipient. Sends the plaintext token; the database stores it and computes its hash. Editors and up. */
+export async function createShareLink(client: RpcClient, reportId: string, input: { token: string; recipient: string; days: number }): Promise<{ id: string; expiresAt: string }> {
   const row = shaped(
     z.object({ id: z.string().uuid(), expires_at: instant }),
-    await call(client, 'console_link_create', { p_report: reportId, p_token_hash: input.tokenHash, p_recipient: input.recipient, p_days: input.days }),
+    await call(client, 'console_link_create', { p_report: reportId, p_token: input.token, p_recipient: input.recipient, p_days: input.days }),
   );
   return { id: row.id, expiresAt: row.expires_at };
 }

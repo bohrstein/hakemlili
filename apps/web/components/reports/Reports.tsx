@@ -22,7 +22,7 @@ import { UploadDialog, type Published } from './UploadDialog';
  * ones, revoke live ones and take reports down. A chip bar and three dropdowns at the top keep sort and filters in the
  * address, so a refresh keeps the view.
  */
-export function Reports({ org, initial, connections }: { org: Membership; initial: ReportRecord[]; connections: ConnectionRecord[] }) {
+export function Reports({ org, initial, connections, shareOrigin }: { org: Membership; initial: ReportRecord[]; connections: ConnectionRecord[]; shareOrigin: string }) {
   const t = useTranslations('reports');
   const tCommon = useTranslations('common');
   const tError = useTranslations('errors');
@@ -139,6 +139,7 @@ export function Reports({ org, initial, connections }: { org: Membership; initia
                   key={report.id}
                   report={report}
                   edits={edits}
+                  shareOrigin={shareOrigin}
                   onLink={() => setLinkFor(report)}
                   onRevoke={setRevoking}
                   onExtend={setExtending}

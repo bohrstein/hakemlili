@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hashToken, newToken } from '@hakemli/core/node';
+import { newToken } from '@hakemli/core/node';
 import { removeConnection, saveConnection } from '../../src/connections';
 import { createShareLink, listReports, openShared, publishReport, removeReport, revokeShareLink, sharedMedia, type ReportInput } from '../../src/reports';
 import { DbError } from '../../src/rpc';
@@ -32,11 +32,11 @@ async function world(t: Tx, slug = 'acme'): Promise<World> {
 
 const code = async (promise: Promise<unknown>) => promise.then(() => null, (error: unknown) => (error instanceof DbError ? error.code : String(error)));
 
-/** A live link to a report, made as the web server makes one: the secret here, its hash in the database. */
+/** A live link to a report: the plaintext token stored in the database, its hash computed there. */
 async function link(t: Tx, w: World, reportId: string, days = 30, recipient = 'Ayşe, Pazarlama') {
   await t.as(w.editor);
   const token = newToken();
-  const made = await createShareLink(t.rpc, reportId, { tokenHash: hashToken(token), recipient, days });
+  const made = await createShareLink(t.rpc, reportId, { token, recipient, days });
   return { token, ...made };
 }
 
@@ -110,14 +110,10 @@ describe('reports (0009)', () => {
       expect(Object.fromEntries(counts.map((row) => [row.id, row.opens]))).toEqual({ [live.id]: 2, [expired.id]: 0, [revoked.id]: 0 });
       expect(counts.find((row) => row.id === live.id)).toMatchObject({ first: true, last: true });
 
-      // A secret of the wrong shape opens nothing even when its hash is stored: the shape is checked before the hash.
-      await t.as(w.editor);
-      const odd = await createShareLink(t.rpc, id, { tokenHash: hashToken('not-a-token'), recipient: 'Biçimsiz', days: 1 });
+      // A malformed token opens nothing: the shape is checked before the hash lookup.
       await t.anon();
       expect(await openShared(t.rpc, 'not-a-token')).toBeNull();
       expect(await sharedMedia(t.rpc, 'not-a-token', 'exports/a.mp4')).toBeNull();
-      await t.admin();
-      expect(await t.value(`select opens from public.share_links where id = $1`, [odd.id])).toBe(0);
     }));
 
   it('signs, for a live link, only the objects its report shows', () =>
@@ -149,24 +145,23 @@ describe('reports (0009)', () => {
       const w = await world(t);
       await t.as(w.editor);
       const id = await publishReport(t.rpc, w.org, report());
-      const hash = hashToken(newToken());
+      const token = newToken();
       await t.as(w.viewer);
-      expect(await code(createShareLink(t.rpc, id, { tokenHash: hash, recipient: 'Ayşe', days: 30 }))).toBe('forbidden');
+      expect(await code(createShareLink(t.rpc, id, { token, recipient: 'Ayşe', days: 30 }))).toBe('forbidden');
       await t.as(w.editor);
       for (const input of [
-        { tokenHash: hash, recipient: 'Ayşe', days: 0 },
-        { tokenHash: hash, recipient: 'Ayşe', days: 91 },
-        { tokenHash: hash, recipient: ' ', days: 30 },
-        { tokenHash: 'abc', recipient: 'Ayşe', days: 30 },
-        { tokenHash: newToken(), recipient: 'Ayşe', days: 30 },
+        { token, recipient: 'Ayşe', days: 0 },
+        { token, recipient: 'Ayşe', days: 91 },
+        { token, recipient: ' ', days: 30 },
+        { token: 'too-short', recipient: 'Ayşe', days: 30 },
       ]) {
         expect(await code(createShareLink(t.rpc, id, input))).toBe('invalid');
       }
-      const made = await createShareLink(t.rpc, id, { tokenHash: hash, recipient: 'Ayşe', days: 90 });
+      const made = await createShareLink(t.rpc, id, { token, recipient: 'Ayşe', days: 90 });
       const days = await t.value<number>(`select extract(epoch from expires_at - created_at) / 86400 from public.share_links where id = $1`, [made.id]);
       expect(Math.round(days)).toBe(90);
-      // The same secret twice would be two links to one door.
-      expect(await code(createShareLink(t.rpc, id, { tokenHash: hash, recipient: 'Mehmet', days: 30 }))).toBe('conflict');
+      // The same token twice would be two links to one door.
+      expect(await code(createShareLink(t.rpc, id, { token, recipient: 'Mehmet', days: 30 }))).toBe('conflict');
 
       await t.as(w.viewer);
       expect(await code(revokeShareLink(t.rpc, made.id))).toBe('forbidden');
@@ -206,14 +201,16 @@ describe('reports (0009)', () => {
       ]);
       const raw = JSON.stringify(await t.rpc.rpc('console_reports', { p_org: w.org }));
       expect(raw).not.toContain('c2VhbGVk');
-      expect(raw).not.toContain(hashToken(made.token));
+      // The hash is never in the listing.
+      expect(raw).not.toContain('token_hash');
 
-      // A member reads the rows, but not the sealed column nor the hash.
+      // A member reads the rows and the plaintext token, but not the sealed column nor the hash column.
       expect(await t.count('public.reports')).toBe(1);
       expect(await t.count('public.report_media')).toBe(2);
       expect(await t.count('public.share_links')).toBe(1);
       expect(await t.errorOf(`select sealed from public.reports`)).toBe(DENIED);
       expect(await t.errorOf(`select token_hash from public.share_links`)).toBe(DENIED);
+      expect(await t.errorOf(`select token from public.share_links`)).toBeNull();
 
       // Another organization's member sees none of it, and may not list or touch it.
       await t.as(other.owner);
@@ -223,7 +220,7 @@ describe('reports (0009)', () => {
       expect(await t.count('public.share_links')).toBe(0);
       expect(await code(revokeShareLink(t.rpc, made.id))).toBe('forbidden');
       expect(await code(removeReport(t.rpc, id))).toBe('forbidden');
-      expect(await code(createShareLink(t.rpc, id, { tokenHash: hashToken(newToken()), recipient: 'x', days: 1 }))).toBe('forbidden');
+      expect(await code(createShareLink(t.rpc, id, { token: newToken(), recipient: 'x', days: 1 }))).toBe('forbidden');
 
       // A visitor reads no table and calls no console function.
       await t.anon();

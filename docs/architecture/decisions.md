@@ -757,3 +757,10 @@ Format: **Decision**, **Why**, **Rules out**.
   paused warn, draft and closed neutral; import running info, done good, failed bad (row tinted); connection works
   good, failed bad (row tinted), unchecked neutral; share link live good, expired and revoked neutral; slice frozen
   good, draft neutral; panel member active good, requested info; expired member invitation warn; ops quality flags warn.
+
+## D-052 Share link tokens are stored as plaintext so editors can resend them
+- **Decision:** `public.share_links.token` now stores the plaintext token (migration 0029). The SHA-256 hash stays alongside it; `share_open` and `private.live_link` continue to use the hash unchanged. `console_reports` returns the token in its JSON so the console can build a copy link. The `token_hash` column remains hidden from members (not in the grant); `token` is readable by any member of the owning org (the existing RLS policy applies).
+- **Why:** Editors lost access to a link the moment the creation dialog was closed. Resending meant issuing a new link, which added noise to the recipient list. The user asked for a copy button on the recipient row (2026-12-01).
+- **Trade-off accepted:** A service-role database leak now also exposes live tokens. Mitigation: links expire in at most 90 days and can be revoked immediately. Links created before migration 0029 have no stored token; their token is permanently irrecoverable.
+- **Rules out:** Reverting to hash-only storage without another migration.
+- **Approved:** by the user on 2026-12-01.

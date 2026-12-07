@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hashToken, newToken } from '@hakemli/core/node';
+import { newToken } from '@hakemli/core/node';
 import { createShareLink, extendShareLink, publishReport, revokeShareLink, type ReportInput } from '../../src/reports';
 import { DbError } from '../../src/rpc';
 import { inTx, type Person, type Tx } from '../../test/helpers';
@@ -38,7 +38,7 @@ async function newLink(t: Tx, w: World, days = 30) {
   await t.as(w.editor);
   const id = await publishReport(t.rpc, w.org, report());
   const token = newToken();
-  const link = await createShareLink(t.rpc, id, { tokenHash: hashToken(token), recipient: 'Ayşe', days });
+  const link = await createShareLink(t.rpc, id, { token, recipient: 'Ayşe', days });
   return { reportId: id, linkId: link.id, token, expiresAt: link.expiresAt };
 }
 

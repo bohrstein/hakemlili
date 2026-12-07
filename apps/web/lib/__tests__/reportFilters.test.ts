@@ -17,6 +17,7 @@ function link(overrides: Partial<ShareLinkRecord> = {}): ShareLinkRecord {
     opens: 0,
     firstOpenedAt: null,
     lastOpenedAt: null,
+    token: null,
     ...overrides,
   };
 }

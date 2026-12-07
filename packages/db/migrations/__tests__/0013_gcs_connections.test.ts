@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hashToken, newToken } from '@hakemli/core/node';
+import { newToken } from '@hakemli/core/node';
 import { getConnection, listConnections, mediaGrant, recordCheck, saveConnection } from '../../src/connections';
 import { beginImport, createDataset, listImportProblems, listItems } from '../../src/datasets';
 import { runImport } from '../../src/importer';
@@ -84,7 +84,7 @@ describe('signing with a connection names its cloud', () => {
 
       const report = await publishReport(t.rpc, w.org, { slug: 'kasim', title: 'Kasım', sealed: 'c2VhbGVk', scriptHashes: [`sha256-${'A'.repeat(43)}=`], sizeBytes: 1200, connectionId: w.gcs, keys: ['renders/a.mp4'] });
       const token = newToken();
-      await createShareLink(t.rpc, report, { tokenHash: hashToken(token), recipient: 'Ayşe', days: 30 });
+      await createShareLink(t.rpc, report, { token, recipient: 'Ayşe', days: 30 });
       await t.anon();
       expect((await openShared(t.rpc, token))?.buckets).toEqual([{ provider: 'gcs', bucket: 'example_renders', region: null }]);
       expect(await sharedMedia(t.rpc, token, 'renders/a.mp4')).toMatchObject({ id: w.gcs, provider: 'gcs', region: null });

@@ -7,10 +7,7 @@ import { Button, CodeBlock, Dialog, Field, Input, useToast } from '@hakemli/ui';
 
 type Made = { id: string; url: string; expiresAt: string };
 
-/**
- * A new link to a report for one recipient. The address is shown here once: only its hash is stored, so closing this
- * dialog is the last time anyone can copy it.
- */
+/** A new link to a report for one recipient. The address is shown here for quick copy; it is also retrievable from the recipient row at any time. */
 export function LinkDialog({ open, onClose, report, onMade }: { open: boolean; onClose: () => void; report: { id: string; title: string } | null; onMade: () => void }) {
   const t = useTranslations('reports.link');
   const tCommon = useTranslations('common');

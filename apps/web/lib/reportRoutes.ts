@@ -11,7 +11,7 @@
  */
 import { gunzipSync } from 'node:zlib';
 import { REPORT_LIMITS, REPORT_SLUG, hasRole, reportMediaKeys, reportSlug, sealBinding, type RateLimiter, type Role } from '@hakemli/core';
-import { hashToken, inlineScriptHashes, newToken, seal } from '@hakemli/core/node';
+import { inlineScriptHashes, newToken, seal } from '@hakemli/core/node';
 import { DbError, type ConnectionRecord, type ReportInput } from '@hakemli/db';
 import { z } from 'zod';
 import { logEvent, type LogFields } from './log';
@@ -30,7 +30,7 @@ export type ReportDeps = {
 
 export type LinkDeps = {
   userId(): Promise<string | null>;
-  create(reportId: string, input: { tokenHash: string; recipient: string; days: number }): Promise<{ id: string; expiresAt: string }>;
+  create(reportId: string, input: { token: string; recipient: string; days: number }): Promise<{ id: string; expiresAt: string }>;
   /** The share origin links open on; empty when it is not set. */
   shareOrigin: string;
   limiter: RateLimiter;
@@ -133,7 +133,7 @@ const linkInput = z.object({
   days: z.number().int().min(REPORT_LIMITS.minDays).max(REPORT_LIMITS.maxDays),
 });
 
-/** A new link for one recipient: the address, shown once, and its expiry. */
+/** A new link for one recipient: the address and its expiry. The token is stored in the database for later retrieval. */
 export async function createLink(reportId: string, body: unknown, deps: LinkDeps): Promise<Response> {
   const log = deps.log ?? logEvent;
   const user = await deps.userId();
@@ -151,7 +151,7 @@ export async function createLink(reportId: string, body: unknown, deps: LinkDeps
   }
   const token = newToken();
   try {
-    const made = await deps.create(reportId, { tokenHash: hashToken(token), recipient: input.data.recipient, days: input.data.days });
+    const made = await deps.create(reportId, { token, recipient: input.data.recipient, days: input.data.days });
     return json(201, { id: made.id, url: `${origin}/r/${token}`, expiresAt: made.expiresAt });
   } catch (error) {
     return refused(error);

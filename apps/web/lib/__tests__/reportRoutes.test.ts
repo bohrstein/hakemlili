@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { REPORT_LIMITS, createRateLimiter, sealBinding } from '@hakemli/core';
-import { hashToken, open } from '@hakemli/core/node';
+import { open } from '@hakemli/core/node';
 import { DbError, type ReportInput } from '@hakemli/db';
 import { describe, expect, it, vi } from 'vitest';
 import { createLink, publishUpload, type LinkDeps, type ReportDeps } from '../reportRoutes';
@@ -121,15 +121,14 @@ function linkDeps(overrides: Partial<LinkDeps> = {}): LinkDeps {
 }
 
 describe('createLink', () => {
-  it('answers the address once, and sends the database only the secret\'s hash', async () => {
+  it('answers the address and sends the plaintext token to the database', async () => {
     const d = linkDeps();
     const res = await createLink(REPORT, { recipient: '  Ayşe, Pazarlama ', days: 30 }, d);
     expect(res.status).toBe(201);
     const body = (await res.json()) as { id: string; url: string; expiresAt: string };
     expect(body.url).toMatch(/^https:\/\/share\.example\/r\/[A-Za-z0-9_-]{43}$/);
     const token = body.url.split('/r/')[1] ?? '';
-    expect(d.create).toHaveBeenCalledWith(REPORT, { tokenHash: hashToken(token), recipient: 'Ayşe, Pazarlama', days: 30 });
-    expect(JSON.stringify(vi.mocked(d.create).mock.calls)).not.toContain(token);
+    expect(d.create).toHaveBeenCalledWith(REPORT, { token, recipient: 'Ayşe, Pazarlama', days: 30 });
     expect(body.expiresAt).toBe('2026-12-15T12:00:00Z');
   });
 

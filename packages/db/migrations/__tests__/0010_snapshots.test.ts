@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { insightRows, parseSnapshot, snapshotQuestion, validateSpec, type ResultsSnapshot } from '@hakemli/core';
-import { hashToken, newToken, open, seal } from '@hakemli/core/node';
+import { newToken, open, seal } from '@hakemli/core/node';
 import { saveConnection } from '../../src/connections';
 import { beginImport, createDataset } from '../../src/datasets';
 import { deskQueue, submitAnswers } from '../../src/desk';
@@ -80,7 +80,7 @@ describe('frozen snapshots (0010)', () => {
       const { snapshot, sealed } = await freeze(t, w);
       const id = await publishReport(t.rpc, w.org, { slug: 'sonuc-kasim', title: 'Kasım sonuçları', sealed, scriptHashes: [], sizeBytes: 100, connectionId: null, keys: [], studyId: w.study, kind: 'snapshot' });
       const token = newToken();
-      await createShareLink(t.rpc, id, { tokenHash: hashToken(token), recipient: 'Ayşe', days: 7 });
+      await createShareLink(t.rpc, id, { token, recipient: 'Ayşe', days: 7 });
 
       // Two more answers arrive after the freeze.
       await answer(t, w, { 's-3': 'good', 's-4': 'good' });

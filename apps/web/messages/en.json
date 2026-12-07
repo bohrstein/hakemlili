@@ -1580,7 +1580,7 @@
       "title": "New link: {report}",
       "lead": "Give each recipient a link of their own: you see who opened theirs, and can revoke just that one.",
       "madeTitle": "The link is ready",
-      "madeLead": "Valid until {date}. The address is shown only now: copy it and send it to the recipient.",
+      "madeLead": "Valid until {date}. The address is below; you can also copy it from the recipient row at any time.",
       "done": "Done",
       "submit": "Make the link",
       "address": "Link address",
@@ -1661,7 +1661,11 @@
         "invalid": "The day count is invalid.",
         "unavailable": "Could not extend. Try again."
       }
-    }
+    },
+    "copy": "Copy link",
+    "copied": "Copied",
+    "copyFor": "Copy link for {recipient}",
+    "copyLegacy": "This link was shown only when it was first created"
   },
   "reviewer": {
     "frame": {

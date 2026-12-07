@@ -110,15 +110,17 @@ For the command line and coding agents (D-044, `P2-07`).
 
 ## Share links
 
-- A token is 32 random bytes in base64url (43 characters). Only its SHA-256 hash is stored, so reading the table yields
-  no working link.
+- A token is 32 random bytes in base64url (43 characters). It is stored as plaintext in `share_links.token` (D-052)
+  alongside its SHA-256 hash so editors can retrieve and resend a link at any time. Reading the table as an org member
+  (via RLS) therefore yields working tokens; a service-role database leak exposes live links for their remaining
+  lifetime (at most 90 days). Links created before migration 0029 have no stored token and cannot be recovered.
 - A link has an expiry (at most 90 days), can be revoked, and counts opens.
 - Unknown, malformed, expired and revoked tokens all get the same neutral 404.
 - Link-preview bots get a neutral page with no title and are not counted as opens.
 - A link can load only media on its report's allowlist.
-- The secret is made by the web server, shown once in the console, and only its hash reaches the database. The share
-  server calls the database only through `share_open` and `share_media_ok`, with the anonymous key. A link signs at most
-  600 media objects a minute.
+- The token is made by the web server and sent to the database in one RPC call; the hash is computed in SQL.
+  The share server calls the database only through `share_open` and `share_media_ok`, with the anonymous key; it never
+  reads the token column. A link signs at most 600 media objects a minute.
 
 ## Personal data
 

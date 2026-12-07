@@ -214,6 +214,7 @@ to Phase 1b's reviewer side (D-046).
   (`app/layout.tsx`) still use paper and room values under a console page; `packages/db` has 9 failing tests
   ("permission denied for table connections", `0028_import_remove` and three other files) that fail the same way on a
   clean tree; `InfoPopover` carried a removed `shadow-lg` that failed the colour-discipline test, now `shadow-overlay`.
+- **Report share links: copy button added, browser not checked (D-052, 2026-12-01).** Migration 0029 stores the plaintext token; `ReportCard` shows "Linki kopyala" on hover / focus / touch for live links with a token. Not looked at in the browser; no preview tool available in this session. Verify at desktop and 375 × 812 in both themes; check the legacy-link info text for pre-0029 rows.
 - **Ranking drag across wrapped rows is geometry-only (`P2-16`).** `dropAt` reads wrapped rows but was only tested with numbers; try dragging between lines at 375 px. A drag does not auto-scroll the answer panel.
 - **Tone triangle is local to the desk (`P2-14`).** `ToneMark` in `packages/forms/src/desk/questions.tsx` draws the triangle; `packages/ui` has none. If another screen needs it, move it to `packages/ui` with a `/dev/ui` entry.
 
