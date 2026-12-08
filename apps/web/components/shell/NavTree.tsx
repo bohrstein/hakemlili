@@ -135,7 +135,7 @@ export function NavTree<Id extends string>({
   label: string;
 }) {
   return (
-    <nav aria-label={label} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+    <nav aria-label={label} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">
       <ul className="flex flex-col gap-1">
         {nav.main.map((entry) =>
           entry.kind === 'link' ? (
