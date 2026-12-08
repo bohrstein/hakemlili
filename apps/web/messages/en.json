@@ -1901,7 +1901,9 @@
       "never": "Never",
       "revokedOn": "Revoked on {date}",
       "revoke": "Revoke",
-      "revoked": "Code revoked."
+      "revoked": "Code revoked.",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied to the clipboard."
     },
     "invite": {
       "create": "Create invite code",
@@ -1911,7 +1913,7 @@
       "days": "Valid for (days)",
       "daysHint": "1 to 365; empty means no end.",
       "madeTitle": "Code ready",
-      "madeLead": "The code is shown only now. Pass the code or the link to the people who will join.",
+      "madeLead": "Pass the code or the link to the people who will join. You can copy either again from the invite codes table at any time.",
       "code": "Invite code",
       "link": "Joining link",
       "copy": "Copy",

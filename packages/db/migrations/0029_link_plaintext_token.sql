@@ -4,8 +4,13 @@
 
 alter table public.share_links
   add column if not exists token text
-    constraint share_links_token_shape check (token is null or token ~ '^[A-Za-z0-9_-]{43}$'),
-    add constraint share_links_token_unique unique (token);
+    constraint share_links_token_shape check (token is null or token ~ '^[A-Za-z0-9_-]{43}$');
+
+-- ADD CONSTRAINT has no IF NOT EXISTS; use a DO block to stay idempotent.
+do $$ begin
+  alter table public.share_links add constraint share_links_token_unique unique (token);
+exception when duplicate_table then null;
+end $$;
 
 -- Members may now read the token column (but still not the hash).
 grant select (token) on public.share_links to authenticated;

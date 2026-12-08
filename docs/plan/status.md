@@ -395,6 +395,7 @@ Problems noticed while doing something else. Add a line; do not fix them inside 
 
 Newest first. One line per finished task or decision.
 
+- 2026-12-08: D-053, panel invite codes stored as plaintext (migration 0030); `console_panel` returns `code`; invite list shows full code with a "Copy link" button; fallback to prefix for pre-0030 rows. Human step: apply migration to the hosted Supabase.
 - 2026-12-01: D-051, console and ops skin plus left sidebar (groups, rail, phone drawer, `hk_sidebar` cookie, trail in a top bar); in-page Data and Settings tabs and `SectionNav` removed. Unit and markup tests added in `apps/web`; looks not yet seen in a browser.
 - 2026-12-01: sidebar sized up (260 px / 52 px rail, 32 px rows, 20 px icons, 14 px labels; sidebar head and top bar both 52 px so their lines meet; the rail head shows only the expand button); every console page title carries an info bubble (new `components/page/PageTitle.tsx`; lists, details, new study); the bar of a study layer and of a connection step is one click target (stretched button). Not looked at in a browser.
 

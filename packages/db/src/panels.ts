@@ -8,7 +8,7 @@ import { call, instant, shaped, type RpcClient } from './rpc';
 export type PanelJoinMode = 'code' | 'request';
 export type PanelSummary = { id: string; slug: string; name: string; joinMode: PanelJoinMode; createdAt: string; active: number; requested: number };
 export type PanelMember = { code: string; state: 'requested' | 'active' | 'removed'; joinedAt: string };
-export type PanelInvite = { id: string; prefix: string; uses: number; maxUses: number | null; expiresAt: string | null; revokedAt: string | null; createdAt: string };
+export type PanelInvite = { id: string; prefix: string; code: string | null; uses: number; maxUses: number | null; expiresAt: string | null; revokedAt: string | null; createdAt: string };
 export type PanelDetail = { id: string; orgId: string; slug: string; name: string; joinMode: PanelJoinMode; createdAt: string; members: PanelMember[]; invites: PanelInvite[] };
 
 const joinMode = z.enum(['code', 'request']);
@@ -38,6 +38,7 @@ const detailShape = z
         .object({
           id: z.string().uuid(),
           prefix: z.string(),
+          code: z.string().regex(/^[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}$/).nullable(),
           uses: count,
           max_uses: z.number().int().positive().nullable(),
           expires_at: instant.nullable(),
@@ -60,7 +61,7 @@ export async function getPanel(client: RpcClient, panelId: string): Promise<Pane
     joinMode: data.panel.join_mode,
     createdAt: data.panel.created_at,
     members: data.members.map((m) => ({ code: m.code, state: m.state, joinedAt: m.joined_at })),
-    invites: data.invites.map((i) => ({ id: i.id, prefix: i.prefix, uses: i.uses, maxUses: i.max_uses, expiresAt: i.expires_at, revokedAt: i.revoked_at, createdAt: i.created_at })),
+    invites: data.invites.map((i) => ({ id: i.id, prefix: i.prefix, code: i.code, uses: i.uses, maxUses: i.max_uses, expiresAt: i.expires_at, revokedAt: i.revoked_at, createdAt: i.created_at })),
   };
 }
 

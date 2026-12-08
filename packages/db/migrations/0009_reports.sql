@@ -208,6 +208,10 @@ begin
   perform private.audit(v_org, 'report.removed', p_id::text, '{}'::jsonb);
 end $$;
 
+-- Drop first: 0029 renames p_token_hash to p_token; PostgreSQL does not allow renaming parameters via CREATE OR REPLACE,
+-- so we drop here to keep this migration idempotent when run on a database that already has the 0029 version.
+drop function if exists public.console_link_create(uuid, text, text, integer);
+
 -- A new link to a report for one recipient, for 1 to 90 days. The caller sends the hash of a secret it made and shows
 -- once. Editors and up.
 create or replace function public.console_link_create(p_report uuid, p_token_hash text, p_recipient text, p_days integer) returns jsonb

@@ -764,3 +764,10 @@ Format: **Decision**, **Why**, **Rules out**.
 - **Trade-off accepted:** A service-role database leak now also exposes live tokens. Mitigation: links expire in at most 90 days and can be revoked immediately. Links created before migration 0029 have no stored token; their token is permanently irrecoverable.
 - **Rules out:** Reverting to hash-only storage without another migration.
 - **Approved:** by the user on 2026-12-01.
+
+## D-053 Panel invite codes are stored as plaintext so admins can copy the join link at any time
+- **Decision:** `public.panel_invites.code` now stores the plaintext invite code (migration 0030), following the same pattern as D-052 for share-link tokens. The SHA-256 hash stays in place; `reviewer_panel_join` continues to verify via the hash. `console_panel` returns the code so the console can show it in the invite list and offer a "Copy link" button. The `hash` column remains hidden; `code` is readable by any authenticated member of the owning org (existing RLS applies).
+- **Why:** Admins lost access to an invite code the moment the creation dialog was closed. The only workaround was revoking the code and creating a new one. The user asked for the full code and a copy-link button in the invite table (2026-12-08).
+- **Trade-off accepted:** A service-role database leak now also exposes live invite codes. Mitigation: invite codes can be revoked immediately and optionally expire. Codes created before migration 0030 have no stored plaintext; the UI falls back to showing the prefix with an ellipsis.
+- **Rules out:** Reverting to hash-only storage without another migration.
+- **Approved:** by the user on 2026-12-08.

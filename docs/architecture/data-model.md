@@ -82,9 +82,9 @@ test keeps them equal); `private.reviewer_ready(user)` is an account, a whole pr
 current text; `reviewer_profile()`, `reviewer_profile_save(...)` (refused until the consent to the profile is live; an
 adult of at most a hundred), `reviewer_consent_accept(kind, version)` (the current version only),
 `reviewer_consent_withdraw(kind)` (the consent to the profile deletes the profile with it), `reviewer_request_delete()`;
-`reviewer_whoami()` gains `ready`. As built (`0022_panels.sql`): `panels`, `panel_members` (read only by the person
-who is one; the console reads them through `console_panel`, by code) and `panel_invites` (a code's sha256 and prefix;
-`XXXXX-XXXXX`, 50 bits, shown once); `studies.audience` is copied from the spec by a trigger and checked
+`reviewer_whoami()` gains `ready`. As built (`0022_panels.sql`, extended `0030`): `panels`, `panel_members` (read only by the person
+who is one; the console reads them through `console_panel`, by code) and `panel_invites` (a code's sha256, prefix, and
+plaintext code for copy-link; `XXXXX-XXXXX`, 50 bits; plaintext stored from `0030` onward); `studies.audience` is copied from the spec by a trigger and checked
 (`private.audience_ok`: internal, or a panel of the study's organization by slug); a panel study is a queue (no groups,
 no shared mode), in core and in `study_spec_problem`; `private.desk_study` admits a ready, active member of the study's
 panel; `console_panels`, `console_panel_create`, `console_panel`, `console_panel_invite_create`,
@@ -130,7 +130,7 @@ reads only their own rows; a company reads none of them and sees reviewers only 
 | `consents` | `user_id`, `kind` (`terms`,`privacy`,`demographics`), `version`, `accepted_at`, `withdrawn_at` | One row per acceptance; a withdrawal is stamped, never deleted | `P1B-02` |
 | `panels` | `org_id`, `slug`, `name`, `join_mode` (`code`,`request`), `created_by` | An organization's own panel | `P1B-03` |
 | `panel_members` | `org_id`, `panel_id`, `user_id`, `code` (`R-` and four characters, unique per panel), `state` (`requested`,`active`,`removed`), `joined_at` | The company sees the code, never the address | `P1B-03` |
-| `panel_invites` | `org_id`, `panel_id`, `hash` unique, `prefix`, `max_uses`, `uses`, `expires_at`, `revoked_at` | The code's sha256, never the code | `P1B-03` |
+| `panel_invites` | `org_id`, `panel_id`, `hash` unique, `prefix`, `code` nullable plaintext (added `0030`), `max_uses`, `uses`, `expires_at`, `revoked_at` | Hash for join verification; plaintext code for admin copy-link (new rows only; old rows have `code null`) | `P1B-03` |
 | `earnings` | `response_id` unique (cascades with the answer), `user_id`, `org_id`, `study_id`, `amount_minor` bigint, `currency`, `state` (`pending`,`payable`,`paid`,`void`), `payable_at`, `void_reason` (`quality`,`study_withdrawn`), `payout_id` | Written by a trigger on `responses` for a panel study; read by the person only; `paid` and `payout_id` wait for payouts | `P1B-05` |
 | `response_segments` | pk `response_id`; `org_id`, `study_id`, `participant` (`member`,`reviewer`,`anonymous`), `age`, `gender`, `city`, `education`, `occupation` | Copied when the answer is written; no client reads it | `P1B-11` |
 | `study_links` | `org_id`, `study_id`, `hash` unique, `prefix`, `per_person_cap`, `revoked_at` | A public link's sha256 | `P1B-12` |

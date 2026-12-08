@@ -1901,7 +1901,9 @@
       "never": "Süresiz",
       "revokedOn": "{date} tarihinde iptal edildi",
       "revoke": "İptal et",
-      "revoked": "Kod iptal edildi."
+      "revoked": "Kod iptal edildi.",
+      "copyLink": "Linki kopyala",
+      "linkCopied": "Link panoya kopyalandı."
     },
     "invite": {
       "create": "Davet kodu oluştur",
@@ -1911,7 +1913,7 @@
       "days": "Geçerlilik (gün)",
       "daysHint": "1 ile 365 arası; boşsa süresiz.",
       "madeTitle": "Kod hazır",
-      "madeLead": "Kod yalnızca şimdi görünür. Kodu ya da bağlantıyı katılacak kişilere iletin.",
+      "madeLead": "Kodu ya da bağlantıyı katılacak kişilere iletin. İstediğiniz zaman davet kodları tablosundan tekrar kopyalayabilirsiniz.",
       "code": "Davet kodu",
       "link": "Katılım bağlantısı",
       "copy": "Kopyala",

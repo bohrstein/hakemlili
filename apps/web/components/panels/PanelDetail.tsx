@@ -14,8 +14,8 @@ const codeOf = (error: unknown) => (error instanceof DbError ? error.code : 'une
 const whole = (text: string): number | null => (/^\d+$/.test(text.trim()) ? Number(text.trim()) : null);
 
 /**
- * One panel (D-046): its people by code, and the codes that let people in. A new code is shown once, with the link that
- * carries it; afterwards only its first characters are known. Editors and up make and revoke codes and take people out.
+ * One panel (D-046): its people by code, and the codes that let people in. Each code and its join link are stored and
+ * shown in the table so editors can copy them again. Editors and up make and revoke codes and take people out.
  */
 export function PanelDetail({ org, panel, edits, joinBase }: { org: Membership; panel: Panel; edits: boolean; joinBase: string }) {
   const t = useTranslations('panels');
@@ -141,15 +141,22 @@ export function PanelDetail({ org, panel, edits, joinBase }: { org: Membership; 
                 const live = invite.revokedAt === null && (invite.expiresAt === null || new Date(invite.expiresAt) > new Date()) && (invite.maxUses === null || invite.uses < invite.maxUses);
                 return (
                   <TR key={invite.id} className={live ? undefined : 'text-muted'}>
-                    <TD className="font-mono">{t('invites.prefix', { prefix: invite.prefix })}</TD>
+                    <TD className="font-mono">{invite.code ?? t('invites.prefix', { prefix: invite.prefix })}</TD>
                     <TD numeric>{invite.maxUses === null ? format.number(invite.uses) : t('invites.usesOf', { uses: format.number(invite.uses), max: format.number(invite.maxUses) })}</TD>
                     <TD className="text-muted">{invite.revokedAt ? t('invites.revokedOn', { date: day(invite.revokedAt) }) : invite.expiresAt ? day(invite.expiresAt) : t('invites.never')}</TD>
                     <TD className="text-right">
-                      {edits && invite.revokedAt === null && (
-                        <Button variant="ghost" size="sm" disabled={busy} onClick={() => void run(() => revokePanelInvite(browserSupabase(), invite.id), t('invites.revoked'))}>
-                          {t('invites.revoke')}
-                        </Button>
-                      )}
+                      <div className="flex items-center justify-end gap-2">
+                        {invite.code !== null && live && (
+                          <Button variant="ghost" size="sm" onClick={() => { void navigator.clipboard.writeText(`${joinBase}/${invite.code}`).then(() => toast.show({ title: t('invites.linkCopied') })); }}>
+                            {t('invites.copyLink')}
+                          </Button>
+                        )}
+                        {edits && invite.revokedAt === null && (
+                          <Button variant="ghost" size="sm" disabled={busy} onClick={() => void run(() => revokePanelInvite(browserSupabase(), invite.id), t('invites.revoked'))}>
+                            {t('invites.revoke')}
+                          </Button>
+                        )}
+                      </div>
                     </TD>
                   </TR>
                 );
