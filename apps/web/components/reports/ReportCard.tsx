@@ -125,7 +125,12 @@ export function ReportCard({
                         </button>
                       )}
                       {edits && state === 'live' && !link.token && (
-                        <span className="mt-0.5 block text-[0.75rem] text-muted italic" title={t('copyLegacy')}>
+                        <span
+                          className={cn(
+                            'mt-0.5 block text-[0.75rem] text-muted italic transition-opacity',
+                            'opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100',
+                          )}
+                        >
                           {t('copyLegacy')}
                         </span>
                       )}
