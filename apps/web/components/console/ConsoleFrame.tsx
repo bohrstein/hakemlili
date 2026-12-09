@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useMemo, type ReactNode } from 'react';
+import { Suspense, useMemo, type ReactNode } from 'react';
 import { hasRole } from '@hakemli/core';
 import type { Membership } from '@hakemli/db';
 import { Shell } from '@/components/shell/Shell';
@@ -9,13 +9,14 @@ import { consoleNav, type ConsoleNavId } from '@/lib/nav';
 import { reviewerPath } from '@/lib/paths';
 import type { SidebarState } from '@/lib/sidebar';
 import { OrgSwitcher } from './OrgSwitcher';
+import { ConsoleTutorial } from './Tutorial';
 
 /**
  * The frame of every console page: the sidebar with the organization, the sections, Data and Settings as groups, the
  * switch to the reviewer app and the person; a top bar with where you are; and the page (D-051). The shell is shared
  * with staff ops; this file gives it the console's rows and words.
  */
-export function ConsoleFrame({ org, orgs, email, sidebar, children }: { org: Membership; orgs: readonly Membership[]; email: string | null; sidebar: SidebarState; children: ReactNode }) {
+export function ConsoleFrame({ org, orgs, email, sidebar, tutorialSeen, children }: { org: Membership; orgs: readonly Membership[]; email: string | null; sidebar: SidebarState; tutorialSeen: boolean; children: ReactNode }) {
   const t = useTranslations('console');
   const managesKeys = hasRole(org.role, 'admin');
   const nav = useMemo(() => consoleNav(org.slug, { managesKeys }), [org.slug, managesKeys]);
@@ -45,6 +46,11 @@ export function ConsoleFrame({ org, orgs, email, sidebar, children }: { org: Mem
       >
         {children}
       </Shell>
+      {!tutorialSeen && (
+        <Suspense fallback={null}>
+          <ConsoleTutorial orgSlug={org.slug} />
+        </Suspense>
+      )}
     </div>
   );
 }

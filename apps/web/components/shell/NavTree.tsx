@@ -45,10 +45,10 @@ export function Divider() {
 }
 
 /** A link row with an icon: the sections, and the switch to the other app. */
-export function IconRow({ href, icon, label, collapsed, current = false }: { href: string; icon: IconName; label: string; collapsed: boolean; current?: boolean }) {
+export function IconRow({ href, icon, label, collapsed, current = false, tourId }: { href: string; icon: IconName; label: string; collapsed: boolean; current?: boolean; tourId?: string }) {
   const Glyph = ICONS[icon];
   return (
-    <Link href={href} aria-current={current ? 'page' : undefined} title={collapsed ? label : undefined} className={rowClass({ current, rail: collapsed })}>
+    <Link href={href} aria-current={current ? 'page' : undefined} title={collapsed ? label : undefined} data-tour={tourId} className={rowClass({ current, rail: collapsed })}>
       <Glyph aria-hidden className={iconClass({ current })} />
       <span className={labelClass(collapsed)}>{label}</span>
     </Link>
@@ -84,6 +84,7 @@ function GroupRow<Id extends string>({
         aria-expanded={collapsed ? false : open}
         aria-controls={collapsed ? undefined : listId}
         title={collapsed ? label : undefined}
+        data-tour={group.id}
         onClick={onToggle}
         // In the rail a group with the page in it is filled like a page; expanded, only its words turn blue.
         className={rowClass({ current: collapsed && here, here: !collapsed && here, rail: collapsed })}
@@ -140,7 +141,7 @@ export function NavTree<Id extends string>({
         {nav.main.map((entry) =>
           entry.kind === 'link' ? (
             <li key={entry.id}>
-              <IconRow href={entry.href} icon={entry.icon} label={labels[entry.id]} collapsed={collapsed} current={isUnder(pathname, entry.href)} />
+              <IconRow href={entry.href} icon={entry.icon} label={labels[entry.id]} collapsed={collapsed} current={isUnder(pathname, entry.href)} tourId={entry.id} />
             </li>
           ) : null,
         )}

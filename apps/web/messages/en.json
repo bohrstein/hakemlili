@@ -92,6 +92,33 @@
       "menu": "Open the menu",
       "close": "Close the menu",
       "breadcrumb": "Location"
+    },
+    "tutorial": {
+      "skip": "Skip",
+      "back": "Back",
+      "next": "Next",
+      "start": "Start",
+      "progress": "{step} / {total}",
+      "welcome": {
+        "title": "Welcome to Hakemli",
+        "body": "Hakemli is a tool for human evaluation of AI model outputs. This short tour introduces the main sections. Use the keyboard shortcuts or click anywhere you like."
+      },
+      "data": {
+        "title": "Data",
+        "body": "In Datasets and Connections you manage the content to be evaluated. Connect an S3 or GCS bucket and import a manifest file, or upload one directly."
+      },
+      "studies": {
+        "title": "Studies",
+        "body": "A study combines a data slice, a form and an audience. Once published, evaluators access their tasks and answers appear in results instantly."
+      },
+      "reports": {
+        "title": "Reports",
+        "body": "Here you see the results and statistics of completed studies. Each report can be turned into a shareable link for stakeholders."
+      },
+      "settings": {
+        "title": "Panel and Settings",
+        "body": "In Panel you create invite links for evaluators. Under Settings you manage members and organisation-level API keys."
+      }
     }
   },
   "members": {

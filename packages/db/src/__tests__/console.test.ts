@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claimMemberships, inviteMember, listInvites, listMembers, removeMember, revokeInvite, setMemberRole, whoami } from '../console';
+import { claimMemberships, inviteMember, listInvites, listMembers, markTutorialSeen, myTutorialSeen, removeMember, revokeInvite, setMemberRole, whoami } from '../console';
 import { DbError, type RpcClient } from '../rpc';
 
 const ORG = '11111111-1111-4111-8111-111111111111';
@@ -79,6 +79,29 @@ describe('writes', () => {
   it('says whether an invitation was there to withdraw', async () => {
     expect(await revokeInvite(client({ data: true }), ORG, 'new@example.com')).toBe(true);
     expect(await revokeInvite(client({ data: false }), ORG, 'new@example.com')).toBe(false);
+  });
+});
+
+describe('tutorial', () => {
+  it('reports whether the tutorial was seen', async () => {
+    expect(await myTutorialSeen(client({ data: true }))).toBe(true);
+    expect(await myTutorialSeen(client({ data: false }))).toBe(false);
+    const c = client({ data: false });
+    expect(c.calls[0]).toBeUndefined();
+    await myTutorialSeen(c);
+    expect(c.calls[0]?.fn).toBe('console_my_tutorial_seen');
+    expect(c.calls[0]?.args).toBeUndefined();
+  });
+
+  it('marks the tutorial as seen', async () => {
+    const c = client({ data: null });
+    await markTutorialSeen(c);
+    expect(c.calls[0]?.fn).toBe('console_tutorial_mark_seen');
+    expect(c.calls[0]?.args).toBeUndefined();
+  });
+
+  it('bubbles a database error from mark_seen', async () => {
+    expect(await codeOf(markTutorialSeen(client({ code: '42501' })))).toBe('forbidden');
   });
 });
 

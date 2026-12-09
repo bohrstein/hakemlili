@@ -134,6 +134,7 @@ const DEFINER: Record<string, string> = {
   'public.staff_whoami': 'reads our staff list for the caller',
   'public.share_media_ok': 'reads a link\'s report media and connection for a visitor holding a live link',
   'public.share_open': 'reads a sealed report and counts the opening for a visitor holding a live link',
+  'public.console_tutorial_mark_seen': 'writes the caller\'s tutorial record, which no client may write',
 };
 
 /** Private helpers a signed-in person may call, because the policies and invoker functions they use call them. */
@@ -146,6 +147,7 @@ const NOT_TENANT: Record<string, string> = {
   consents: 'a person\'s acceptances of our texts',
   reviewer_profiles: 'a person\'s self-declared profile',
   reviewer_requests: 'a person\'s requests about their data',
+  console_tutorials: 'a person\'s record of having seen the console tour',
 };
 
 /**

@@ -203,6 +203,10 @@ to Phase 1b's reviewer side (D-046).
 | H-20 | Google Cloud: workload identity pool for Vercel | todo | Production path of `P1A-17`; after H-04 and H-19 |
 | H-17 | The real-bucket check on a laptop | todo | Closes `P0-08`, `P0-09`, `P1A-03` and `P1A-12`; an SSO login. For `P1A-12`: prepare the hubx report with eval-share's `pnpm share prepare`, upload it under a connection to the real bucket, open its link and play a clip and a picture |
 
+## Console tutorial (ad-hoc, 2026-12-09)
+
+Built outside the phase plan at the user's request. Migration `0031_console_tutorial.sql`: `console_tutorials` table (per-user, NOT tenant), `console_my_tutorial_seen()` and `console_tutorial_mark_seen()` (security definer). `@hakemli/db` wrappers + tests in `console.ts`. `ConsoleFrame` receives `tutorialSeen: boolean` from the layout; on first visit it renders `ConsoleTutorial` (5-step modal using the existing `Dialog`). `i18n` keys added to both catalogs. Typecheck, lint and all 251 web tests pass; DB tests require a local Postgres (pre-existing condition in this environment). Not verified in the browser (no dev server).
+
 ## Follow-ups
 
 - **Console skin and sidebar (D-051, 2026-12-01).** Done: `data-skin` mechanism, four new tokens, day and night values,

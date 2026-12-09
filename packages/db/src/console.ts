@@ -68,3 +68,13 @@ export async function setMemberRole(client: RpcClient, orgId: string, userId: st
 export async function removeMember(client: RpcClient, orgId: string, userId: string): Promise<void> {
   await call(client, 'console_member_remove', { p_org: orgId, p_user: userId }, 'last_owner');
 }
+
+/** True when the caller has already seen the console tutorial. */
+export async function myTutorialSeen(client: RpcClient): Promise<boolean> {
+  return shaped(z.boolean(), await call(client, 'console_my_tutorial_seen'));
+}
+
+/** Record that the caller has seen the console tutorial. Idempotent. */
+export async function markTutorialSeen(client: RpcClient): Promise<void> {
+  await call(client, 'console_tutorial_mark_seen');
+}

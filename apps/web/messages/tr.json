@@ -92,6 +92,33 @@
       "menu": "Menüyü aç",
       "close": "Menüyü kapat",
       "breadcrumb": "Konum"
+    },
+    "tutorial": {
+      "skip": "Atla",
+      "back": "Geri",
+      "next": "İleri",
+      "start": "Başla",
+      "progress": "{step} / {total}",
+      "welcome": {
+        "title": "Hakemli'ye Hoş Geldiniz",
+        "body": "Hakemli, yapay zeka modellerinin çıktılarını insanların değerlendirdiği bir araçtır. Bu kısa tur size temel bölümleri tanıtır. Klavye ile çalışmak için kısa yolları, fare ile çalışmak için ise istediğiniz yerini tıklayabilirsiniz."
+      },
+      "data": {
+        "title": "Veri",
+        "body": "Veri setleri ve Bağlantılar bölümünde değerlendirilecek içerikleri yönetirsiniz. Bir S3 veya GCS bağlantısı ekleyerek manifest dosyanızı içe aktarabilir ya da dosyayı doğrudan yükleyebilirsiniz."
+      },
+      "studies": {
+        "title": "Çalışmalar",
+        "body": "Bir çalışma; bir veri dilimi, bir form ve bir hedef kitleyi birleştirir. Yayımladığınızda değerlendiriciler görevlerine erişir ve yanıtlar anlık olarak sonuçlara yansır."
+      },
+      "reports": {
+        "title": "Raporlar",
+        "body": "Tamamlanan çalışmaların sonuçlarını ve istatistiklerini burada görürsünüz. Her raporu paydaşlarınızla paylaşabileceğiniz bir bağlantıya dönüştürebilirsiniz."
+      },
+      "settings": {
+        "title": "Panel ve Ayarlar",
+        "body": "Panel bölümünde değerlendiricilere davet bağlantısı oluşturabilirsiniz. Ayarlar altında üye yönetimi ve organizasyon düzeyinde API anahtarları bulunur."
+      }
     }
   },
   "members": {
